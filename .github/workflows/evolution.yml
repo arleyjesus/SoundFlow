@@ -99,18 +99,34 @@ jobs:
           AVD
           adb start-server
           emulator -list-avds | grep -x foundation
-          emulator -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -feature -Vulkan -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          emulator_pid=$!
-          trap 'rc=$?; if [ "$rc" -ne 0 ]; then tail -80 "$RUNNER_TEMP/emulator.log"; fi; adb -e emu kill || true' EXIT
-          for n in {1..140}; do
-            kill -0 "$emulator_pid"
-            if adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
-            sleep 3
+          # Boot a new emulator process per shard. Avoid accumulating gfxstream
+          # buffers across the full suite on software-rendered runners.
+          runner=com.example.comarleyaetheraudio.test/androidx.test.runner.AndroidJUnitRunner
+          total=0
+          for shard in 0 1 2 3; do
+            echo "Starting instrumented shard $shard of 0..3"
+            log="$RUNNER_TEMP/emulator-$shard.log"
+            emulator -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -feature -Vulkan -no-metrics > "$log" 2>&1 &
+            emulator_pid=$!
+            trap 'tail -80 "$log" | grep -viE "pubkey|public key" || true; adb -e emu kill || true' EXIT
+            for n in {1..140}; do
+              kill -0 "$emulator_pid"
+              if adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+              sleep 3
+            done
+            adb -e shell getprop sys.boot_completed | grep -q 1
+            adb -e shell input keyevent 82
+            for key in animator_duration_scale transition_animation_scale window_animation_scale; do adb -e shell settings put global "$key" 0; done
+            adb -e install -r app/build/outputs/apk/debug/app-debug.apk
+            adb -e install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            result="$RUNNER_TEMP/instrument-$shard.log"
+            adb -e shell am instrument -w -e numShards 4 -e shardIndex "$shard" "$runner" | tee "$result"
+            count=$(sed -nE 's/^OK \(([0-9]+) tests?\).*/\1/p' "$result")
+            [[ "$count" =~ ^[1-9][0-9]*$ ]]
+            total=$((total+count))
+            adb -e emu kill
+            wait "$emulator_pid" || true
+            trap - EXIT
           done
-          adb -e shell getprop sys.boot_completed | grep -q 1
-          adb -e shell input keyevent 82
-          for key in animator_duration_scale transition_animation_scale window_animation_scale; do adb -e shell settings put global "$key" 0; done
-          adb -e install app/build/outputs/apk/debug/app-debug.apk
-          adb -e install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-          adb -e shell am instrument -w com.example.comarleyaetheraudio.test/androidx.test.runner.AndroidJUnitRunner | tee result.log
-          grep -Eq '^OK \([0-9]+ tests?\)' result.log
+          echo "Instrumented tests passed: $total"
+          test "$total" -ge 77
