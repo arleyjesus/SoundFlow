@@ -214,6 +214,8 @@ fun AppNavigation(
                 onDarkMode = viewModel::onToggleDarkMode,
                 onAnimations = viewModel::onToggleAnimations,
                 onTransparencies = viewModel::onToggleTransparencies,
+                onPrisma = viewModel::onPrisma,
+                onOled = viewModel::onOled,
                 onFollowSystem = viewModel::onFollowSystemTheme,
                 onReset = viewModel::onResetAppearance,
                 onBackground = viewModel::onBackground

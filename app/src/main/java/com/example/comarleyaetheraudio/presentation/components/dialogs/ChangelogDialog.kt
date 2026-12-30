@@ -32,10 +32,10 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("🎨", "Tipografía, navegación y filas de canciones unificadas con el nuevo diseño.")
-                ChangelogItem("▶", "Controles renovados, modos de repetición y deslizamiento del minirreproductor para cambiar de pista.")
-                ChangelogItem("✨", "Indicador de la canción actual y estados de carga que respetan las opciones de animación.")
-                ChangelogItem("🔒", "Se conservan favoritos, playlists, privacidad y comprobaciones de actualización de la versión 4.0.1.")
+                ChangelogItem("✦", "Prisma en Apariencia. Elige cómo se ve tu reproductor.")
+                ChangelogItem("♥", "Favoritos abre su propia selección y cola.")
+                ChangelogItem("♫", "Letras locales desde tu carpeta y etiquetas ID3 compatibles.")
+                ChangelogItem("⌕", "Prueba la búsqueda aproximada desde Buscar.")
             }
         },
         confirmButton = {

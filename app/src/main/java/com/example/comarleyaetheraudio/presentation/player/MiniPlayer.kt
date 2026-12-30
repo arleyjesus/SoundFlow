@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import com.example.comarleyaetheraudio.ui.theme.PrismIcons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -121,7 +123,7 @@ fun MiniPlayer(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Dimens.MiniPlayerHeight - Dimens.MiniPlayerProgress)
+                    .heightIn(min = Dimens.MiniPlayerHeight - Dimens.MiniPlayerProgress)
                     .padding(start = Dimens.Space8, end = Dimens.Space4),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -157,14 +159,14 @@ fun MiniPlayer(
                 ) {
                     Crossfade(targetState = isPlaying, animationSpec = tween(if (com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled) MotionTokens.Quick else 0), label = "miniPlayPause") { playing ->
                         Icon(
-                            imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            imageVector = if (playing) PrismIcons.Pause else PrismIcons.Play,
                             contentDescription = if (playing) "Pausar" else "Reproducir"
                         )
                     }
                 }
 
                 IconButton(onClick = onNext, modifier = Modifier.size(Dimens.TouchTarget)) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = "Siguiente", tint = colors.onSurface)
+                    Icon(PrismIcons.Next, contentDescription = "Siguiente", tint = colors.onSurface)
                 }
             }
 

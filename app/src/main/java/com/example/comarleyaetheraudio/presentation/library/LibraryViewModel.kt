@@ -98,6 +98,14 @@ class LibraryViewModel(
     val appearance: StateFlow<AppearanceSettings?> = settingsRepository.appearance
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    fun onPrisma(style: com.example.comarleyaetheraudio.ui.theme.PrismaStyle) {
+        viewModelScope.launch { settingsRepository.setPrisma(style) }
+    }
+
+    fun onOled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setOled(enabled) }
+    }
+
     fun onToggleAnimations(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setAnimationsEnabled(enabled) }
     }

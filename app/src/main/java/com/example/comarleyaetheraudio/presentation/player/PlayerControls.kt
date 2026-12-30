@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import com.example.comarleyaetheraudio.ui.theme.PrismIcons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
@@ -69,27 +70,28 @@ fun PlayerControls(
             onClick = onToggleShuffle
         )
 
-        IconButton(onClick = onPrevious, enabled = enabled, modifier = Modifier.size(Dimens.SkipButton)) {
-            Icon(Icons.Rounded.SkipPrevious, contentDescription = "Anterior", tint = onSurface, modifier = Modifier.size(36.dp))
+        IconButton(onClick = onPrevious, enabled = enabled, modifier = Modifier.size(Dimens.TouchTarget)) {
+            Icon(PrismIcons.Prev, contentDescription = "Anterior", tint = onSurface, modifier = Modifier.size(36.dp))
         }
 
         FilledIconButton(
             onClick = onTogglePlayPause,
             enabled = enabled,
-            modifier = Modifier.size(Dimens.PlayButton),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp, 14.dp, 26.dp, 14.dp),
+            modifier = Modifier.size(if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350) 58.dp else Dimens.PlayButton),
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = accent, contentColor = onAccent)
         ) {
             Crossfade(targetState = isPlaying, animationSpec = tween(if (com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled) MotionTokens.Quick else 0), label = "playPause") { playing ->
                 Icon(
-                    imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    imageVector = if (playing) PrismIcons.Pause else PrismIcons.Play,
                     contentDescription = if (playing) "Pausar" else "Reproducir",
                     modifier = Modifier.size(38.dp)
                 )
             }
         }
 
-        IconButton(onClick = onNext, enabled = enabled, modifier = Modifier.size(Dimens.SkipButton)) {
-            Icon(Icons.Rounded.SkipNext, contentDescription = "Siguiente", tint = onSurface, modifier = Modifier.size(36.dp))
+        IconButton(onClick = onNext, enabled = enabled, modifier = Modifier.size(Dimens.TouchTarget)) {
+            Icon(PrismIcons.Next, contentDescription = "Siguiente", tint = onSurface, modifier = Modifier.size(36.dp))
         }
 
         ToggleIcon(

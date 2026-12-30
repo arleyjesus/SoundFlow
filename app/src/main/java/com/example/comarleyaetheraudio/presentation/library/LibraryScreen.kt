@@ -4,6 +4,10 @@ import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -65,7 +69,9 @@ fun LibraryScreen(
     libraryOrder: com.example.comarleyaetheraudio.domain.library.LibraryOrder = com.example.comarleyaetheraudio.domain.library.LibraryOrder.ADDED_NEWEST,
     onLibraryOrder: (com.example.comarleyaetheraudio.domain.library.LibraryOrder) -> Unit = {}
 ) {
-    val tabs = remember { listOf("Canciones", "Artistas", "Playlists") }
+    val tabs = remember { listOf("Canciones", "Artistas", "Playlists", "Álbumes") }
+    var activeAlbum by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val albums = remember(songs) { songs.groupBy { it.artist to it.album } }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
     val animationsEnabled = LocalAppearance.current.motionEnabled
@@ -98,13 +104,14 @@ fun LibraryScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(backgroundColor)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Text("Biblioteca", style = MaterialTheme.typography.headlineLarge,
+            if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 480) Text("Biblioteca", style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 tabs.forEachIndexed { index, title ->
@@ -115,10 +122,10 @@ fun LibraryScreen(
                         color = if (isSelected) MaterialTheme.colorScheme.primary else cardBgColor,
                         contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         tonalElevation = if (isSelected) 6.dp else 0.dp,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        modifier = Modifier.heightIn(min = 48.dp).semantics { selected = isSelected }
                     ) {
                         Box(
-                            modifier = Modifier.padding(vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(text = title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
@@ -234,6 +241,20 @@ fun LibraryScreen(
                             }
                         }
                     }
+                    3 -> {
+                        LazyColumn(Modifier.fillMaxSize()) {
+                            if (albums.isEmpty()) item { Text("Aún no hay álbumes", Modifier.padding(20.dp)) }
+                            items(albums.keys.sortedBy { it.second }) { key ->
+                                ListItem(modifier = Modifier.clickable { activeAlbum = key },
+                                    leadingContent = {
+                                        com.example.comarleyaetheraudio.presentation.components.common.CoverImage(
+                                            song = albums.getValue(key).first(), modifier = Modifier.size(54.dp))
+                                    },
+                                    headlineContent = { Text(key.second) },
+                                    supportingContent = { Text("${key.first} · ${albums.getValue(key).size} pistas") })
+                            }
+                        }
+                    }
                     2 -> {
                         PlaylistsScreen(
                             playlists = playlists,
@@ -303,6 +324,12 @@ fun LibraryScreen(
                     onAddSongsToPlaylist(currentPlaylist.id, updatedIds)
                 }
             )
+        }
+
+        activeAlbum?.let { key ->
+            val tracks = albums[key].orEmpty()
+            ArtistDetailBottomSheet(artistName = key.second, artistSongs = tracks, showArtistPortrait = false,
+                onDismiss = { activeAlbum = null }, onSongClick = { onPlayContext(it, tracks, false) })
         }
 
         // DETALLE DE ARTISTA

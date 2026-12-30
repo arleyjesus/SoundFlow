@@ -10,7 +10,9 @@ data class AppearanceSettings(
     val followSystemTheme: Boolean = false,
     // Runtime capability, never persisted over the user's preference.
     val systemAnimationsEnabled: Boolean = true,
-    val backgroundUri: String? = null
+    val backgroundUri: String? = null,
+    val prisma: PrismaStyle = PrismaStyle.FLOW,
+    val oled: Boolean = false
 ) {
     val motionEnabled: Boolean get() = animationsEnabled && systemAnimationsEnabled
     fun darkMode(systemDark: Boolean): Boolean = if (followSystemTheme) systemDark else isDarkMode
