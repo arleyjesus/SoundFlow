@@ -53,7 +53,9 @@ class AudioPlayerHandler(private val context: Context) {
     private val _playerState = MutableStateFlow(AudioPlayerState())
     val playerState: StateFlow<AudioPlayerState> = _playerState.asStateFlow()
 
-    private var currentPlaylist: List<Song> = emptyList()
+    private val queueState = MutableStateFlow<List<Song>>(emptyList())
+    val queue = queueState.asStateFlow()
+    private val currentPlaylist get() = queueState.value
     private var progressJob: Job? = null
     private var uiForeground = true
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -287,7 +289,7 @@ class AudioPlayerHandler(private val context: Context) {
         val p = player ?: return
         val reuseQueue = canReusePlaybackQueue(requestedPlaylist, currentPlaylist, p.mediaItemCount,
             Song::id) { index -> p.getMediaItemAt(index).mediaId.toLongOrNull() }
-        currentPlaylist = requestedPlaylist
+        queueState.value = requestedPlaylist
 
         if (reuseQueue) {
             p.shuffleModeEnabled = request.shuffle

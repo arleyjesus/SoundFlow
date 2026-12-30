@@ -1,53 +1,44 @@
 package com.example.comarleyaetheraudio.presentation.navigation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.PersonOutline
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.example.comarleyaetheraudio.ui.theme.PrismIcons
 
-private data class BottomDestination(val screen: Screen, val unselected: ImageVector, val selected: ImageVector)
+private val destinations = listOf(Screen.Home to PrismIcons.Home, Screen.Library to PrismIcons.Library,
+    Screen.Search to PrismIcons.Search, Screen.Profile to PrismIcons.Profile)
 
-private val destinations = listOf(
-    BottomDestination(Screen.Home, Icons.Outlined.Home, Icons.Filled.Home),
-    BottomDestination(Screen.Library, Icons.Outlined.LibraryMusic, Icons.Filled.LibraryMusic),
-    BottomDestination(Screen.Search, Icons.Outlined.Search, Icons.Filled.Search),
-    BottomDestination(Screen.Profile, Icons.Outlined.PersonOutline, Icons.Filled.Person)
-)
-
-/** Barra inferior (4 destinos) 100 % por tokens de tema; ícono relleno al seleccionar. */
 @Composable
 fun SoundFlowBottomBar(currentRoute: String?, onNavigate: (Screen) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    NavigationBar(containerColor = colors.background, tonalElevation = 0.dp) {
-        destinations.forEach { d ->
-            val selected = currentRoute == d.screen.route
-            NavigationBarItem(
-                selected = selected,
-                onClick = { onNavigate(d.screen) },
-                icon = { Icon(if (selected) d.selected else d.unselected, contentDescription = null) },
-                label = { Text(d.screen.title, style = MaterialTheme.typography.labelMedium) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = colors.onPrimaryContainer,
-                    selectedTextColor = colors.onSurface,
-                    unselectedIconColor = colors.onSurfaceVariant,
-                    unselectedTextColor = colors.onSurfaceVariant,
-                    indicatorColor = colors.primaryContainer
-                )
-            )
+    BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding()) {
+        val scroll = LocalDensity.current.fontScale > 1.14f || maxWidth < 330.dp
+        val rail = if (scroll) Modifier.horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()
+        Row(rail.selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
+            destinations.forEach { (screen, icon) ->
+                val active = currentRoute == screen.route
+                val item = if (scroll) Modifier.widthIn(min = 80.dp) else Modifier.weight(1f)
+                Column(item.heightIn(min = 56.dp)
+                    .selectable(selected = active, role = Role.Tab) { onNavigate(screen) }
+                    .padding(horizontal = 5.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.background(if (active) colors.primaryContainer else Color.Transparent,
+                        RoundedCornerShape(18.dp, 7.dp, 18.dp, 7.dp)).padding(horizontal = 15.dp, vertical = 4.dp)) {
+                        Icon(icon, null, tint = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant)
+                    }
+                    Text(screen.title, style = MaterialTheme.typography.labelMedium, softWrap = false,
+                        color = if (active) colors.onSurface else colors.onSurfaceVariant)
+                }
+            }
         }
     }
 }

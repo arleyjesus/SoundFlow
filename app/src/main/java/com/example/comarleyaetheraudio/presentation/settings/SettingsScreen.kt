@@ -75,6 +75,7 @@ fun SettingsScreen(
             }
         }) { Text(if (checking) "Comprobando…" else "Buscar actualización ahora") }
         updateMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        BackupPanel()
         Text("Almacenamiento", style = MaterialTheme.typography.titleMedium)
         SoundFlowPanel(Modifier.fillMaxWidth()) {
             Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {

@@ -54,7 +54,6 @@ fun HomeScreen(
     onPlayContext: (Song, List<Song>, Boolean) -> Unit = { song, queue, _ -> onSongClickWithPlaylist(song, queue) },
     onRenamePlaylist: (Playlist, String) -> Unit = { _, _ -> }
 ) {
-    var showFavoritesSheet by remember { mutableStateOf(false) }
     var showPlaylistsSheet by remember { mutableStateOf(false) }
     var selectedArtistName by remember { mutableStateOf<String?>(null) }
     var selectedPlaylistForDetail by remember { mutableStateOf<Playlist?>(null) }
@@ -105,14 +104,21 @@ fun HomeScreen(
             Column(
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 12.dp)
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (effects.prisma != com.example.comarleyaetheraudio.ui.theme.PrismaStyle.ORIGINAL) {
+                        Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mark, null,
+                            Modifier.size(34.dp), tint = accent)
+                        Spacer(Modifier.width(8.dp))
+                    }
                 Text(
                     text = "SoundFlow",
                     style = MaterialTheme.typography.displaySmall.copy(
                         letterSpacing = (-1).sp,
                         fontWeight = FontWeight.ExtraBold
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
+                }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = randomGreeting,
@@ -259,7 +265,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text("Favoritos", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("${favoriteIds.size} temas", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(if (favoriteIds.size == 1) "1 tema" else "${favoriteIds.size} temas", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

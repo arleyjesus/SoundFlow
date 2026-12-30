@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.comarleyaetheraudio.ui.theme.AppTheme
 import com.example.comarleyaetheraudio.ui.theme.AppearanceSettings
+import com.example.comarleyaetheraudio.ui.theme.PrismaStyle
 import com.example.comarleyaetheraudio.domain.model.NetworkSettings
 import com.example.comarleyaetheraudio.domain.model.NetworkFeature
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,10 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     val versionNotices = VersionNoticeStore(store)
     constructor(context: Context) : this(context.applicationContext.dataStore, context.applicationContext.listeningStore)
 
+    private val styleKey = stringPreferencesKey("prisma_style")
+    private val oledKey = booleanPreferencesKey("oled")
+    suspend fun setPrisma(style: PrismaStyle) { store.edit { it[styleKey] = style.name } }
+    suspend fun setOled(enabled: Boolean) { store.edit { it[oledKey] = enabled } }
     private val IS_DARK_MODE_KEY = booleanPreferencesKey("is_dark_mode")
     private val SELECTED_THEME_KEY = stringPreferencesKey("selected_theme_style")
     private val ANIMATIONS_KEY = booleanPreferencesKey("appearance_animations")
@@ -74,7 +79,9 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             animationsEnabled = prefs[ANIMATIONS_KEY] ?: true,
             transparenciesEnabled = prefs[TRANSPARENCIES_KEY] ?: true,
             followSystemTheme = prefs[FOLLOW_SYSTEM_KEY] ?: false,
-            backgroundUri = prefs[BACKGROUND_KEY]
+            backgroundUri = prefs[BACKGROUND_KEY],
+            prisma = PrismaStyle.entries.firstOrNull { it.name == prefs[styleKey] } ?: PrismaStyle.FLOW,
+            oled = prefs[oledKey] ?: false
         )
     }
 
@@ -92,6 +99,8 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
 
     suspend fun resetAppearance() {
         store.edit {
+            it.remove(styleKey)
+            it.remove(oledKey)
             it.remove(IS_DARK_MODE_KEY)
             it.remove(SELECTED_THEME_KEY)
             it.remove(ANIMATIONS_KEY)

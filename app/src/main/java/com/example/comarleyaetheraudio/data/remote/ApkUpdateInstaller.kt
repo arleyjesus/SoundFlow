@@ -118,6 +118,7 @@ object ApkUpdateInstaller {
     fun needsInstallPermission(context: Context) = Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()
 
     fun openInstallPermission(context: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
         context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
     }
 

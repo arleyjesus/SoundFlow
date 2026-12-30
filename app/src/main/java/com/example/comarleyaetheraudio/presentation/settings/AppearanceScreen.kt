@@ -34,7 +34,9 @@ fun AppearanceScreen(
     onTransparencies: (Boolean) -> Unit,
     onFollowSystem: (Boolean) -> Unit = {},
     onReset: () -> Unit = {},
-    onBackground: (String?) -> Unit = {}
+    onBackground: (String?) -> Unit = {},
+    onPrisma: (PrismaStyle) -> Unit = {},
+    onOled: (Boolean) -> Unit = {}
 ) {
     var showReset by remember { mutableStateOf(false) }
     var backgroundError by remember { mutableStateOf<String?>(null) }
@@ -54,7 +56,24 @@ fun AppearanceScreen(
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") }
             Text("Apariencia", modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         }
-        Text("Tu música, a tu estilo", style = MaterialTheme.typography.titleMedium)
+        Text("Prisma · estilo de escucha", style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            PrismaStyle.entries.forEach { option ->
+                val active = settings.prisma == option
+                Surface(color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.large) {
+                    Row(Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton) { onPrisma(option) }
+                        .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(option.label, fontWeight = FontWeight.Bold)
+                            Text(option.detail, style = MaterialTheme.typography.bodySmall)
+                        }
+                        RadioButton(active, onClick = null)
+                    }
+                }
+            }
+        }
+        AppearanceToggle("Negro OLED", "Apaga los reflejos y el fondo personalizado en modo oscuro.", settings.oled, onOled)
         com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Fondo personalizado", style = MaterialTheme.typography.titleMedium)

@@ -133,6 +133,7 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(navContainerColor)
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
             ) {
                 if (!showFullPlayer) MiniPlayerHost(viewModel) { showFullPlayer = true }
                 SoundFlowBottomBar(currentRoute) { screen ->
@@ -190,7 +191,9 @@ private fun FullPlayerHost(viewModel: LibraryViewModel, isDarkMode: Boolean, onD
     val timer by viewModel.playerHandler.sleepTimerState.collectAsStateWithLifecycle()
     val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val song = state.currentSong
+    val queue by viewModel.playerHandler.queue.collectAsStateWithLifecycle()
     FullPlayerSheet(isDarkMode = isDarkMode, playerState = state,
+        queue = queue, onPlayFromQueue = { viewModel.playerHandler.playSong(it, queue, state.isShuffleEnabled) },
         currentTimerMinutes = timer.remainingMinutes, sleepTimerState = timer,
         onStartTimer = viewModel.playerHandler::startSleepTimer,
         onCancelTimer = viewModel.playerHandler::cancelSleepTimer,

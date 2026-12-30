@@ -11,6 +11,11 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.comarleyaetheraudio.presentation.home.components.FavoritesBottomSheet
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -69,6 +74,19 @@ fun AppNavigation(
         }
     ) {
         composable(Screen.Home.route) {
+            var showFavorites by rememberSaveable { mutableStateOf(false) }
+            val favorites = remember(songs, favoriteIds) {
+                val ids = favoriteIds.toHashSet()
+                songs.filter { it.id in ids }
+            }
+            if (showFavorites) {
+                FavoritesBottomSheet(
+                    favoriteSongs = favorites,
+                    onDismiss = { showFavorites = false },
+                    onSongClick = { viewModel.playerHandler.playSong(it, favorites) },
+                    onRemove = { viewModel.toggleFavorite(it.id) }
+                )
+            }
             HomeScreen(
                 onPlayContext = { song, queue, shuffle -> viewModel.playerHandler.playSong(song, queue, shuffle) },
                 onRenamePlaylist = { playlist, name -> viewModel.renamePlaylist(playlist.id, name) },
@@ -77,7 +95,7 @@ fun AppNavigation(
                 playerState = playerState,
                 allSongs = songs,
                 playlists = playlists,
-                favoriteIds = favoriteIds,
+                favoriteIds = remember(favorites) { favorites.map { it.id } },
                 isDarkMode = isDarkMode,
                 onSongClick = { selectedSong ->
                     viewModel.playerHandler.playSong(selectedSong, songs)
@@ -85,9 +103,7 @@ fun AppNavigation(
                 onSongClickWithPlaylist = { song, playlistSongs ->
                     viewModel.playerHandler.playSong(song, playlistSongs)
                 },
-                onFavoritesClick = {
-                    navController.navigate(Screen.Library.route)
-                },
+                onFavoritesClick = { showFavorites = true },
                 onCreatePlaylist = { name -> viewModel.createPlaylist(name) },
                 onDeletePlaylist = { playlist -> viewModel.deletePlaylist(playlist) },
                 onAddSongsToPlaylist = { playlistId, songIds ->
@@ -198,6 +214,8 @@ fun AppNavigation(
                 onDarkMode = viewModel::onToggleDarkMode,
                 onAnimations = viewModel::onToggleAnimations,
                 onTransparencies = viewModel::onToggleTransparencies,
+                onPrisma = viewModel::onPrisma,
+                onOled = viewModel::onOled,
                 onFollowSystem = viewModel::onFollowSystemTheme,
                 onReset = viewModel::onResetAppearance,
                 onBackground = viewModel::onBackground

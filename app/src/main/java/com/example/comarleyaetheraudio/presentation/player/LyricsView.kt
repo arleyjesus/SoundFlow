@@ -38,8 +38,7 @@ fun LyricsView(
 
     // Encontrar la línea actual según el tiempo de reproducción
     val activeIndex = remember(currentPositionMs, lyrics) {
-        val index = lyrics.indexOfLast { it.timeMs <= currentPositionMs }
-        if (index != -1) index else 0
+        if (lyrics.first().timeMs < 0) -1 else lyrics.indexOfLast { it.timeMs <= currentPositionMs }
     }
 
     val listState = rememberLazyListState()

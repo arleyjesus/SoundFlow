@@ -27,7 +27,7 @@ class FolderIntegrityTest {
     private val other = FolderEntity("content://soundflow.test/other", "Otra", "content://soundflow.test/other", 1, 456)
 
     @Before
-    fun setUp() = runBlocking {
+    fun setUp(): Unit = runBlocking {
         library = RoomTestLibrary()
         library.database.musicDao().apply {
             insertSongs(listOf(testSong(1), testSong(2), testSong(3).copy(folderUri = other.uriString)))

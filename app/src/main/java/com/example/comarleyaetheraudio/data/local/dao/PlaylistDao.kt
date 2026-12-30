@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PlaylistDao {
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertRestoredPlaylist(playlist: PlaylistEntity)
+
     // PLAYLISTS
 
     @Query("SELECT * FROM playlists ORDER BY createdAt DESC")

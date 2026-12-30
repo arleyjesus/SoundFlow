@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,10 +19,12 @@ import com.example.comarleyaetheraudio.presentation.components.items.SongItem
 fun FavoritesBottomSheet(
     favoriteSongs: List<Song>,
     onDismiss: () -> Unit,
-    onSongClick: (Song) -> Unit
+    onSongClick: (Song) -> Unit,
+    onRemove: (Song) -> Unit
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxHeight(0.85f)
     ) {
@@ -30,7 +34,7 @@ fun FavoritesBottomSheet(
                 .padding(horizontal = 16.dp)
         ) {
             Text(
-                text = "Canciones Favoritas",
+                text = "Favoritos",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -38,7 +42,7 @@ fun FavoritesBottomSheet(
             )
 
             Text(
-                text = "${favoriteSongs.size} Canciones",
+                text = if (favoriteSongs.size == 1) "1 canción" else "${favoriteSongs.size} canciones",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 16.dp)
@@ -62,13 +66,16 @@ fun FavoritesBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     items(favoriteSongs, key = { it.id }) { song ->
-                        SongItem(
-                            song = song,
-                            onClick = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SongItem(song, modifier = Modifier.weight(1f), onClick = {
                                 onSongClick(song)
                                 onDismiss()
+                            })
+                            IconButton(onClick = { onRemove(song) }) {
+                                Icon(Icons.Default.Favorite, "Quitar ${song.title} de favoritos",
+                                    tint = MaterialTheme.colorScheme.primary)
                             }
-                        )
+                        }
                     }
                 }
             }

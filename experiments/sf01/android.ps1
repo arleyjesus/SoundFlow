@@ -12,6 +12,9 @@ foreach ($abi in $targets.Keys | Sort-Object) {
     cargo build --release --locked --target $target
     if ($LASTEXITCODE) { throw "Build $abi" }
     $lib = "target/$target/release/libsflab.so"
+    $dest = "../../app/build/sfPilot/$abi"
+    New-Item -Force -ItemType Directory $dest | Out-Null
+    Copy-Item -LiteralPath $lib -Destination $dest
     $segments = & "$bin/llvm-readelf.exe" -lW $lib | Select-String '^\s+LOAD'
     if (!$segments -or ($segments | Where-Object {$_ -notmatch '0x4000\s*$|0x10000\s*$'})) {throw "Alignment $abi"}
     if (!(& "$bin/llvm-nm.exe" -D $lib | Select-String " T Java_sf_Lab_run")) {throw "JNI $abi"}

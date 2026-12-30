@@ -1,0 +1,23 @@
+lastK
+26386044
+cec6d9b618e3b5fa4705e51af3b0451556387d265f01df4e9d2f6787e506b419
+> Task :app:compileDebugKotlin
+> Task :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebugAndroidTest
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 2m 47s
+Verification successful
+reviewR
+27518621
+df29fe9a853f846f37f898d666ec673b8a52ecac43410cc19dc937c5694be1d2
+> Task :app:compileDebugKotlin
+> Task :app:assembleDebug
+> Task :app:testDebugUnitTest
+> Task :app:assembleDebugAndroidTest
+BUILD SUCCESSFUL in 1m 4s
+24756224 lib/arm64-v8a/libsflab.so (OK)
+25083904 lib/armeabi-v7a/libsflab.so (OK)
+25329664 lib/x86/libsflab.so (OK)
+25673728 lib/x86_64/libsflab.so (OK)
+Verification successful

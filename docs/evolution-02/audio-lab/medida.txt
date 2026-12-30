@@ -1,0 +1,1 @@
+n=1024 fs=48000 peak=0.5 rms=0.353553 crest_db=3.0103 bin=32 hz=1500 checks=ok

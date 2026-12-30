@@ -14,6 +14,17 @@ fun contrastingContent(background: Color): Color =
     if ((background.luminance() + 0.05f) / 0.05f >= 1.05f / (background.luminance() + 0.05f))
         Color.Black else Color.White
 
+/** Preserve the album hue where possible, otherwise move toward the accessible theme color. */
+internal fun playerAccent(art: Color, background: Color, fallback: Color): Color {
+    val bg = background.luminance()
+    for (step in 0..10) {
+        val candidate = androidx.compose.ui.graphics.lerp(art, fallback, step / 10f)
+        val l = candidate.luminance()
+        if ((maxOf(bg, l) + .05f) / (minOf(bg, l) + .05f) >= 4.5f) return candidate
+    }
+    return contrastingContent(background)
+}
+
 fun soundFlowColorScheme(theme: AppTheme, dark: Boolean): ColorScheme {
     val colors = getThemeColors(theme, dark)
     val base = if (dark) darkColorScheme() else lightColorScheme()

@@ -82,7 +82,8 @@ fun PlaylistDetailScreen(
         }
     }
 
-    val backgroundColor = com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()
+    // This detail is layered on top of the library, so its scrim must end in an opaque color.
+    val backgroundColor = MaterialTheme.colorScheme.background
     val cardBgColor = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
 
@@ -102,6 +103,7 @@ fun PlaylistDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundColor)
+            .then(com.example.comarleyaetheraudio.ui.theme.appBackdropModifier())
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

@@ -50,6 +50,17 @@ class ThemeContrastTest {
         }
     }
 
+    @Test fun artworkCannotHidePlaybackControls() {
+        for (dark in listOf(false, true)) for (theme in AppTheme.entries) {
+            val palette = soundFlowColorScheme(theme, dark)
+            for (art in listOf(Color.Black, Color.White, Color.Red, Color.Blue, Color.Yellow, Color(0xff112049))) {
+                val accent = playerAccent(art, palette.background, palette.primary)
+                assertTrue(contrast(accent, palette.background) >= 4.5f)
+                assertTrue(contrast(accent, contrastingContent(accent)) >= 4.5f)
+            }
+        }
+    }
+
     private fun contrast(first: Color, second: Color): Float {
         val a = first.luminance()
         val b = second.luminance()

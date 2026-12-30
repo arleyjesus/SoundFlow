@@ -64,9 +64,13 @@ class PlaybackControlsTest {
     }
 
     @Test fun bufferingHasAVisibleStatus() {
+        compose.mainClock.autoAdvance = false
         compose.setContent {
             MaterialTheme { PlaybackStatusBanner(AudioPlayerState(isConnecting = false, isBuffering = true)) {} }
         }
+        compose.mainClock.advanceTimeBy(200L)
+        compose.onNodeWithText("Preparando audio…").assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(300L)
         compose.onNodeWithText("Preparando audio…").assertExists()
     }
 

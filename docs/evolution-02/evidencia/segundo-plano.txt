@@ -1,0 +1,2 @@
+      state=PlaybackState {state=PLAYING(3), position=18302, buffered position=72933, speed=1.0, updated=363317, actions=7339999, custom actions=[], active
+      state=PlaybackState {state=PLAYING(3), position=21319, buffered position=72933, speed=1.0, updated=366323, actions=7339999, custom actions=[], active

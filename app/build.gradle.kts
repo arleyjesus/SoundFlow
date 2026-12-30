@@ -4,14 +4,18 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.devtools.ksp") version "2.1.0-1.0.29"
+    id("com.google.devtools.ksp")
 }
+
+ksp { arg("room.schemaLocation", file("schemas").absolutePath) }
 
 val soundFlowSigningFile = rootProject.file("signing.properties")
 val soundFlowSigning = Properties().apply {
     if (soundFlowSigningFile.isFile) soundFlowSigningFile.inputStream().use { load(it) }
 }
 
+// Opt-in debug variant only. Release never sees the experimental binaries.
+val sfRust = providers.gradleProperty("sfRust").orNull == "true"
 android {
     namespace = "com.example.comarleyaetheraudio"
     compileSdk = 37
@@ -20,8 +24,9 @@ android {
         applicationId = "com.example.comarleyaetheraudio"
         minSdk = 24
         targetSdk = 35
-        versionCode = 43
-        versionName = "4.0.2"
+        versionCode = 44
+        versionName = "4.1.0-sf02"
+        buildConfigField("boolean", "RUST_ENABLED", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -38,7 +43,18 @@ android {
         }
     }
 
+    if (sfRust) {
+        val nativeDir = file("build/sfPilot")
+        listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86").forEach {
+            check(nativeDir.resolve("$it/libsflab.so").isFile) { "Build sfPilot for $it first" }
+        }
+        sourceSets.getByName("debug").jniLibs.srcDir(nativeDir)
+    }
     buildTypes {
+        debug {
+            buildConfigField("boolean", "RUST_ENABLED", sfRust.toString())
+            if (sfRust) versionNameSuffix = "-jni"
+        }
         release {
             if (soundFlowSigningFile.isFile) signingConfig = signingConfigs.getByName("soundFlowRelease")
             isMinifyEnabled = false
@@ -78,7 +94,7 @@ dependencies {
     implementation(libs.androidx.documentfile)
 
     // Jetpack Compose UI
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -89,7 +105,7 @@ dependencies {
     implementation(libs.androidx.palette.ktx)
 
     // Room
-    val roomVersion = "2.7.0-alpha13"
+    val roomVersion = "2.7.2"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
@@ -109,18 +125,12 @@ dependencies {
     implementation("net.jthink:jaudiotagger:3.0.1")
 
     // Testing
+    debugImplementation("androidx.concurrent:concurrent-futures:1.2.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
-    androidTestImplementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-}
-
-configurations.all {
-    resolutionStrategy {
-        force("androidx.core:core-ktx:1.12.0")
-        force("androidx.annotation:annotation:1.7.0")
-    }
 }
