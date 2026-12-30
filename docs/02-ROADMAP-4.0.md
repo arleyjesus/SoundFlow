@@ -1,5 +1,7 @@
 ﻿# Roadmap de SoundFlow 4.0
 
+[Propuesta de evolución 01 y criterios de aprobación](evolution-01/06-plan.md) · 30 dic 2026 UTC. La planificación anterior se conserva como historial.
+
 ## Estado vigente al 2026-10-12
 
 Fases 1–5 cerradas para el alcance de desarrollo acordado. El usuario confirma

@@ -1,5 +1,7 @@
 ﻿# Arquitectura de SoundFlow
 
+El [diagnóstico actualizado](evolution-01/01-ingenieria.md) y la [propuesta de arquitectura híbrida](evolution-01/04-rust.md) corresponden a la etapa de evaluación. El código nativo permanece aislado de la aplicación.
+
 ## Herramientas locales y privacidad — fases 6/7
 
 Inicio → AppNavigation → SmartLibraryScreen proyecta Song a SmartTrack y calcula

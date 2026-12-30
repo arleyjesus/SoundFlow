@@ -1,0 +1,31 @@
+[build]
+> Task :app:assembleDebug
+> Task :app:assembleDebugAndroidTest
+> Task :app:lintDebug FAILED
+> Task :app:testDebugUnitTest
+86 actionable tasks: 86 executed
+BUILD FAILED in 3m 39s
+[old]
+> Task :app:assembleDebug
+39 actionable tasks: 39 executed
+BUILD SUCCESSFUL in 47s
+[fix]
+        1.2.0 - transitively via 'androidx.test.ext:junit:1.2.1' (compile)
+   > Could not resolve androidx.concurrent:concurrent-futures:{strictly 1.1.0}.
+> Task :app:assembleDebug
+> Task :app:generateDebugAndroidTestLintModel FAILED
+> Task :app:kspDebugAndroidTestKotlin FAILED
+> Task :app:lintAnalyzeDebugAndroidTest FAILED
+> Task :app:testDebugUnitTest
+76 actionable tasks: 76 executed
+BUILD FAILED in 3m 5s
+[fix2]
+> Task :app:assembleDebugAndroidTest
+> Task :app:lintDebug
+86 actionable tasks: 20 executed, 66 up-to-date
+BUILD SUCCESSFUL in 2m 46s
+[fix37]
+> Task :app:assembleDebug
+> Task :app:assembleDebugAndroidTest
+71 actionable tasks: 71 executed
+BUILD SUCCESSFUL in 2m 3s

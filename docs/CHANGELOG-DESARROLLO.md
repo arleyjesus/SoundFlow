@@ -1,5 +1,9 @@
 ﻿# Registro de desarrollo de SoundFlow 4.0
 
+## 2026-12-30 UTC · SOUNDFLOW-EVOLUTION-01
+
+[Informe y evidencias](evolution-01/README.md). Laboratorio Kotlin y Rust, ensayos instrumentados y de actualización debug, tres prototipos y CI en rama independiente. Se mantienen el código productivo, versión, esquema y firma de la aplicación.
+
 ## 2026-11-05 — Implementación del Sistema de Diseño MASTER.md (SoundFlow 4.0.2)
 
 - Definición del Sistema de Diseño en MASTER.md y persistencia en design-system/:

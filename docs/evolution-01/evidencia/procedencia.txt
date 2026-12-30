@@ -1,0 +1,4 @@
+SoundFlow-main.zip · SHA-256 425F27155389F547FB5CDEDE296AF4DACCD2C10F48A8A5304038E78162D6281A
+Base d3b757757e80d3342832d2161dc6e7d07c9af9cf
+266 rutas rastreadas comparadas con git archive, CRLF normalizado. Diferencias: 0
+38 commits de la base. Objetos por extensión (excluidos png, jpg, dm, jar, example y nombres sin punto): 642. Candidatos por patrones limitados de clave privada, tokens GitHub y contraseñas literales entre comillas: 0. Sin inspección del almacén privado. No prueba ausencia universal.

@@ -1,5 +1,7 @@
 # 🎵 SoundFlow
 
+**Corte de evolución · 30 dic 2026 UTC** · [Diagnóstico, propuestas y validación](docs/evolution-01/README.md). Esta rama conserva la aplicación 4.0.2 / 43 como referencia. La publicación verificada es 4.0.1 / 42. Los apartados históricos siguientes describen etapas previas.
+
 **Tu música. Tu sonido. Tu experiencia.**
 
 SoundFlow es un reproductor de música local para Android, desarrollado en Kotlin con Jetpack Compose y Jetpack Media3 (ExoPlayer).

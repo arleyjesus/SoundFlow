@@ -1,0 +1,30 @@
+{
+  "integrity": "ok",
+  "schema": 2,
+  "room_master_table": [
+    1,
+    "85c4db6987b11aa5d36d6d43bafaf35eea1ae8f48e0bb839cf9e6592da2f9f9a"
+  ],
+  "songs": [
+    6,
+    "f953d3535f8620dd251c0ee151cb995298cc29ddadf6fdbf40a0f18dec373f07"
+  ],
+  "favorite_songs": [
+    2,
+    "bb45fdac96207bcc684908789a9cdaa883dea1ec51e69ad006cd1c6d30008770"
+  ],
+  "folders": [
+    1,
+    "641ae87ab0efa48e682fdf65ca197f2c288c56197b261b55b21ac4719c1de263"
+  ],
+  "playlists": [
+    1,
+    "e166c6e9be4d18f979e4786e1d8a5ea4c1818fa8c51123ee5940e0dcc73a3fff"
+  ],
+  "playlist_song_cross_ref": [
+    3,
+    "d6000ea4bf2091e22fb21e6c754f750a711b64fd522a49c70612f4d9ccd00410"
+  ],
+  "library_dates.preferences_pb": "d68f95c1f3d00d663c5c5d33d422ab2447b0852776d9c289b37b74468b177f9f",
+  "settings_prefs.preferences_pb": "346b65a4c6604a6bf23c6daba6c250d1c1c4dc302075b4106ef8c99f419d9a24"
+}
