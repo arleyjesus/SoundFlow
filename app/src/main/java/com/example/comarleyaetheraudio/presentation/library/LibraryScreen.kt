@@ -47,7 +47,7 @@ import com.example.comarleyaetheraudio.presentation.playlist.PlaylistDetailScree
 import kotlinx.coroutines.launch
 import java.io.File
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
     songs: List<Song>,
@@ -163,12 +163,12 @@ fun LibraryScreen(
                                 }
                             }
                             item(contentType = "header_stats") {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                androidx.compose.foundation.layout.FlowRow(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .background(cardBgColor, RoundedCornerShape(16.dp))
+                                        .padding(horizontal = 12.dp, vertical = 4.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    itemVerticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = totalStatsText,

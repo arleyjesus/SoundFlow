@@ -141,7 +141,9 @@ fun FullPlayerSheet(
         }
     }
     val backdropColor = if (transparencies) artworkAccent else dominantColor
-    val playContentColor = com.example.comarleyaetheraudio.ui.theme.contrastingContent(artworkAccent)
+    val actionColor = com.example.comarleyaetheraudio.ui.theme.playerAccent(
+        artworkAccent, MaterialTheme.colorScheme.background, dominantColor)
+    val playContentColor = com.example.comarleyaetheraudio.ui.theme.contrastingContent(actionColor)
 
     val baseBgColor = MaterialTheme.colorScheme.background
     val textColor = MaterialTheme.colorScheme.onSurface
@@ -173,7 +175,7 @@ fun FullPlayerSheet(
                         .blur(40.dp)
                         .background(baseBgColor.copy(alpha = if (isDarkMode) 0.50f else 0.88f)),
                     contentScale = ContentScale.Crop,
-                    alpha = if (isDarkMode) 0.35f else 0.10f
+                    alpha = if (isDarkMode) 0.20f else 0.10f
                 )
             }
 
@@ -196,7 +198,7 @@ fun FullPlayerSheet(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                     .then(if (showLyrics) Modifier else Modifier.verticalScroll(contentScroll))
-                    .padding(horizontal = 24.dp, vertical = 4.dp),
+                    .padding(horizontal = if (compact) 12.dp else 22.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(
@@ -298,6 +300,9 @@ fun FullPlayerSheet(
                             CircularProgressIndicator(color = dominantColor)
                         }
                     } else if (!fetchedLyrics.isNullOrEmpty()) {
+                        if (fetchedLyrics?.firstOrNull()?.timeMs == -1L) {
+                            Text("Texto sin sincronizar", style = MaterialTheme.typography.labelMedium)
+                        }
                         LyricsView(
                             lyrics = fetchedLyrics!!,
                             currentPositionMs = playerState.currentPosition,
@@ -437,7 +442,7 @@ fun FullPlayerSheet(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     if (!showLyrics && !hifi && !studio) AudioVisualizerView(
                         isPlaying = playerState.isPlaying,
-                        primaryColor = artworkAccent,
+                        primaryColor = actionColor,
                         secondaryColor = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -445,7 +450,7 @@ fun FullPlayerSheet(
                             .padding(horizontal = 4.dp)
                     )
 
-                    SeekBar(playerState.currentPosition, playerState.duration, artworkAccent, onSeekTo,
+                    SeekBar(playerState.currentPosition, playerState.duration, actionColor, onSeekTo,
                         enabled = !playerState.isConnecting && playerState.duration > 0,
                         trackKey = song.id)
 
@@ -478,7 +483,7 @@ fun FullPlayerSheet(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 if (!showLyrics || !compact) PlayerControls(playerState.isPlaying, playerState.isShuffleEnabled, playerState.repeatMode,
-                    artworkAccent, playContentColor, onTogglePlayPause, onPrevious, onNext,
+                    actionColor, playContentColor, onTogglePlayPause, onPrevious, onNext,
                     onToggleShuffle, onCycleRepeat, enabled = !playerState.isConnecting,
                     modifier = Modifier.padding(bottom = 20.dp))
             }

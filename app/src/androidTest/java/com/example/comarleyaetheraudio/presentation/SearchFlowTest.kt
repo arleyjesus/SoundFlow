@@ -47,6 +47,7 @@ class SearchFlowTest {
             assertTrue(sf.Lab.available)
             engines.add("Rust · JNI")
         }
+        val resultRow = hasText("Páramo") and hasText("Trío 0") and hasClickAction()
         var active = "Literal"
         for (size in sizes) {
             val rows = List(size) { song(it) }
@@ -63,12 +64,12 @@ class SearchFlowTest {
                     val start = SystemClock.elapsedRealtimeNanos()
                     input.performTextReplacement(text)
                     ui.waitUntil(90000L) {
-                        ui.onAllNodesWithText("Páramo").fetchSemanticsNodes().isNotEmpty()
+                        ui.onAllNodes(resultRow).fetchSemanticsNodes().isNotEmpty()
                     }
-                    ui.onNodeWithText("Páramo").assertIsDisplayed()
+                    ui.onNode(resultRow).assertIsDisplayed()
                     val ms = (SystemClock.elapsedRealtimeNanos() - start) / 1e6
                     Log.i("SF02BENCH", "$size,$mode,$run,$ms")
-                    ui.onNodeWithText("Páramo").performClick()
+                    ui.onNode(resultRow).performClick()
                     ui.runOnIdle { assertEquals(0L, selected.last()) }
                     input.performTextClearance()
                     ui.waitForIdle()

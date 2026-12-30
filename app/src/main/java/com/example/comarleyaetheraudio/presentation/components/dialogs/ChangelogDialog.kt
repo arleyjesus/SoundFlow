@@ -44,7 +44,7 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("¡Disfrutar!")
+                Text("Continuar")
             }
         },
         shape = RoundedCornerShape(20.dp)

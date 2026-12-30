@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,7 @@ fun SeekBar(
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { stateDescription = "${formatSeekTime(current.toLong())} de ${formatSeekTime(durationMs)}" }
+                .semantics { contentDescription = "Posición de reproducción"; stateDescription = "${formatSeekTime(current.toLong())} de ${formatSeekTime(durationMs)}" }
         )
         Row(
             modifier = Modifier
