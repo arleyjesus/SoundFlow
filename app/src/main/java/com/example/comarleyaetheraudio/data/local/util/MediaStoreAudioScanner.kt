@@ -123,7 +123,8 @@ class MediaStoreAudioScanner(private val context: Context) {
         try {
             retriever.setDataSource(context, uri)
             val bitrateStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)
-            val sampleRateStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)
+            val sampleRateStr = if (android.os.Build.VERSION.SDK_INT >= 31)
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE) else null
 
             if (!bitrateStr.isNullOrEmpty()) {
                 bitrate = bitrateStr.toInt() / 1000 // Convertir a kbps

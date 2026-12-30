@@ -63,7 +63,7 @@ jobs:
           bash experiments/sf02/android.sh
           bash gradlew --no-configuration-cache --max-workers=2 -PsfRust=true :app:assembleDebug :app:assembleDebugAndroidTest
           apk=app/build/outputs/apk/debug/app-debug.apk
-          test "$(unzip -Z1 "$apk" | grep -c '/libsflab.so)" = 4
+          test "$(unzip -Z1 "$apk" | grep -c '/libsflab.so$')" = 4
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
       - name: Exercise Compose and Room on disposable API 35
         run: |

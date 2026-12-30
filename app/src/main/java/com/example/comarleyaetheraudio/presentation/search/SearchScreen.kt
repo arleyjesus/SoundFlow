@@ -54,8 +54,9 @@ fun SearchScreen(
     val cardBgColor = MaterialTheme.colorScheme.surface
 
     var mode by rememberSaveable { mutableStateOf(SearchMode.LITERAL) }
-    val index by produceState<Pair<List<Song>, SearchIndex>?>(null, songs) {
+    val index by produceState<Pair<List<Song>, SearchIndex>?>(null, songs, mode != SearchMode.LITERAL) {
         value = null
+        if (mode == SearchMode.LITERAL) return@produceState
         value = songs to withContext(Dispatchers.Default) {
             val job = currentCoroutineContext()
             SearchIndex(songs.size, { job.ensureActive() }) { i ->
@@ -64,15 +65,31 @@ fun SearchScreen(
             }
         }
     }
-    val snapshot by produceState<SearchSnapshot?>(null, searchQuery, index, category, mode) {
+    val snapshot by produceState<SearchSnapshot?>(null, searchQuery, songs, index, category, mode) {
         value = null
-        val ready = index?.takeIf { it.first == songs } ?: return@produceState
+        val ready = index?.takeIf { it.first == songs }
+        if (ready == null && mode != SearchMode.LITERAL) return@produceState
         val text = searchQuery.trim()
         val requested = mode
         val filter = category
         value = withContext(Dispatchers.Default) {
             val job = currentCoroutineContext()
-            val result = ready.second.find(text, SearchField.entries[filter.ordinal], requested) { job.ensureActive() }
+            val result = if (requested == SearchMode.LITERAL) {
+                val exact = mutableListOf<Int>()
+                val partial = mutableListOf<Int>()
+                if (text.isNotEmpty()) songs.forEachIndexed { i, song ->
+                    if (i % 64 == 0) job.ensureActive()
+                    val fields = when (filter) {
+                        SearchCategory.ALL -> listOf(song.title, song.artist, song.album)
+                        SearchCategory.SONGS -> listOf(song.title)
+                        SearchCategory.ARTISTS -> listOf(song.artist)
+                        SearchCategory.ALBUMS -> listOf(song.album)
+                    }
+                    if (fields.any { it.equals(text, true) }) exact.add(i)
+                    else if (fields.any { it.contains(text, true) }) partial.add(i)
+                }
+                SearchResult(exact + partial, requested)
+            } else requireNotNull(ready).second.find(text, SearchField.entries[filter.ordinal], requested) { job.ensureActive() }
             val matches = result.positions.map { songs[it] }
             val groups = when (filter) {
                 SearchCategory.ARTISTS -> matches.groupBy { it.artist }.map { (artist, tracks) -> SearchGroup(artist, "${tracks.size} canciones", tracks) }
