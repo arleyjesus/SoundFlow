@@ -58,7 +58,12 @@ internal fun BackupPanel() {
     if (message.isNotEmpty()) Text(message)
     pending?.let { (bytes, info) ->
         AlertDialog(onDismissRequest = { pending = null }, title = { Text("Combinar colecciones") },
-            text = { Text("La copia contiene ${info.favorites} favoritos, ${info.lists} playlists y ${info.links} vínculos. Se añadirán solo los que falten.") },
+            text = {
+                val favorites = if (info.favorites == 1) "1 favorito" else "${info.favorites} favoritos"
+                val lists = if (info.lists == 1) "1 playlist" else "${info.lists} playlists"
+                val links = if (info.links == 1) "1 vínculo" else "${info.links} vínculos"
+                Text("La copia contiene $favorites, $lists y $links. Se añadirán solo los que falten.")
+            },
             dismissButton = { TextButton(onClick = { pending = null }) { Text("Cancelar") } },
             confirmButton = { Button(onClick = {
                 pending = null

@@ -133,6 +133,7 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(navContainerColor)
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
             ) {
                 if (!showFullPlayer) MiniPlayerHost(viewModel) { showFullPlayer = true }
                 SoundFlowBottomBar(currentRoute) { screen ->
