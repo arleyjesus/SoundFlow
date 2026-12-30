@@ -68,6 +68,8 @@ jobs:
       - name: Exercise Compose and Room on disposable API 35
         run: |
           set -euo pipefail
+          # Release build workers before booting a software-rendered device.
+          bash gradlew --stop
           sudo chmod 666 /dev/kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image='system-images;android-35;default;x86_64'
@@ -84,9 +86,9 @@ jobs:
           hw.cpu.arch=x86_64
           hw.cpu.ncore=2
           hw.ramSize=2048
-          hw.lcd.width=900
-          hw.lcd.height=1950
-          hw.lcd.density=380
+          hw.lcd.width=720
+          hw.lcd.height=1560
+          hw.lcd.density=320
           hw.keyboard=yes
           hw.gpu.enabled=yes
           image.sysdir.1=system-images/android-35/default/x86_64/
@@ -97,9 +99,9 @@ jobs:
           AVD
           adb start-server
           emulator -list-avds | grep -x foundation
-          emulator -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -no-metrics &
+          emulator -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -feature -Vulkan -no-metrics > "$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
-          trap 'adb -e emu kill || true' EXIT
+          trap 'rc=$?; if [ "$rc" -ne 0 ]; then tail -80 "$RUNNER_TEMP/emulator.log"; fi; adb -e emu kill || true' EXIT
           for n in {1..140}; do
             kill -0 "$emulator_pid"
             if adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
