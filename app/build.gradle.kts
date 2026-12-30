@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.devtools.ksp") version "2.1.0-1.0.29"
+    id("com.google.devtools.ksp")
 }
 
 ksp { arg("room.schemaLocation", file("schemas").absolutePath) }
@@ -91,7 +91,7 @@ dependencies {
     implementation(libs.androidx.palette.ktx)
 
     // Room
-    val roomVersion = "2.7.0-alpha13"
+    val roomVersion = "2.7.2"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
