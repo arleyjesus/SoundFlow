@@ -123,7 +123,7 @@ class LibrarySongOptionsTest {
 
     private fun openOptionsForSong(songId: Long) {
         compose.onNode(
-            hasContentDescription("Opciones") and hasAnyAncestor(hasTestTag("library_song_$songId")),
+            hasContentDescription("Opciones de Mismo titulo") and hasAnyAncestor(hasTestTag("library_song_$songId")),
             useUnmergedTree = true
         ).performClick()
     }
