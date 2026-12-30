@@ -1,0 +1,18 @@
+[package]
+name = "sflab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni-sys = "=0.3.0"
+
+[profile.release]
+panic = "abort"
+strip = true
+lto = true
+codegen-units = 1
