@@ -1,0 +1,815 @@
+{
+  "out": [
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "player",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "home",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "library",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "mini",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "lyric",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "queue",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "albums",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "artists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "lists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "search",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "eq",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "info",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "settings",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "empty",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 0,
+      "page": "error",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "player",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "home",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "library",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "mini",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "lyric",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "queue",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "albums",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "artists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "lists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "search",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "eq",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "info",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "settings",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "empty",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 1,
+      "page": "error",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "player",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "home",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "library",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "mini",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "lyric",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "queue",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "albums",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "artists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "lists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "search",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "eq",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "info",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "settings",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "empty",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": false,
+      "mode": 2,
+      "page": "error",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "player",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "home",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "library",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "mini",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "lyric",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "queue",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "albums",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "artists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "lists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "search",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "eq",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "info",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "settings",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "empty",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 0,
+      "page": "error",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "player",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "home",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "library",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "mini",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "lyric",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "queue",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "albums",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "artists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "lists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "search",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "eq",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "info",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "settings",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "empty",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 1,
+      "page": "error",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "player",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "home",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "library",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "mini",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "lyric",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "queue",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "albums",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "artists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "lists",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "search",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "eq",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "info",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "settings",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "empty",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    },
+    {
+      "mobile": true,
+      "mode": 2,
+      "page": "error",
+      "overflow": false,
+      "missing": 0,
+      "panels": 3,
+      "inside": 0
+    }
+  ],
+  "errors": []
+}
