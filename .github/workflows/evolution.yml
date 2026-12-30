@@ -16,7 +16,7 @@ jobs:
       run:
         working-directory: experiments/sf01
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: |
@@ -30,10 +30,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: |
@@ -41,12 +41,12 @@ jobs:
             21
       - name: Compile original debug and run JVM suite
         run: |
-          sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
           bash gradlew --no-configuration-cache --max-workers=2 :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest
           sha256sum app/build/outputs/apk/debug/app-debug.apk
       - name: Retain test reports without signing material
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jvm-report
           path: app/build/reports/tests/testDebugUnitTest
