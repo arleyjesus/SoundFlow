@@ -8,6 +8,8 @@ object SyncedLyricsParser {
 
     fun parse(content: String): List<LyricLine> {
         if (content.length > MAX_CHARACTERS) return emptyList()
+        val offset = Regex("""(?im)^\s*\[offset:([+-]?\d{1,8})]""")
+            .find(content)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         val lines = mutableListOf<LyricLine>()
         content.lineSequence().forEach { line ->
             val matches = timestamp.findAll(line).toList()
@@ -15,7 +17,8 @@ object SyncedLyricsParser {
             if (text.isNotEmpty()) matches.forEach { match ->
                 val milliseconds = match.groupValues[3].padEnd(3, '0').toLong()
                 val time = match.groupValues[1].toLong() * 60_000 + match.groupValues[2].toLong() * 1000 + milliseconds
-                lines.add(LyricLine(time, text))
+                if (lines.size >= 8192) return emptyList()
+                lines.add(LyricLine((time - offset).coerceAtLeast(0), text))
             }
         }
         return lines.sortedBy { it.timeMs }

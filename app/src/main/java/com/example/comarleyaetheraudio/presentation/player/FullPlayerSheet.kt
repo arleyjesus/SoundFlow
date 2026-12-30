@@ -83,13 +83,17 @@ fun FullPlayerSheet(
 
     val onlineLyrics = com.example.comarleyaetheraudio.presentation.settings.LocalNetworkSettings.current.lyrics
     var fetchedLyrics by remember(song, onlineLyrics) { mutableStateOf<List<LyricLine>?>(null) }
+    val resolver = androidx.compose.ui.platform.LocalContext.current.contentResolver
+    var localError by remember(song) { mutableStateOf<String?>(null) }
     var isLoadingLyrics by remember { mutableStateOf(false) }
 
     LaunchedEffect(showLyrics, song, onlineLyrics) {
         if (showLyrics && fetchedLyrics == null) {
             isLoadingLyrics = true
             try {
-                val localLyrics = withContext(Dispatchers.IO) { LrcParser.parseLrcForSong(song.path) }
+                val result = withContext(Dispatchers.IO) { LrcParser.load(resolver, song) }
+                localError = result.error
+                val localLyrics = result.lines
                 fetchedLyrics = if (localLyrics.isNotEmpty()) localLyrics else if (!onlineLyrics) emptyList() else {
                     val cleanTitle = song.title.replace(Regex("(?i)\\(official.*?\\)|\\[official.*?\\]|\\.(mp3|flac|m4a)"), "").trim()
                     val cleanArtist = if (song.artist.contains("Unknown", ignoreCase = true)) "" else song.artist.trim()
@@ -285,7 +289,7 @@ fun FullPlayerSheet(
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            Text(if (onlineLyrics) "No se encontraron letras." else "No hay letras locales. La búsqueda en línea está desactivada en Ajustes.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(localError ?: if (onlineLyrics) "No se encontraron letras." else "No hay letras locales. La búsqueda en línea está desactivada en Ajustes.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 } else {
