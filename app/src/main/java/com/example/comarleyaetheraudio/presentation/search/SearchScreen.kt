@@ -150,7 +150,8 @@ fun SearchScreen(
             item {
                 var open by remember { mutableStateOf(false) }
                 Box {
-                    AssistChip(onClick = { open = true }, label = {
+                    AssistChip(colors = AssistChipDefaults.assistChipColors(containerColor = cardBgColor),
+                        onClick = { open = true }, label = {
                         Text(if (current?.actual != null && current.actual != mode) "Kotlin · respaldo" else mode.label)
                     }, trailingIcon = { Text("⌄") })
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -163,7 +164,8 @@ fun SearchScreen(
                 }
             }
             items(SearchCategory.entries) { option ->
-                FilterChip(selected = category == option, onClick = { category = option }, label = { Text(option.label) })
+                FilterChip(colors = FilterChipDefaults.filterChipColors(containerColor = cardBgColor),
+                    selected = category == option, onClick = { category = option }, label = { Text(option.label) })
             }
         }
 
@@ -193,7 +195,7 @@ fun SearchScreen(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                item { Text("${filteredSongs.size} canciones", style = MaterialTheme.typography.labelLarge,
+                item { Text(if (filteredSongs.size == 1) "1 canción" else "${filteredSongs.size} canciones", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp)) }
                 if (category == SearchCategory.ARTISTS || category == SearchCategory.ALBUMS) {
                     items(current.groups) { group ->

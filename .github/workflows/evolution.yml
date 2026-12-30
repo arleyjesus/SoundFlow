@@ -71,11 +71,41 @@ jobs:
           sudo chmod 666 /dev/kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image='system-images;android-35;default;x86_64'
-          "$tools/sdkmanager" emulator "$image"
-          echo no | "$tools/avdmanager" create avd -n foundation -k "$image" -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -no-metrics &
+          "$tools/sdkmanager" platform-tools emulator "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/soundflow-avd"
+          avd="$ANDROID_AVD_HOME/foundation.avd"
+          mkdir -p "$avd"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/foundation.ini"
+          cat > "$avd/config.ini" <<'AVD'
+          AvdId=foundation
+          avd.ini.displayname=foundation
+          abi.type=x86_64
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=2
+          hw.ramSize=2048
+          hw.lcd.width=900
+          hw.lcd.height=1950
+          hw.lcd.density=380
+          hw.keyboard=yes
+          hw.gpu.enabled=yes
+          image.sysdir.1=system-images/android-35/default/x86_64/
+          tag.id=default
+          disk.dataPartition.size=4294967296
+          PlayStore.enabled=false
+          showDeviceFrame=no
+          AVD
+          adb start-server
+          emulator -list-avds | grep -x foundation
+          emulator -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader -no-metrics &
+          emulator_pid=$!
           trap 'adb -e emu kill || true' EXIT
-          timeout 420 bash -c 'until adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          for n in {1..140}; do
+            kill -0 "$emulator_pid"
+            if adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 3
+          done
+          adb -e shell getprop sys.boot_completed | grep -q 1
           adb -e shell input keyevent 82
           for key in animator_duration_scale transition_animation_scale window_animation_scale; do adb -e shell settings put global "$key" 0; done
           adb -e install app/build/outputs/apk/debug/app-debug.apk
