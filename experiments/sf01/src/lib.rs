@@ -39,6 +39,12 @@ fn word(data: &mut &[i32]) -> Option<usize> {
     if !(1..=WIDTH).contains(&n) || n > tail.len() {
         return None;
     }
+    if tail[..n]
+        .iter()
+        .any(|&x| char::from_u32(x as u32).is_none())
+    {
+        return None;
+    }
     *data = tail;
     Some(n)
 }
@@ -88,9 +94,20 @@ pub unsafe extern "system" fn Java_sf_Lab_run(
     if env.is_null() || input.is_null() || output.is_null() {
         return -1;
     }
+    if (*env).is_null() {
+        return -1;
+    }
     let api = &**env;
-    let n = api.GetArrayLength.unwrap()(env, input) as usize;
-    let m = api.GetArrayLength.unwrap()(env, output) as usize;
+    let (Some(length), Some(get), Some(set), Some(exception)) = (
+        api.GetArrayLength,
+        api.GetIntArrayRegion,
+        api.SetIntArrayRegion,
+        api.ExceptionCheck,
+    ) else {
+        return -1;
+    };
+    let n = length(env, input) as usize;
+    let m = length(env, output) as usize;
     if n > MAX_INPUT || m > MAX_INPUT / 2 || n == 0 || m == 0 {
         return -2;
     }
@@ -101,8 +118,8 @@ pub unsafe extern "system" fn Java_sf_Lab_run(
     }
     data.resize(n, 0);
     out.resize(m, 0);
-    api.GetIntArrayRegion.unwrap()(env, input, 0, n as i32, data.as_mut_ptr());
-    if api.ExceptionCheck.unwrap()(env) != 0 {
+    get(env, input, 0, n as i32, data.as_mut_ptr());
+    if exception(env) != 0 {
         return -4;
     }
     let start = Instant::now();
@@ -110,7 +127,10 @@ pub unsafe extern "system" fn Java_sf_Lab_run(
         return -5;
     }
     let ns = start.elapsed().as_nanos() as i64;
-    api.SetIntArrayRegion.unwrap()(env, output, 0, m as i32, out.as_ptr());
+    set(env, output, 0, m as i32, out.as_ptr());
+    if exception(env) != 0 {
+        return -4;
+    }
     ns
 }
 
@@ -144,6 +164,8 @@ mod tests {
             &[-1],
             &[0],
             &[33],
+            &[1, 0xd800, 1, 65],
+            &[1, 65, 1, -1],
             &[1, 65, 2, 3],
             &[1, 65, 1, 65, 9],
         ] {

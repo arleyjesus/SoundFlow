@@ -14,6 +14,8 @@ val soundFlowSigning = Properties().apply {
     if (soundFlowSigningFile.isFile) soundFlowSigningFile.inputStream().use { load(it) }
 }
 
+// Opt-in debug variant only. Release never sees the experimental binaries.
+val sfRust = providers.gradleProperty("sfRust").orNull == "true"
 android {
     namespace = "com.example.comarleyaetheraudio"
     compileSdk = 37
@@ -22,8 +24,9 @@ android {
         applicationId = "com.example.comarleyaetheraudio"
         minSdk = 24
         targetSdk = 35
-        versionCode = 43
-        versionName = "4.0.2"
+        versionCode = 44
+        versionName = "4.1.0-sf02"
+        buildConfigField("boolean", "RUST_ENABLED", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -40,7 +43,18 @@ android {
         }
     }
 
+    if (sfRust) {
+        val nativeDir = file("build/sfPilot")
+        listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86").forEach {
+            check(nativeDir.resolve("$it/libsflab.so").isFile) { "Build sfPilot for $it first" }
+        }
+        sourceSets.getByName("debug").jniLibs.srcDir(nativeDir)
+    }
     buildTypes {
+        debug {
+            buildConfigField("boolean", "RUST_ENABLED", sfRust.toString())
+            if (sfRust) versionNameSuffix = "-jni"
+        }
         release {
             if (soundFlowSigningFile.isFile) signingConfig = signingConfigs.getByName("soundFlowRelease")
             isMinifyEnabled = false

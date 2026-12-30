@@ -25,7 +25,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.comarleyaetheraudio.domain.model.Song
 import com.example.comarleyaetheraudio.presentation.components.items.SongItem
-import com.example.comarleyaetheraudio.domain.library.searchLibrary
+import com.example.comarleyaetheraudio.domain.library.*
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.example.comarleyaetheraudio.presentation.library.components.ArtistDetailBottomSheet
@@ -34,7 +36,7 @@ import com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel
 private enum class SearchCategory(val label: String) { ALL("Todo"), SONGS("Canciones"), ARTISTS("Artistas"), ALBUMS("Álbumes") }
 private data class SearchGroup(val title: String, val subtitle: String, val songs: List<Song>)
 private data class SearchSnapshot(val query: String, val source: List<Song>, val category: SearchCategory,
-    val matches: List<Song>, val groups: List<SearchGroup>)
+    val matches: List<Song>, val groups: List<SearchGroup>, val requested: SearchMode, val actual: SearchMode)
 
 @Composable
 fun SearchScreen(
@@ -51,28 +53,37 @@ fun SearchScreen(
     val backgroundColor = com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()
     val cardBgColor = MaterialTheme.colorScheme.surface
 
-    val snapshot by produceState<SearchSnapshot?>(null, searchQuery, songs, category) {
+    var mode by rememberSaveable { mutableStateOf(SearchMode.LITERAL) }
+    val index by produceState<Pair<List<Song>, SearchIndex>?>(null, songs) {
         value = null
-        val text = searchQuery.trim()
-        value = withContext(Dispatchers.Default) {
-            val matches = searchLibrary(songs, text) { song, query ->
-                when (category) {
-                    SearchCategory.SONGS -> song.title.contains(query, true)
-                    SearchCategory.ARTISTS -> song.artist.contains(query, true)
-                    SearchCategory.ALBUMS -> song.album.contains(query, true)
-                    SearchCategory.ALL -> song.title.contains(query, true) || song.artist.contains(query, true) || song.album.contains(query, true)
-                }
+        value = songs to withContext(Dispatchers.Default) {
+            val job = currentCoroutineContext()
+            SearchIndex(songs.size, { job.ensureActive() }) { i ->
+                val song = songs[i]
+                SearchDocument(song.title, song.artist, song.album)
             }
-            val groups = when (category) {
+        }
+    }
+    val snapshot by produceState<SearchSnapshot?>(null, searchQuery, index, category, mode) {
+        value = null
+        val ready = index?.takeIf { it.first == songs } ?: return@produceState
+        val text = searchQuery.trim()
+        val requested = mode
+        val filter = category
+        value = withContext(Dispatchers.Default) {
+            val job = currentCoroutineContext()
+            val result = ready.second.find(text, SearchField.entries[filter.ordinal], requested) { job.ensureActive() }
+            val matches = result.positions.map { songs[it] }
+            val groups = when (filter) {
                 SearchCategory.ARTISTS -> matches.groupBy { it.artist }.map { (artist, tracks) -> SearchGroup(artist, "${tracks.size} canciones", tracks) }
                 SearchCategory.ALBUMS -> matches.groupBy { it.artist to it.album }.map { (key, tracks) -> SearchGroup(key.second, "${key.first} · ${tracks.size} canciones", tracks) }
                 else -> emptyList()
             }
-            SearchSnapshot(text, songs, category, matches, groups)
+            SearchSnapshot(text, songs, filter, matches, groups, requested, result.mode)
         }
     }
     // Match produceState's key equality, including an equivalent immutable list instance.
-    val current = snapshot?.takeIf { it.query == searchQuery.trim() && it.source == songs && it.category == category }
+    val current = snapshot?.takeIf { it.query == searchQuery.trim() && it.source == songs && it.category == category && it.requested == mode }
     val filteredSongs = current?.matches.orEmpty()
 
     Column(
@@ -80,7 +91,9 @@ fun SearchScreen(
             .fillMaxSize()
             .background(backgroundColor)
     ) {
-        Text(
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 500 ||
+            androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.4f
+        if (!compact) Text(
             text = "Buscar",
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.ExtraBold,
@@ -117,6 +130,21 @@ fun SearchScreen(
         )
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                var open by remember { mutableStateOf(false) }
+                Box {
+                    AssistChip(onClick = { open = true }, label = {
+                        Text(if (current?.actual != null && current.actual != mode) "Kotlin · respaldo" else mode.label)
+                    }, trailingIcon = { Text("⌄") })
+                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                        SearchMode.entries.filter { it != SearchMode.RUST ||
+                            com.example.comarleyaetheraudio.BuildConfig.RUST_ENABLED }.forEach { engine ->
+                            DropdownMenuItem(text = { Text(engine.label) },
+                                onClick = { mode = engine; open = false })
+                        }
+                    }
+                }
+            }
             items(SearchCategory.entries) { option ->
                 FilterChip(selected = category == option, onClick = { category = option }, label = { Text(option.label) })
             }
