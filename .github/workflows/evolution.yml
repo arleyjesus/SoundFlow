@@ -1,0 +1,59 @@
+name: SoundFlow evolution lab
+on:
+  workflow_dispatch:
+  push:
+    branches: ['evolution/**']
+    paths: ['app/**', 'gradle/**', '*.gradle.kts', 'experiments/**', '.github/workflows/evolution.yml']
+  pull_request:
+    branches: ['refactor/soundflow-4']
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/sf01
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install 1.101.0 --profile minimal -c rustfmt,clippy
+          rustup override set 1.101.0
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --release --locked
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - name: Compile original debug and run JVM suite
+        run: |
+          sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+          bash gradlew --no-configuration-cache --max-workers=2 :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - name: Retain test reports without signing material
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jvm-report
+          path: app/build/reports/tests/testDebugUnitTest
+          retention-days: 7
+      - name: Check isolated fixes and run Lint on the experimental copy
+        run: |
+          git apply --check experiments/sf01/qa.patch
+          git apply experiments/sf01/qa.patch
+          git apply experiments/sf01/espresso.patch
+          bash gradlew --no-configuration-cache --max-workers=2 :app:lintDebug :app:assembleDebugAndroidTest
