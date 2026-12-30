@@ -1,0 +1,28 @@
+EVOLUTION-02-R / fuente de compilación f68ede453258cab7783ac67210dd73afcd5375ba
+Archivo de entrada de código SHA-256 03436f828eb561ae220898215370fa6e8bb99d5166c906f8834a3d3624e5d97f
+JDK 17 (toolchain) / Gradle 9.7.0 / Kotlin 2.2.10 / NDK r30
+Gradle offline --no-daemon --no-configuration-cache --max-workers=2 -PsfRust=false | true
+:app:assembleDebug :app:assembleDebugAndroidTest
+Cada par se extrajo en directorios distintos. Se comparó el archivo completo.
+reconstruct sfRust=false BUILD SUCCESSFUL in 1m 48s
+replica sfRust=false BUILD SUCCESSFUL in 1m 56s
+Iguales sfRust=false aplicación 26386044 B
+SHA-256 9bbb8789f788390aec0ea99ce63f2763229a9b9f48626329be0078c8eeefaf13
+Entradas distintas frente a la pasada incremental 8 classes10.dex classes12.dex classes13.dex classes16.dex classes3.dex classes4.dex classes7.dex classes9.dex
+Iguales sfRust=false instrumentación 1187266 B
+SHA-256 dd5aba79d048aa89bb98b848e8fac7dcffcbdd11fe5d7ace658324258932ab06
+Entradas distintas frente a la pasada incremental 0
+reconstruct sfRust=true BUILD SUCCESSFUL in 56s
+replica sfRust=true BUILD SUCCESSFUL in 1m 29s
+Iguales sfRust=true aplicación 27518621 B
+SHA-256 19c17981d439c811ff6f03332ebb9e5f418178c5f6e38fa9de4dbf44d62f10b9
+Entradas distintas frente a la pasada incremental 6 classes10.dex classes12.dex classes13.dex classes16.dex classes7.dex classes9.dex
+lib/arm64-v8a/libsflab.so SHA-256 602935973954e64e53df2f5a90f924e9eb27edce4bf57000f43a4fb8f03c8f2f
+lib/armeabi-v7a/libsflab.so SHA-256 02ce40e0c046ac80f8adaaab092a2843ecfcb87980eb9a6616dd085548deb0f0
+lib/x86/libsflab.so SHA-256 e0b9df426e260e59b78e8a7667ee75e02463c2a775b7ac651a8054901093d26f
+lib/x86_64/libsflab.so SHA-256 a774a16e0062be63f982e47c643de22e818697404cefa0961134c41de5af83a8
+Iguales sfRust=true instrumentación 1258561 B
+SHA-256 bf7e21ebe9994f6354292ab7709fce2128c3778766d235f9f5517375a5b53031
+Entradas distintas frente a la pasada incremental 0
+JVM 170 PASS
+0 errors, 62 warnings, 4 hints

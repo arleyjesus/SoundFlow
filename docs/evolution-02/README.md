@@ -1,6 +1,6 @@
 # SoundFlow 4.1 · Foundation & Architecture
 
-[Informe ejecutivo](SoundFlow-Evolution-02.pdf) · [Comparación local](prototipos/index.html) · [Revisión propuesta](https://github.com/arleyjesus/SoundFlow/pull/1) · [Cambios acumulados](https://github.com/arleyjesus/SoundFlow/compare/evolution/soundflow-next...evolution/sf02-foundation)
+[Comparación nativa de 12 capturas](estilos/index.html) · [Informe ejecutivo](SoundFlow-Evolution-02.pdf) · [Comparación local](prototipos/index.html) · [Revisión propuesta](https://github.com/arleyjesus/SoundFlow/pull/1) · [Cambios acumulados](https://github.com/arleyjesus/SoundFlow/compare/evolution/soundflow-next...evolution/sf02-foundation)
 
 La rama `evolution/sf02-foundation` parte del [cierre de SF01](https://github.com/arleyjesus/SoundFlow/commit/f8ec0b2cbf1a4434615cf4a65a94463d63b1aa5f). Es una versión experimental. El propietario puede revisar Flow, Hi-Fi y Studio en el mismo reproductor y volver al estilo Original. Mantener Kotlin literal de inicio y comparar la variante JNI en un AVD dedicado. La copia experimental combina colecciones en el catálogo de origen.
 
@@ -17,6 +17,10 @@ La rama `evolution/sf02-foundation` parte del [cierre de SF01](https://github.co
 |[09 · Calidad](09-calidad.md)|Recorrido, fallos corregidos, observaciones y evidencias|
 
 Para abrir el prototipo sin conexión, conservar también el directorio hermano evolution-01 con sus ilustraciones. Los APK de depuración se incluyen exclusivamente en la entrega local.
+
+## Reanudación y cierre
+
+En [f68ede4](https://github.com/arleyjesus/SoundFlow/commit/f68ede453258cab7783ac67210dd73afcd5375ba) se reanudó el trabajo pendiente después de [8f32d04](https://github.com/arleyjesus/SoundFlow/commit/8f32d04). El [registro](09-calidad.md) contiene las dos ejecuciones satisfactorias de Actions, el cotejo de las compilaciones y el alcance de cada prueba. La entrega conserva las 42 capturas del recorrido de desarrollo y añade doce del APK reconstruido.
 
 ## Historial técnico
 

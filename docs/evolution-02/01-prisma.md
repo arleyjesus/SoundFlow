@@ -2,6 +2,19 @@
 
 [Abrir la comparación navegable](prototipos/index.html) · [Ver el Inicio claro real](capturas/23-inicio-claro.png) · [Ver el Inicio oscuro real](capturas/01-inicio.png)
 
+## Comparación directa del APK
+
+[Abrir las doce capturas nativas](estilos/index.html) con la misma pista sintética Umbral en pausa. El selector alterna luz y OLED. Las capturas conservan la barra del sistema y el tamaño original del emulador de 900 × 1950. El estilo Original comparte el transporte nuevo, las mejoras de accesibilidad, la cola y el resto de las correcciones. No es una instalación de la versión 4.0.2.
+
+|Estilo implementado|Claro|Oscuro|OLED|Diferencia en el reproductor real|
+|---|---|---|---|---|
+|Flow|[Ver](estilos/flow-claro.png)|[Ver](estilos/flow-oscuro.png)|[Ver](estilos/flow-oled.png)|La portada rectangular ocupa más ancho y la onda aparece debajo de las acciones.|
+|Hi-Fi|[Ver](estilos/hifi-claro.png)|[Ver](estilos/hifi-oscuro.png)|[Ver](estilos/hifi-oled.png)|Recorte circular y transporte sin onda.|
+|Studio|[Ver](estilos/studio-claro.png)|[Ver](estilos/studio-oscuro.png)|[Ver](estilos/studio-oled.png)|Portada compacta y datos del MP3 de prueba.|
+|Original|[Ver](estilos/original-claro.png)|[Ver](estilos/original-oscuro.png)|[Ver](estilos/original-oled.png)|Fondo de álbum clásico sin facetas y título Ahora suena.|
+
+Los prototipos muestran, entre otras posibilidades, una jerarquía de Inicio distinta por estilo, un adelanto de la pista siguiente en Studio y cambios de densidad en toda la biblioteca. Estas composiciones siguen abiertas a revisión. En Android comparten las pantallas de navegación, el control principal, el reproductor y los datos. Las diferencias probadas se concentran en el plano de luz y la composición del reproductor expandido. Los controles de la comparación nativa cambian capturas, sin simular reproducción.
+
 ## Dirección propuesta
 
 El fondo de referencia concentra la luz en el borde derecho, con un plano lechoso a la izquierda y reflejos cian, violeta y ámbar en el vidrio. En SoundFlow el triángulo entra por la esquina superior, se refracta hacia la izquierda y deja pasar la carátula. Se mantiene la S del lanzador y la lavanda de la identidad previa. El símbolo de cabecera combina una onda y dos arcos. El logo de la tienda, el calzado y los productos quedaron fuera del diseño.

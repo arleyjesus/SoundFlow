@@ -1,0 +1,10 @@
+https://github.com/arleyjesus/SoundFlow/actions/runs/52778072766
+f68ede453258cab7783ac67210dd73afcd5375ba
+pull_request
+success
+android success
+rust success
+2026-12-30T15:20:26.9683261Z OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)
+2026-12-30T15:21:45.7763375Z .I/TestRunner( 2217): finished: playerMenuInspectsTheSelectedSongOnlyOnRequest(com.example.comarleyaetheraudio.presentation.PlaybackControlsTest)
+2026-12-30T15:21:54.9536224Z OK (77 tests)
+2026-12-30T15:13:10.7731629Z test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -4,8 +4,14 @@ Versión experimental 4.1.0-sf02, código 44, paquete `com.example.comarleyaethe
 
 |Archivo en apk/|Bytes|SHA-256|
 |---|---:|---|
-|SoundFlow-4.1.0-sf02-debug.apk|26.386.044|cec6d9b618e3b5fa4705e51af3b0451556387d265f01df4e9d2f6787e506b419|
-|SoundFlow-4.1.0-sf02-jni-debug.apk|27.518.621|df29fe9a853f846f37f898d666ec673b8a52ecac43410cc19dc937c5694be1d2|
+|SoundFlow-4.1.0-sf02-debug.apk|26.386.044|9bbb8789f788390aec0ea99ce63f2763229a9b9f48626329be0078c8eeefaf13|
+|SoundFlow-4.1.0-sf02-jni-debug.apk|27.518.621|19c17981d439c811ff6f03332ebb9e5f418178c5f6e38fa9de4dbf44d62f10b9|
+
+## Identidad comprobada en la reanudación
+
+El certificado público Android Debug (C=US, O=Android, CN=Android Debug) tiene la huella SHA-256 `159fa6ca3fbe495c75851850e1b0a9930aa9149f2aa67801f7967c60249612b6`. Se verificó el esquema de firma APK v2 en las dos compilaciones. La referencia debug 4.0.2 del laboratorio tiene la misma huella. No se inspeccionó la firma de la instalación del propietario.
+
+Los dos manifiestos declaran mínimo 24, objetivo 35 y compilación con 37. Ambos paquetes contienen bibliotecas de AndroidX para arm64-v8a, armeabi-v7a, x86 y x86_64. Solo el piloto añade libsflab.so para esas cuatro ABI. Comprobar [Kotlin](evidencia/badging-false.txt) y [JNI](evidencia/badging-true.txt). La alineación de los ZIP se comprobó con zipalign -c -P 16 -v 4. Las tablas de carga y símbolos del puente se verificaron con el NDK r30. Se mantienen pendientes las ABI físicas indicadas en [búsqueda](04-rust.md).
 
 ## Instalación en laboratorio
 
@@ -18,7 +24,7 @@ Versión experimental 4.1.0-sf02, código 44, paquete `com.example.comarleyaethe
 
 ## Construcción y repetición
 
-Trabajar en fuentes. El SDK Android debe proporcionar compile 37 y Build Tools 36.0.0. Usar JDK 17 para la toolchain y JDK compatible con el wrapper para Gradle. La primera ejecución requiere acceso a repositorios oficiales. No crear signing.properties para esta prueba.
+Trabajar en fuentes. Para repetir la comprobación de procedencia, extraer el ZIP en dos ubicaciones sin salidas Gradle previas y mantener las versiones de herramientas y la misma identidad de depuración. En esta reanudación se compiló sin conexión con la caché ya preparada. Se ejecutó primero el script nativo, después assembleDebug y assembleDebugAndroidTest con -PsfRust=false y por último las mismas dos tareas con -PsfRust=true. Se preservó cada pareja antes de cambiar de variante. Los informes JVM y Lint se generaron en una ejecución separada. Ver el [cotejo de los cuatro APK](evidencia/reconstruccion.txt). El SDK Android debe proporcionar compile 37 y Build Tools 36.0.0. Usar JDK 17 para la toolchain y JDK compatible con el wrapper para Gradle. La primera ejecución requiere acceso a repositorios oficiales. No crear signing.properties para esta prueba.
 
 ```powershell
 .\gradlew.bat --no-configuration-cache --no-daemon --max-workers=2 :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug
