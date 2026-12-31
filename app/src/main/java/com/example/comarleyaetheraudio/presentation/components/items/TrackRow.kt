@@ -40,20 +40,21 @@ fun TrackRow(
     isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onMoreOptionsClick: (() -> Unit)? = null
+    onMoreOptionsClick: (() -> Unit)? = null,
+    density: Int = 1
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = Dimens.TrackRowMinHeight)
+            .heightIn(min = if (density == 0) 52.dp else Dimens.TrackRowMinHeight)
             .clickable(role = Role.Button, onClickLabel = "Reproducir ${song.title}", onClick = onClick)
             .semantics(mergeDescendants = true) {
                 if (isCurrent) stateDescription = if (isPlaying) "Reproduciendo" else "En pausa"
             }
-            .padding(start = Dimens.ScreenMargin, end = if (onMoreOptionsClick != null) Dimens.Space4 else Dimens.ScreenMargin, top = Dimens.Space8, bottom = Dimens.Space8),
+            .padding(start = Dimens.ScreenMargin, end = if (onMoreOptionsClick != null) Dimens.Space4 else Dimens.ScreenMargin, top = if (density == 0) 4.dp else 8.dp, bottom = if (density == 0) 4.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CoverImage(song = song, modifier = Modifier.size(Dimens.TrackCover), crossfade = false)
+        CoverImage(song = song, modifier = Modifier.size(when (density) { 0 -> 36.dp; 2 -> 74.dp; else -> Dimens.TrackCover }), crossfade = false)
 
         Spacer(Modifier.width(Dimens.Space12))
 
@@ -72,6 +73,12 @@ fun TrackRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            if (density == 2) {
+                val details = listOfNotNull(song.album.takeIf { it.isNotBlank() },
+                    song.sampleRate.takeIf { it > 0 }?.let { "$it Hz" }).joinToString(" · ")
+                if (details.isNotEmpty()) Text(details, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelSmall)
+            }
         }
 
         if (isCurrent) {

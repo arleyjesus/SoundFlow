@@ -36,21 +36,16 @@ internal fun AudioFxPanel(
 ) {
     val busy = state.isConnecting || state.isUpdating
     Scaffold(topBar = {
-        TopAppBar(title = { Text("Sonido a tu medida") }, navigationIcon = {
+        TopAppBar(title = { Text("Audio Lab") }, navigationIcon = {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
             }
         })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-            .padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(Icons.Rounded.Equalizer, contentDescription = null, modifier = Modifier.size(32.dp))
-                    Text("Ecualizador y efectos", style = MaterialTheme.typography.headlineSmall)
-                    Text("Ajusta el sonido con los efectos disponibles para la reproducción actual.",
-                        style = MaterialTheme.typography.bodyMedium)
+            .padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SoundFlowPanel {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row(Modifier.fillMaxWidth().toggleable(value = state.enabled,
                         enabled = !busy && state.hasEffects && state.errorMessage == null,
                         role = Role.Switch, onValueChange = onEnabled)
@@ -84,7 +79,25 @@ internal fun AudioFxPanel(
 
             EffectSection("Ecualizador", "Balance por frecuencias") {
                 if (state.bands.isEmpty()) Text("Ecualizador no disponible para esta reproducción.")
-                else state.bands.forEach { band ->
+                else {
+                    val ink = MaterialTheme.colorScheme.primary
+                    val baseline = MaterialTheme.colorScheme.outline
+                    Text("Curva estimada de ajustes · no mide el audio", style = MaterialTheme.typography.labelSmall)
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(86.dp).padding(8.dp)) {
+                        val span = (state.maxBandLevelMb - state.minBandLevelMb).coerceAtLeast(1)
+                        fun y(level: Int) = size.height * ((state.maxBandLevelMb - level).toFloat() / span).coerceIn(0f, 1f)
+                        drawLine(baseline, androidx.compose.ui.geometry.Offset(0f,y(0)),
+                            androidx.compose.ui.geometry.Offset(size.width,y(0)), 1.dp.toPx())
+                        var last: androidx.compose.ui.geometry.Offset? = null
+                        state.bands.forEachIndexed { i, band ->
+                            val point = androidx.compose.ui.geometry.Offset(size.width * i / state.bands.lastIndex.coerceAtLeast(1), y(band.levelMb))
+                            last?.let { drawLine(ink, it, point, 2.dp.toPx()) }
+                            drawCircle(ink, 4.dp.toPx(), point)
+                            last = point
+                        }
+                    }
+                }
+                state.bands.forEach { band ->
                     key(state.sessionId, band.index) {
                         EffectSlider("${band.frequencyHz} Hz", band.levelMb,
                             state.minBandLevelMb, state.maxBandLevelMb, state.canEdit,

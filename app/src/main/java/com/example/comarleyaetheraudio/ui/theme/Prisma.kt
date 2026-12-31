@@ -9,13 +9,14 @@ import androidx.compose.ui.unit.dp
 
 enum class PrismaStyle(val label: String, val detail: String) {
     FLOW("Flow", "Carátula inmersiva y reflejos de cristal"),
-    HIFI("Hi-Fi", "Disco central y controles esenciales"),
+    HIFI("Hi-Fi", "Disco central y tipografía editorial"),
     STUDIO("Studio", "Ficha técnica y acceso a la cola"),
-    ORIGINAL("Original", "Interfaz clásica sin prisma")
+    ORIGINAL("Original", "Portada clásica y controles familiares")
 }
 
 /** Geometry and brushes are cached by size. The artwork supplies tint, never text color. */
 fun Modifier.prismaLight(dark: Boolean, accent: Color, style: PrismaStyle) = drawWithCache {
+    if (size.isEmpty()) return@drawWithCache onDrawBehind {}
     val w = size.width
     val h = size.height
     val unit = minOf(w, h * 0.77f)

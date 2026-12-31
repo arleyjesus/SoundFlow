@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.data.remote
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -87,7 +88,7 @@ object ApkUpdateInstaller {
                         } }
                         if (count == 0L || (length >= 0 && count != length)) throw IOException("La descarga está incompleta.")
                         val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                        if (info.apkSha256 != null && !hash.equals(info.apkSha256, true)) throw IOException("La integridad del APK no coincide.")
+                        if (!hash.equals(info.apkSha256, true)) throw IOException("La integridad del APK no coincide.")
                         downloaded = true
                     } finally { connection.disconnect() }
                 }
@@ -119,7 +120,7 @@ object ApkUpdateInstaller {
 
     fun openInstallPermission(context: Context) {
         if (Build.VERSION.SDK_INT < 26) return
-        context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")))
+        context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()))
     }
 
     suspend fun install(context: Context, file: File, versionName: String) {

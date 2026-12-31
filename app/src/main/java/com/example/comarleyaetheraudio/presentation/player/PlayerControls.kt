@@ -60,7 +60,7 @@ fun PlayerControls(
         verticalAlignment = Alignment.CenterVertically
     ) {
         ToggleIcon(
-            icon = Icons.Rounded.Shuffle,
+            icon = com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons.Shuffle,
             label = "Aleatorio",
             stateText = if (isShuffleEnabled) "Activado" else "Desactivado",
             selected = isShuffleEnabled,
@@ -78,7 +78,7 @@ fun PlayerControls(
             onClick = onTogglePlayPause,
             enabled = enabled,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp, 14.dp, 26.dp, 14.dp),
-            modifier = Modifier.size(if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350) 58.dp else Dimens.PlayButton),
+            modifier = Modifier.size(if (com.example.comarleyaetheraudio.ui.theme.windowSizeDp().width.value.toInt() < 350) 58.dp else Dimens.PlayButton),
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = accent, contentColor = onAccent)
         ) {
             Crossfade(targetState = isPlaying, animationSpec = tween(if (com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled) MotionTokens.Quick else 0), label = "playPause") { playing ->
@@ -95,7 +95,7 @@ fun PlayerControls(
         }
 
         ToggleIcon(
-            icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+            icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else com.example.comarleyaetheraudio.ui.theme.PrismIcons.Repeat,
             label = "Repetir",
             stateText = when (repeatMode) {
                 RepeatMode.OFF -> "Desactivado"

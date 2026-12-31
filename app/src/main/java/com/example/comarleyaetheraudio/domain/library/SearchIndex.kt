@@ -13,23 +13,42 @@ private val words = Regex("[\\p{L}\\p{N}]+")
 private fun fold(value: String) = Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
     .replace(marks, "").trim()
 
-/** The index holds normalized fields and a shared dictionary of bounded code-point tokens. */
-class SearchIndex(size: Int, check: () -> Unit = {}, source: (Int) -> SearchDocument) {
+/** Screen lifetime. Only immutable, normalized terms survive between library revisions.
+ * Dictionary offsets belong exclusively to each completed index. */
+class SearchTerms(private val capacity: Int = 60000) {
+    internal class Terms(val text: String, val tokens: List<String>)
+    private val cache = object : LinkedHashMap<String, Terms>(256, .75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Terms>?) = size > capacity
+    }
+    @Synchronized internal fun get(raw: String): Terms {
+        cache[raw]?.let { return it }
+        val text = fold(raw)
+        val result = Terms(text, words.findAll(text).take(96).map { it.value }
+            .filter { it.codePointCount(0, it.length) in 2..32 }.toList())
+        if (raw.length <= 512) cache[raw] = result
+        return result
+    }
+}
+
+/** Reuse repeated artists, titles and albums within each snapshot too. */
+class SearchIndex(size: Int, check: () -> Unit = {}, cache: SearchTerms = SearchTerms(),
+                  source: (Int) -> SearchDocument) {
     private class Field(val text: String, val tokens: IntArray)
     private val dictionary = ArrayList<IntArray>()
     private val rows: Array<Array<Field>>
 
     init {
         val ids = HashMap<String, Int>()
-        fun field(raw: String): Field {
-            val text = fold(raw)
-            val tokens = words.findAll(text).take(96).map { it.value }
-                .filter { it.codePointCount(0, it.length) in 2..32 }
-                .map { term -> ids.getOrPut(term) {
+        val shared = HashMap<String, Field>()
+        fun field(raw: String): Field = shared.getOrPut(raw) {
+            val terms = cache.get(raw)
+            Field(terms.text, IntArray(terms.tokens.size) { i ->
+                val term = terms.tokens[i]
+                ids.getOrPut(term) {
                     dictionary.add(term.codePoints().toArray())
                     dictionary.lastIndex
-                } }.toList().toIntArray()
-            return Field(text, tokens)
+                }
+            })
         }
         rows = Array(size) { i ->
             if (i % 64 == 0) check()

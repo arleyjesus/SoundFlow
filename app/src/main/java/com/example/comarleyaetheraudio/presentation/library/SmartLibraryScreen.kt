@@ -29,14 +29,15 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
     listeningCounts: Map<Long, Int> = emptyMap(), listeningEnabled: Boolean = false,
     onListeningEnabled: (Boolean) -> Unit = {}, onClearHistory: () -> Unit = {},
     onPlayContext: (Song, List<Song>) -> Unit = { song, _ -> onPlaySong(song) }) {
+    var excluded by remember { mutableStateOf(emptySet<Long>()) }
     var style by remember { mutableStateOf(SessionStyle.VARIETY) }
-    var result by remember(songs, favorites, seedId, style) { mutableStateOf<SmartResult?>(null) }
+    var result by remember(songs, favorites, seedId, style, excluded) { mutableStateOf<SmartResult?>(null) }
     val byId = remember(songs) { songs.associateBy { it.id } }
-    LaunchedEffect(songs, favorites, seedId, style) {
+    LaunchedEffect(songs, favorites, seedId, style, excluded) {
         result = withContext(Dispatchers.Default) {
             val tracks = songs.map { SmartTrack(it.id, it.title, it.artist, it.album,
                 it.genre, it.duration, it.contentUri.toString()) }
-            SmartResult(suggestSession(tracks, favorites.toSet(), style, seedId), findPossibleDuplicates(tracks))
+            SmartResult(suggestSession(tracks.filterNot { it.id in excluded }, favorites.toSet(), style, seedId?.takeUnless { it in excluded }), findPossibleDuplicates(tracks))
         }
     }
     val current = result
@@ -87,6 +88,9 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
         if (current == null) item { Text("Preparando sugerencias…") }
         else {
             item {
+                if (excluded.isNotEmpty()) TextButton(onClick = { excluded = emptySet() }) {
+                    Text("Reincluir ${excluded.size} canciones")
+                }
                 Button(enabled = current.session.isNotEmpty(), onClick = {
                     val queue = current.session.mapNotNull(byId::get)
                     if (queue.isNotEmpty()) onPlaySession(queue)
@@ -95,7 +99,17 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
                 if (current.session.isEmpty()) Text("No hay canciones para esta selección.")
             }
             items(current.session, key = { "session-$it" }) { id -> byId[id]?.let { song ->
-                SongItem(song, onClick = { onPlayContext(song, current.session.mapNotNull(byId::get)) })
+                SoundFlowPanel(subtle = true) {
+                    SongItem(song, onClick = { onPlayContext(song, current.session.mapNotNull(byId::get)) })
+                    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(when {
+                            id == seedId -> "Punto de partida"
+                            id in favorites -> "De tus favoritas"
+                            else -> "Para explorar tu biblioteca"
+                        }, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { excluded = excluded + id }) { Text("Excluir") }
+                    }
+                }
             } }
             item {
                 HorizontalDivider()

@@ -1,0 +1,60 @@
+versionName=4.0.2
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 9017
+WaitTime: 9022
+Complete
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 499
+WaitTime: 514
+Complete
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 7014
+WaitTime: 7026
+Complete
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 208
+WaitTime: 227
+Complete
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 5197
+WaitTime: 5201
+Complete
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+Status: ok
+LaunchState: HOT
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 227
+WaitTime: 232
+Complete
+TOTAL   128213   110232      612        0   258340    36156    24584     7564
+           TOTAL PSS:   128213            TOTAL RSS:   258340      TOTAL SWAP (KB):        0
+
+Total frames rendered: 5
+Janky frames: 5 (100.00%)
+Janky frames (legacy): 5 (100.00%)
+50th percentile: 1350ms
+90th percentile: 2300ms
+95th percentile: 2300ms
+99th percentile: 2300ms
+50th gpu percentile: 21ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms

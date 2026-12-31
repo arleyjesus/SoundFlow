@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.data.local.util
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -24,7 +25,7 @@ private val Context.libraryDates by preferencesDataStore("library_dates")
 class LibraryDateStore(private val store: DataStore<Preferences>,
     private val readDate: suspend (String) -> Long) {
     constructor(context: Context) : this(context.applicationContext.libraryDates,
-        { readLibraryDate(context.applicationContext, Uri.parse(it)) })
+        { readLibraryDate(context.applicationContext, it.toUri()) })
     private val lock = Mutex()
 
     suspend fun timestamps(uris: List<String>): Map<String, Long> = withContext(Dispatchers.IO) {

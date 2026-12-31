@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.data.local.util
 
+import androidx.core.net.toUri
 import android.content.ContentUris
 import android.content.Context
 import android.media.MediaMetadataRetriever
@@ -80,7 +81,7 @@ class MediaStoreAudioScanner(private val context: Context) {
 
                 // URI de la carátula del álbum
                 val albumArtUri: Uri = ContentUris.withAppendedId(
-                    Uri.parse("content://media/external/audio/albumart"),
+                    "content://media/external/audio/albumart".toUri(),
                     albumId
                 )
 

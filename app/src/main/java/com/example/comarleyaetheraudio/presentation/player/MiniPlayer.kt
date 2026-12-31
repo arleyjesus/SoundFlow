@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.player
 
+import com.example.comarleyaetheraudio.ui.theme.glassPanel
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -76,15 +77,13 @@ fun MiniPlayer(
     val drag = remember { FloatArray(1) }
 
     val colors = MaterialTheme.colorScheme
-    val container = if (com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.transparenciesEnabled)
-        colors.primary.copy(alpha = 0.06f).compositeOver(colors.surfaceContainerHigh) else colors.surfaceContainerHigh
-
+    val animate = com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.Space8, vertical = Dimens.Space4)
             .graphicsLayer { translationX = offsetX.value }
-            .pointerInput(song.id) {
+            .pointerInput(song.id, animate) {
                 detectHorizontalDragGestures(
                     onDragStart = { drag[0] = 0f },
                     onHorizontalDrag = { change, amount ->
@@ -97,9 +96,9 @@ fun MiniPlayer(
                             drag[0] <= -swipeThresholdPx -> onNext()
                             drag[0] >= swipeThresholdPx -> onPrevious()
                         }
-                        scope.launch { offsetX.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) }
+                        scope.launch { if (!animate) offsetX.snapTo(0f) else offsetX.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)) }
                     },
-                    onDragCancel = { scope.launch { offsetX.animateTo(0f) } }
+                    onDragCancel = { scope.launch { if (!animate) offsetX.snapTo(0f) else offsetX.animateTo(0f) } }
                 )
             }
             .semantics {
@@ -109,12 +108,11 @@ fun MiniPlayer(
                 )
             },
         shape = MaterialTheme.shapes.large,
-        color = container,
-        border = BorderStroke(1.dp, colors.outlineVariant),
+        color = androidx.compose.ui.graphics.Color.Transparent,
         shadowElevation = 0.dp
     ) {
         Column(
-            modifier = Modifier.clickable(
+            modifier = Modifier.glassPanel(MaterialTheme.shapes.large).clickable(
                 role = Role.Button,
                 onClickLabel = "Abrir reproductor",
                 onClick = onOpen

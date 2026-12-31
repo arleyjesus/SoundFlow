@@ -1,0 +1,107 @@
+name: SoundFlow Android 7
+on:
+  workflow_dispatch:
+  push:
+    branches: ['evolution/sf03-prisma-experience']
+    paths: ['.github/workflows/legacy-android.yml']
+permissions:
+  contents: read
+jobs:
+  android24:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - name: Prepare SoundFlow Core
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          rustup override set 1.101.0
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+          echo "ANDROID_NDK_HOME=$(find "$ANDROID_HOME/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)" >> "$GITHUB_ENV"
+      - name: Compile Kotlin and instrumented tests
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+          bash gradlew --no-configuration-cache --max-workers=2 :app:assembleDebug :app:assembleDebugAndroidTest
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - name: Exercise Compose and Room on disposable API 24
+        run: |
+          set -euo pipefail
+          # Release build workers before booting a software-rendered device.
+          bash gradlew --stop
+          sudo chmod 666 /dev/kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-24;default;x86'
+          "$tools/sdkmanager" platform-tools emulator "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/soundflow-avd"
+          avd="$ANDROID_AVD_HOME/foundation.avd"
+          mkdir -p "$avd"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-24\n' "$avd" > "$ANDROID_AVD_HOME/foundation.ini"
+          cat > "$avd/config.ini" <<'AVD'
+          AvdId=foundation
+          avd.ini.displayname=foundation
+          abi.type=x86
+          hw.cpu.arch=x86
+          hw.cpu.ncore=2
+          hw.ramSize=2048
+          hw.lcd.width=720
+          hw.lcd.height=1560
+          hw.lcd.density=320
+          hw.keyboard=yes
+          hw.gpu.enabled=yes
+          image.sysdir.1=system-images/android-24/default/x86/
+          tag.id=default
+          disk.dataPartition.size=4294967296
+          PlayStore.enabled=false
+          showDeviceFrame=no
+          AVD
+          adb start-server
+          emulator -list-avds | grep -x foundation
+          # The hosted runner's SwiftShader process exits during the full player
+          # inspection. Use a software Mesa host under X11 for the complete suite.
+          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          if ! command -v Xvfb >/dev/null || ! command -v glxinfo >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri
+          fi
+          Xvfb :99 -screen 0 1280x1600x24 -nolisten tcp > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          xpid=$!
+          sleep 2
+          glxinfo -B
+          log="$RUNNER_TEMP/emulator.log"
+          emulator -avd foundation -no-window -no-snapshot -no-audio -no-boot-anim -gpu host -feature -Vulkan -no-metrics > "$log" 2>&1 &
+          emulator_pid=$!
+          cleanup() {
+            rc=$?
+            if [ "$rc" -ne 0 ]; then
+              tail -100 "$log" | grep -viE "pubkey|public key" || true
+              sudo dmesg | grep -Ei "qemu|segfault|out of memory" | tail -10 || true
+            fi
+            adb -e emu kill || true
+            kill "$xpid" || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          for n in {1..140}; do
+            kill -0 "$emulator_pid"
+            if adb -e shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 3
+          done
+          adb -e shell getprop sys.boot_completed | grep -q 1
+          adb -e shell input keyevent 82
+          for key in animator_duration_scale transition_animation_scale window_animation_scale; do adb -e shell settings put global "$key" 0; done
+          adb -e install -r app/build/outputs/apk/debug/app-debug.apk
+          adb -e install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          adb -e logcat -v brief -s TestRunner:I AndroidRuntime:E &
+          adb -e shell am instrument -w com.example.comarleyaetheraudio.test/androidx.test.runner.AndroidJUnitRunner | tee result.log
+          count=$(sed -nE 's/^OK \(([0-9]+) tests?\).*/\1/p' result.log)
+          [[ "$count" =~ ^[1-9][0-9]*$ ]]
+          test "$count" -ge 82

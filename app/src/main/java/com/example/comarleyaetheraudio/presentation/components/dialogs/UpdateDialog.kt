@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.components.dialogs
 
+import androidx.core.net.toUri
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
@@ -74,7 +75,7 @@ fun UpdateAvailableDialog(
                 onClick = {
                     error = null
                     if (updateInfo.apkUrl == null) {
-                        try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(updateInfo.downloadUrl))) }
+                        try { context.startActivity(Intent(Intent.ACTION_VIEW, updateInfo.downloadUrl.toUri())) }
                         catch (_: Exception) { error = "No se pudo abrir la publicación." }
                     } else scope.launch {
                         busy = true

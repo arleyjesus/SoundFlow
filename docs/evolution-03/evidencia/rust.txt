@@ -1,0 +1,19 @@
+Finished `test` profile [unoptimized + debuginfo] target(s) in 1.55s
+     Running unittests src\lib.rs (target\debug\build\soundflow-core/b14bb73886a8e964\out\soundflow_core-b14bb73886a8e964.exe)
+
+running 5 tests
+test tests::bounds ... ok
+test tests::full_scale ... ok
+test tests::silence ... ok
+test tests::calibrated ... ok
+test tests::concurrent ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+   Doc-tests soundflow_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s

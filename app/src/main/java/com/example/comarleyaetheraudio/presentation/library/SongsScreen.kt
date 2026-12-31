@@ -97,7 +97,7 @@ fun SongsScreen(
                                         color = MaterialTheme.colorScheme.primaryContainer
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                                            Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Artist, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                         }
                                     }
                                 },

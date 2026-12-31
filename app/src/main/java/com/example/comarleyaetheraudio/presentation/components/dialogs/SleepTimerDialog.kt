@@ -24,7 +24,7 @@ fun SleepTimerDialog(
     sleepTimerState: SleepTimerState = if (currentTimerMinutes > 0)
         SleepTimerState.CountingDown(currentTimerMinutes) else SleepTimerState.Off
 ) {
-    var selectedMinutes by remember { mutableStateOf(if (currentTimerMinutes > 0) currentTimerMinutes else 30) }
+    var selectedMinutes by remember { androidx.compose.runtime.mutableIntStateOf(if (currentTimerMinutes > 0) currentTimerMinutes else 30) }
     var finishLastSong by remember { mutableStateOf(false) }
 
     AlertDialog(

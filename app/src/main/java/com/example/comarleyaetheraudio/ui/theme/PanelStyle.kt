@@ -16,8 +16,8 @@ fun panelColors(scheme: ColorScheme, dark: Boolean, translucent: Boolean, subtle
         lerp(scheme.surface, scheme.primaryContainer, 0.04f).copy(alpha = 0.99f)
     )
     return listOf(
-        lerp(scheme.surface, scheme.primary, if (dark) 0.16f else 0.06f).copy(alpha = 0.97f),
-        scheme.surface.copy(alpha = 0.95f),
-        lerp(scheme.surface, scheme.primaryContainer, 0.22f).copy(alpha = 0.97f)
+        lerp(scheme.surface, scheme.primary, if (dark) 0.12f else 0.06f).copy(alpha = 0.87f),
+        scheme.surface.copy(alpha = 0.92f),
+        lerp(scheme.surface, scheme.primaryContainer, 0.22f).copy(alpha = 0.87f)
     )
 }

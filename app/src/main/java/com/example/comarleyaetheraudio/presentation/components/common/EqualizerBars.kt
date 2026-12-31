@@ -45,7 +45,7 @@ fun EqualizerBars(
             )
         }
     } else {
-        androidx.compose.runtime.remember { listOf(0.45f, 0.8f, 0.6f).map { mutableStateOf(it) } }
+        androidx.compose.runtime.remember { listOf(0.45f, 0.8f, 0.6f).map { androidx.compose.runtime.mutableFloatStateOf(it) } }
     }
 
     Canvas(modifier.size(size)) {

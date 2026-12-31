@@ -11,10 +11,14 @@ import java.io.File
 import java.nio.file.Files
 
 class NetworkSettingsTest {
-    @Test fun defaultsPreserveExistingBehaviorAndSwitchesAreIndependent() = runBlocking {
+    @Test fun privateLookupsRequireOptInAndSwitchesAreIndependent() = runBlocking {
         withStore { open ->
             open { repository ->
-                assertEquals(NetworkSettings(), repository.networkSettings.first())
+                assertEquals(NetworkSettings(false, false, true), repository.networkSettings.first())
+                repository.setNetworkFeature(NetworkFeature.ARTIST_IMAGES, true)
+                assertEquals(NetworkSettings(true, false, true), repository.networkSettings.first())
+                repository.setNetworkFeature(NetworkFeature.LYRICS, true)
+                assertEquals(NetworkSettings(true, true, true), repository.networkSettings.first())
                 repository.setNetworkFeature(NetworkFeature.ARTIST_IMAGES, false)
                 assertEquals(NetworkSettings(false, true, true), repository.networkSettings.first())
                 repository.setNetworkFeature(NetworkFeature.LYRICS, false)

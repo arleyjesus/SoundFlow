@@ -1,0 +1,5 @@
+com.example.comarleyaetheraudio.data.SignalCoreTest:..
+
+Time: 0.577
+
+OK (2 tests)

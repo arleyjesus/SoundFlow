@@ -67,9 +67,9 @@ fun ProfileScreen(
             }
         }
         Text("Biblioteca y herramientas", style = MaterialTheme.typography.titleMedium)
-        SettingsActionCard("Carpetas de Música", "Gestiona las carpetas y sus permisos", Icons.Rounded.FolderOpen) { showFoldersDialog = true }
-        SettingsActionCard("Ecualizador & DSP", "Ajusta el sonido de tu reproducción", Icons.Rounded.Equalizer, onNavigateToAudioFx)
-        SettingsActionCard("Ajustes", "Apariencia, almacenamiento e información", Icons.Rounded.Settings, onNavigateToSettings)
+        SettingsActionCard("Carpetas de Música", "Gestiona las carpetas y sus permisos", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder) { showFoldersDialog = true }
+        SettingsActionCard("Ecualizador & DSP", "Ajusta el sonido de tu reproducción", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
+        SettingsActionCard("Ajustes", "Apariencia, almacenamiento e información", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Settings, onNavigateToSettings)
         Text("SoundFlow ${BuildConfig.VERSION_NAME} · Música local", style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
     }

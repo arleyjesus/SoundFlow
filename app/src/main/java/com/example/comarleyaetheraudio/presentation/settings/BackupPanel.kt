@@ -8,6 +8,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.comarleyaetheraudio.data.local.CollectionBackup
 import com.example.comarleyaetheraudio.data.local.MusicDatabase
 import kotlinx.coroutines.*
+import android.os.Build
+import com.example.comarleyaetheraudio.data.local.CollectionEnvelope
 
 @Composable
 internal fun BackupPanel() {
@@ -15,6 +17,8 @@ internal fun BackupPanel() {
     val resolver = context.contentResolver
     val backup = remember(context) { CollectionBackup(MusicDatabase.getDatabase(context)) }
     val scope = rememberCoroutineScope()
+    // Intentionally not rememberSaveable: no secrets in saved instance state.
+    var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var pending by remember { mutableStateOf<Pair<ByteArray, CollectionBackup.Preview>?>(null) }
@@ -24,18 +28,21 @@ internal fun BackupPanel() {
         scope.launch {
             try { message = block() }
             catch (cancel: CancellationException) { throw cancel }
-            catch (_: Exception) { message = "Operación rechazada. Comprueba el archivo, el catálogo y los permisos." }
-            finally { busy = false }
+            catch (_: Exception) { message = "Operación rechazada. Revisa la frase, el archivo, el catálogo y los permisos." }
+            finally { password = ""; busy = false }
         }
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) perform {
             withContext(Dispatchers.IO) {
-                val bytes = backup.export()
+                val raw = backup.export()
+                val bytes = if (Build.VERSION.SDK_INT >= 26) CollectionEnvelope.seal(raw, password) else raw
                 checkNotNull(resolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
-                val copy = checkNotNull(resolver.openInputStream(uri)).use(CollectionBackup::read)
+                val copy = checkNotNull(resolver.openInputStream(uri)).use(CollectionBackup::readEnvelope)
                 check(copy.contentEquals(bytes))
-                backup.preview(copy)
+                val verified = if (Build.VERSION.SDK_INT >= 26) CollectionEnvelope.open(copy, password) else copy
+                check(verified.contentEquals(raw))
+                backup.preview(verified)
             }
             "Copia guardada y verificada."
         }
@@ -43,16 +50,28 @@ internal fun BackupPanel() {
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) perform {
             pending = withContext(Dispatchers.IO) {
-                val bytes = checkNotNull(resolver.openInputStream(uri)).use(CollectionBackup::read)
+                val data = checkNotNull(resolver.openInputStream(uri)).use(CollectionBackup::readEnvelope)
+                val bytes = if (Build.VERSION.SDK_INT >= 26 && password.isNotEmpty())
+                    CollectionEnvelope.open(data, password) else data
                 bytes to backup.preview(bytes)
             }
             ""
         }
     }
     Text("Copia de colecciones", style = MaterialTheme.typography.titleMedium)
-    Text("Favoritos y playlists del mismo catálogo. Incluye nombres sin cifrar. Elige un destino privado y abre solo copias propias. No contiene audio ni permisos.",
+    Text("Favoritos y playlists del mismo catálogo. No incluye audio, contraseñas ni permisos.",
         style = MaterialTheme.typography.bodySmall)
-    OutlinedButton(onClick = { save.launch("SoundFlow.sfc") }, enabled = !busy) { Text("Guardar copia") }
+    if (Build.VERSION.SDK_INT >= 26) {
+        OutlinedTextField(value = password, onValueChange = { if (it.length <= 256) password = it },
+            label = { Text("Frase de 12 a 256 caracteres") }, enabled = !busy, singleLine = true,
+            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Password))
+        Text("Guarda la frase por separado. Sin ella no podrás recuperar la copia. Para leer una copia antigua sin cifrar deja el campo vacío.",
+            style = MaterialTheme.typography.bodySmall)
+    } else Text("Android 7 guarda copias sin cifrar. Elige un destino privado.")
+    OutlinedButton(onClick = { save.launch(if (Build.VERSION.SDK_INT >= 26) "SoundFlow.sfe" else "SoundFlow.sfc") },
+        enabled = !busy && (Build.VERSION.SDK_INT < 26 || password.length >= 12)) { Text("Guardar copia") }
     OutlinedButton(onClick = { open.launch(arrayOf("*/*")) }, enabled = !busy) { Text("Revisar copia") }
     if (busy) LinearProgressIndicator()
     if (message.isNotEmpty()) Text(message)

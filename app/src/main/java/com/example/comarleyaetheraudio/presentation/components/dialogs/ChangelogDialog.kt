@@ -32,10 +32,10 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("✦", "Prisma en Apariencia. Elige cómo se ve tu reproductor.")
-                ChangelogItem("♥", "Favoritos abre su propia selección y cola.")
-                ChangelogItem("♫", "Letras locales desde tu carpeta y etiquetas ID3 compatibles.")
-                ChangelogItem("⌕", "Prueba la búsqueda aproximada desde Buscar.")
+                ChangelogItem("✦", "Combina Prisma y cuatro estilos en Apariencia.")
+                ChangelogItem("♥", "Edita la cola y guarda una sesión para retomarla en pausa.")
+                ChangelogItem("♫", "Toca una línea sincronizada para saltar a ese momento.")
+                ChangelogItem("⌕", "Analiza un fragmento local desde Información del archivo.")
             }
         },
         confirmButton = {

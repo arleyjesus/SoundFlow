@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
-import com.example.comarleyaetheraudio.ui.theme.panelColors
+import com.example.comarleyaetheraudio.ui.theme.glassPanel
 
 @Composable
 fun SoundFlowPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
@@ -25,15 +25,8 @@ fun SoundFlowPanel(modifier: Modifier = Modifier, content: @Composable ColumnSco
 @Composable
 fun SoundFlowPanel(modifier: Modifier = Modifier, subtle: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val appearance = LocalAppearance.current
-    val brush = remember(colors, appearance.isDarkMode, appearance.transparenciesEnabled, subtle) {
-        Brush.linearGradient(panelColors(colors, appearance.isDarkMode, appearance.transparenciesEnabled, subtle))
-    }
-    val shape = RoundedCornerShape(24.dp)
     CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
-        Column(modifier.clip(shape).background(brush)
-            .border(if (subtle) 0.5.dp else 1.dp,
-                colors.outlineVariant.copy(alpha = if (subtle) 0.35f else 1f), shape), content = content)
+        Column(modifier.glassPanel(subtle = subtle), content = content)
     }
 }
 

@@ -24,12 +24,10 @@ import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
 @Composable
 fun AudioVisualizerView(
     isPlaying: Boolean,
+    modifier: Modifier = Modifier,
     primaryColor: Color = ElectricPurple,
     secondaryColor: Color = LightLavender,
-    barCount: Int = 48,
-    modifier: Modifier = Modifier
-        .fillMaxWidth()
-        .height(64.dp)
+    barCount: Int = 48
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var inForeground by remember(lifecycle) {

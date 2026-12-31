@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.data.player
 
+import com.example.comarleyaetheraudio.domain.playback.SavedQueue
 import android.content.ComponentName
 import android.content.Context
 import com.example.comarleyaetheraudio.domain.playback.SleepTimerState
@@ -301,20 +302,7 @@ class AudioPlayerHandler(private val context: Context) {
             return
         }
 
-        val mediaItems = currentPlaylist.map { s ->
-            MediaItem.Builder()
-                .setMediaId(s.id.toString())
-                .setUri(s.contentUri)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(s.title)
-                        .setArtist(s.artist)
-                        .setAlbumTitle(s.album)
-                        .setArtworkUri(s.albumArtUri)
-                        .build()
-                )
-                .build()
-        }
+        val mediaItems = currentPlaylist.map(::mediaItem)
 
         val startIndex = request.startIndex
 
@@ -330,6 +318,90 @@ class AudioPlayerHandler(private val context: Context) {
             p.volume = 1.0f
             p.play()
         }
+    }
+
+    private fun mediaItem(s: Song) = MediaItem.Builder()
+                .setMediaId(s.id.toString())
+                .setUri(s.contentUri)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(s.title)
+                        .setArtist(s.artist)
+                        .setAlbumTitle(s.album)
+                        .setArtworkUri(s.albumArtUri)
+                        .build()
+                )
+                .build()
+
+    /** Single-item edits keep the current Media3 item, position and play intent. */
+    fun editQueue(before: List<Song>, after: List<Song>): Boolean {
+        val p = player ?: return false
+        val active = p.currentMediaItem?.mediaId ?: return false
+        if (released || currentPlaylist != before || before.size != p.mediaItemCount ||
+            after.none { it.id.toString() == active } || after.distinctBy { it.id }.size != after.size ||
+            before.indices.any { p.getMediaItemAt(it).mediaId != before[it].id.toString() }) return false
+        val i = (0 until minOf(before.size, after.size)).firstOrNull { before[it].id != after[it].id }
+            ?: minOf(before.size, after.size)
+        val action: () -> Unit = when {
+            before.size == after.size + 1 && before.toMutableList().apply { removeAt(i) } == after ->
+                { { p.removeMediaItem(i) } }
+            after.size == before.size + 1 && after.toMutableList().apply { removeAt(i) } == before ->
+                { { p.addMediaItem(i, mediaItem(after[i])) } }
+            before.size == after.size && i < before.size -> {
+                val j = before.indexOfFirst { it.id == after[i].id }
+                val k = after.indexOfFirst { it.id == before[i].id }
+                when {
+                    j >= 0 && before.toMutableList().apply { add(i, removeAt(j)) } == after -> { { p.moveMediaItem(j, i) } }
+                    k >= 0 && before.toMutableList().apply { add(k, removeAt(i)) } == after -> { { p.moveMediaItem(i, k) } }
+                    else -> return false
+                }
+            }
+            else -> return false
+        }
+        cancelTransition()
+        action()
+        queueState.value = after.toList()
+        return true
+    }
+
+    private val revisions = MutableStateFlow(0L)
+    val sessionRevision = revisions.asStateFlow()
+    private val saved get() = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+
+    suspend fun saveSession(): Boolean {
+        val p = player ?: return false
+        val id = p.currentMediaItem?.mediaId?.toLongOrNull() ?: return false
+        val tracks = currentPlaylist
+        val offset = p.currentPosition.coerceAtLeast(0)
+        val shuffle = p.shuffleModeEnabled
+        val repeat = p.repeatMode.toDomainRepeatMode()
+        return withContext(Dispatchers.IO) {
+            val snapshot = try {
+                SavedQueue(tracks.map { it.id }, id, offset, shuffle, repeat)
+            } catch (_: IllegalArgumentException) { return@withContext false }
+            saved.edit().putString("last", snapshot.encode()).commit().also { if (it) revisions.update { n -> n + 1 } }
+        }
+    }
+
+    suspend fun savedSession() = withContext(Dispatchers.IO) { SavedQueue.parse(saved.getString("last", null)) }
+    suspend fun forgetSession() = withContext(Dispatchers.IO) { saved.edit().remove("last").commit() }
+
+    fun restoreSession(snapshot: SavedQueue): Boolean {
+        val p = player ?: return false
+        if (released || pendingPlay != null) return false
+        val tracks = snapshot.ids.map { librarySongsById[it] ?: return false }
+        val index = snapshot.ids.indexOf(snapshot.current)
+        val duration = tracks[index].duration
+        cancelTransition()
+        p.pause()
+        queueState.value = tracks
+        p.setMediaItems(tracks.map(::mediaItem), index,
+            if (duration > 0) snapshot.position.coerceAtMost(duration - 1) else snapshot.position)
+        p.shuffleModeEnabled = snapshot.shuffle
+        p.repeatMode = snapshot.repeat.toExoRepeatMode()
+        p.prepare()
+        refreshPlayerState()
+        return true
     }
 
     fun togglePlayPause() {

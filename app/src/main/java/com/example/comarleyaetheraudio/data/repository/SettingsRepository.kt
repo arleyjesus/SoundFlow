@@ -24,6 +24,8 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     constructor(context: Context) : this(context.applicationContext.dataStore, context.applicationContext.listeningStore)
 
     private val styleKey = stringPreferencesKey("prisma_style")
+    private val adaptiveKey = booleanPreferencesKey("artwork_color")
+    suspend fun setAdaptive(enabled: Boolean) { store.edit { it[adaptiveKey] = enabled } }
     private val oledKey = booleanPreferencesKey("oled")
     suspend fun setPrisma(style: PrismaStyle) { store.edit { it[styleKey] = style.name } }
     suspend fun setOled(enabled: Boolean) { store.edit { it[oledKey] = enabled } }
@@ -62,8 +64,8 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
 
     val networkSettings: Flow<NetworkSettings> = store.data.map { prefs ->
         NetworkSettings(
-            artistImages = prefs[networkKey(NetworkFeature.ARTIST_IMAGES)] ?: true,
-            lyrics = prefs[networkKey(NetworkFeature.LYRICS)] ?: true,
+            artistImages = prefs[networkKey(NetworkFeature.ARTIST_IMAGES)] ?: false,
+            lyrics = prefs[networkKey(NetworkFeature.LYRICS)] ?: false,
             updates = prefs[networkKey(NetworkFeature.UPDATES)] ?: true
         )
     }
@@ -81,6 +83,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
             followSystemTheme = prefs[FOLLOW_SYSTEM_KEY] ?: false,
             backgroundUri = prefs[BACKGROUND_KEY],
             prisma = PrismaStyle.entries.firstOrNull { it.name == prefs[styleKey] } ?: PrismaStyle.FLOW,
+            adaptive = prefs[adaptiveKey] ?: true,
             oled = prefs[oledKey] ?: false
         )
     }
@@ -100,6 +103,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     suspend fun resetAppearance() {
         store.edit {
             it.remove(styleKey)
+            it.remove(adaptiveKey)
             it.remove(oledKey)
             it.remove(IS_DARK_MODE_KEY)
             it.remove(SELECTED_THEME_KEY)

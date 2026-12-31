@@ -1,9 +1,9 @@
 package com.example.comarleyaetheraudio.domain.model
 
-/** Optional online features; existing installations retain their previous behavior. */
+/** Optional online features; only saved opt-ins may send song or artist names. */
 data class NetworkSettings(
-    val artistImages: Boolean = true,
-    val lyrics: Boolean = true,
+    val artistImages: Boolean = false,
+    val lyrics: Boolean = false,
     val updates: Boolean = true
 )
 

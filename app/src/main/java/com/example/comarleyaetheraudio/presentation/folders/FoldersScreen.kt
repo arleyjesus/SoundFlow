@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.folders
 
+import androidx.core.net.toUri
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -131,7 +132,7 @@ fun FoldersScreen(
                 isUpdating = isUpdating,
                 onRestore = {
                     restoreTarget = it
-                    launcher.launch(Uri.parse(it))
+                    launcher.launch(it.toUri())
                 }
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -147,7 +148,7 @@ fun FoldersScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
-                        imageVector = Icons.Default.FolderOpen,
+                        imageVector = com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder,
                         contentDescription = null,
                         modifier = Modifier.size(56.dp),
                         tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
@@ -186,7 +187,7 @@ fun FoldersScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Default.Folder,
+                                        imageVector = com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )
@@ -218,7 +219,7 @@ fun FoldersScreen(
                             }
 
                             IconButton(
-                                onClick = { onAddFolder(Uri.parse(folder.uriString)) },
+                                onClick = { onAddFolder(folder.uriString.toUri()) },
                                 enabled = !isUpdating
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = "Actualizar ${folder.name}")

@@ -1,6 +1,6 @@
-
 package com.example.comarleyaetheraudio.data.repository
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -60,7 +60,7 @@ class AudioRepositoryImpl(
                     year = entity.year,
                     trackNumber = entity.trackNumber,
                     duration = entity.duration,
-                    contentUri = Uri.parse(entity.contentUri),
+                    contentUri = entity.contentUri.toUri(),
                     albumArtUri = entity.albumArtUri?.let(Uri::parse),
                     size = entity.size,
                     mimeType = entity.mimeType,
