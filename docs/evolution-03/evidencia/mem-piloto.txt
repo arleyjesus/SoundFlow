@@ -1,0 +1,7 @@
+API 35, piloto, catálogo de 50000 filas sintéticas.
+Muestra de dumpsys meminfo tras el registro del intento Literal 2.
+Java Heap: 53184 KiB PSS
+Native Heap: 40948 KiB PSS
+TOTAL PSS: 279818 KiB
+TOTAL RSS: 409300 KiB
+TOTAL SWAP: 0 KiB

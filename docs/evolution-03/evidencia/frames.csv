@@ -1,0 +1,7 @@
+modo,intento,frames,janky,p50_ms,p95_ms,gpu_p50_ms,gpu_p95_ms
+prisma,1,32,7,32,129,19,24
+prisma,2,38,3,24,125,19,23
+prisma,3,38,3,24,121,19,24
+opaco,1,38,3,18,113,12,14
+opaco,2,38,4,24,117,18,25
+opaco,3,38,3,23,117,18,25

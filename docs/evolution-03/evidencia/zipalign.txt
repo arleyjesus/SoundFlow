@@ -1,0 +1,3 @@
+unsigned.apk aligned
+final.apk aligned
+pilot.apk aligned

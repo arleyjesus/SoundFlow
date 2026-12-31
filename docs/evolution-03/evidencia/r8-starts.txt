@@ -1,0 +1,25 @@
+versionName=4.1.0
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 1596
+WaitTime: 1603
+Complete
+topResumedActivity=ActivityRecord{ u0 com.example.comarleyaetheraudio/.MainActivity t452}
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 527
+WaitTime: 531
+Complete
+topResumedActivity=ActivityRecord{ u0 com.example.comarleyaetheraudio/.MainActivity t453}
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 752
+WaitTime: 756
+Complete
+topResumedActivity=ActivityRecord{ u0 com.example.comarleyaetheraudio/.MainActivity t454}
