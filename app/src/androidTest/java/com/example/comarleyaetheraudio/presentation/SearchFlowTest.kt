@@ -52,7 +52,7 @@ class SearchFlowTest {
             ui.runOnIdle { data.value = rows }
             for (mode in engines) {
                 if (mode != active) {
-                    ui.onNodeWithText(active).performClick()
+                    ui.onNodeWithContentDescription("Modo de búsqueda, $active").performClick()
                     ui.onNodeWithText(mode).performClick()
                     active = mode
                 }
