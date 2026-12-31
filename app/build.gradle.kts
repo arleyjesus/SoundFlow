@@ -38,6 +38,11 @@ val tools = Properties().apply {
 }
 fun tool(name: String) = providers.environmentVariable(name).orNull ?: tools.getProperty(name)
 val ndkHome = tool("ANDROID_NDK_HOME") ?: error("Set ANDROID_NDK_HOME for SoundFlow Core")
+val pinnedNdk = rootProject.file("soundflow-core/ndk.version").readText().trim()
+val installedNdk = Properties().apply {
+    file("$ndkHome/source.properties").inputStream().use { load(it) }
+}.getProperty("Pkg.Revision")?.trim()
+check(installedNdk == pinnedNdk) { "SoundFlow Core requires Android NDK $pinnedNdk (found $installedNdk)" }
 val coreAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val buildSoundFlowCore by tasks.registering(Exec::class) {
     val source = rootProject.file("soundflow-core")

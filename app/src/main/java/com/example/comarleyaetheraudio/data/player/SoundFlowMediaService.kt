@@ -72,12 +72,7 @@ class SoundFlowMediaService : MediaSessionService() {
 
     private val sessionCallback = object : MediaSession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            val result = super.onConnect(session, controller)
-            if (controller.uid != Process.myUid()) return result
-            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(result.availableSessionCommands.buildUpon()
-                    .add(AudioEffectsProtocol.command).build())
-                .setAvailablePlayerCommands(result.availablePlayerCommands).build()
+            return sessionAccess(controller.uid == Process.myUid(), controller.isTrusted)
         }
 
         override fun onCustomCommand(session: MediaSession, controller: MediaSession.ControllerInfo,
@@ -202,4 +197,19 @@ class SoundFlowMediaService : MediaSessionService() {
         }
         super.onDestroy()
     }
+}
+
+/** The service is discoverable for Android media controls. Only the app owns queue edits and DSP. */
+@OptIn(UnstableApi::class)
+internal fun sessionAccess(sameUid: Boolean, trusted: Boolean): MediaSession.ConnectionResult {
+    if (!sameUid && !trusted) return MediaSession.ConnectionResult.reject()
+    val players = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+    val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+    return MediaSession.ConnectionResult.accept(
+        if (sameUid) commands.buildUpon().add(AudioEffectsProtocol.command).build() else commands,
+        if (sameUid) players else players.buildUpon()
+            .remove(Player.COMMAND_CHANGE_MEDIA_ITEMS)
+            .remove(Player.COMMAND_SET_MEDIA_ITEM)
+            .build()
+    )
 }
