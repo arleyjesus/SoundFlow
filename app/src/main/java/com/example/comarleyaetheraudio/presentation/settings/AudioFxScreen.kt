@@ -11,5 +11,5 @@ fun AudioFxScreen(playerHandler: AudioPlayerHandler, onBackClick: () -> Unit) {
     AudioFxPanel(state, playerHandler::setAudioEffectsEnabled,
         playerHandler::setEqualizerBandLevelMb, playerHandler::setBassBoostStrength,
         playerHandler::setVirtualizerStrength, playerHandler::resetAudioEffects,
-        playerHandler::refreshAudioEffects, onBackClick)
+        playerHandler::refreshAudioEffects, onBackClick, playerHandler::loadAudioProfile)
 }

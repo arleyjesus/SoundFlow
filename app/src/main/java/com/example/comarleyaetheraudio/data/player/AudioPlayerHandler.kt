@@ -129,6 +129,7 @@ class AudioPlayerHandler(private val context: Context) {
                 pendingPlay = null
                 if (request != null) playSong(request.first, request.second, request.third) else refreshPlayerState()
                 if (controller.isPlaying) startProgressUpdate()
+                maybeResume()
             } catch (e: Exception) {
                 Log.e("SoundFlowPlayer", "No se pudo conectar MediaController", e)
                 player = null
@@ -178,6 +179,7 @@ class AudioPlayerHandler(private val context: Context) {
     fun updateLibrarySongIndex(songsById: Map<Long, Song>) {
         librarySongsById = songsById
         refreshPlayerState()
+        maybeResume()
     }
 
     private fun refreshPlayerState() {
@@ -368,6 +370,21 @@ class AudioPlayerHandler(private val context: Context) {
     val sessionRevision = revisions.asStateFlow()
     private val saved get() = context.getSharedPreferences("session", Context.MODE_PRIVATE)
 
+    private var checkpoint: SavedQueue? = null
+    private fun maybeResume() {
+        val snapshot = checkpoint ?: return
+        val controller = player ?: return
+        if (released || pendingPlay != null || controller.mediaItemCount != 0 || controller.playWhenReady ||
+            !saved.getBoolean("auto", false)) {
+            checkpoint = null
+            return
+        }
+        if (librarySongsById.isNotEmpty() && snapshot.ids.all(librarySongsById::containsKey)) {
+            checkpoint = null
+            restoreSession(snapshot)
+        }
+    }
+
     suspend fun saveSession(): Boolean {
         val p = player ?: return false
         val id = p.currentMediaItem?.mediaId?.toLongOrNull() ?: return false
@@ -511,6 +528,10 @@ class AudioPlayerHandler(private val context: Context) {
     private fun stopProgressUpdate() {
         progressJob?.cancel()
         progressJob = null
+    }
+
+    fun loadAudioProfile(encoded: String) = requestAudioEffects(AudioEffectsProtocol.LOAD) {
+        putString("profile", encoded)
     }
 
     fun setAudioEffectsEnabled(enabled: Boolean) = requestAudioEffects(AudioEffectsProtocol.ENABLE) {
@@ -685,6 +706,12 @@ class AudioPlayerHandler(private val context: Context) {
     }
 
     init {
+        scope.launch {
+            checkpoint = withContext(Dispatchers.IO) {
+                if (saved.getBoolean("auto", false)) SavedQueue.parse(saved.getString("checkpoint", null)) else null
+            }
+            maybeResume()
+        }
         connect()
     }
 }

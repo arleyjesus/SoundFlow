@@ -12,6 +12,7 @@ internal object AudioEffectsProtocol {
     const val BAND = "band"
     const val BASS = "bass"
     const val VIRTUALIZER = "virtualizer"
+    const val LOAD = "load"
     const val RESET = "reset"
     const val RETRY = "retry"
     const val OP = "operation"

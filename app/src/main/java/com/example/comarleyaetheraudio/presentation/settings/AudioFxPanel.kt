@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import com.example.comarleyaetheraudio.domain.model.AudioEffectsState
 import com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel
 import kotlin.math.roundToInt
+import com.example.comarleyaetheraudio.data.player.AudioProfile
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,7 +34,8 @@ internal fun AudioFxPanel(
     onVirtualizer: (Int) -> Unit,
     onReset: () -> Unit,
     onRefresh: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onLoadProfile: ((String) -> Unit)? = null
 ) {
     val busy = state.isConnecting || state.isUpdating
     Scaffold(topBar = {
@@ -117,9 +120,9 @@ internal fun AudioFxPanel(
             }
             OutlinedButton(onClick = onReset, enabled = !busy && state.hasEffects,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Restablecer y desactivar") }
-            Text("Los efectos empiezan desactivados. Restablecer deja las bandas en 0 dB y los refuerzos en cero. " +
-                "Una nueva sesión de audio vuelve a estos valores; no se guardan como un perfil permanente.",
+            Text("Los ajustes se recuperan con bandas y efectos compatibles. Restablecer devuelve el sonido a 0 dB y desactiva los efectos.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (onLoadProfile != null) ProfileSlots(state, onLoadProfile)
         }
     }
 }
@@ -150,4 +153,31 @@ private fun EffectSlider(label: String, value: Int, min: Int, max: Int, enabled:
         onValueChange = { draft = it }, onValueChangeFinished = { onCommit(draft.roundToInt()) },
         enabled = enabled && max > min, valueRange = min.toFloat()..max.coerceAtLeast(min + 1).toFloat(),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label })
+}
+
+@Composable
+private fun ProfileSlots(state: AudioEffectsState, load: (String) -> Unit) {
+    val prefs = LocalContext.current.getSharedPreferences("audio_profiles", 0)
+    Text("Mis perfiles", style = MaterialTheme.typography.titleMedium)
+    listOf("A", "B").forEach { slot ->
+        var raw by remember { mutableStateOf(prefs.getString(slot, null)) }
+        val profile = remember(raw) { AudioProfile.parse(raw) }
+        var confirm by remember { mutableStateOf(false) }
+        fun save() {
+            raw = AudioProfile.from(state).encode()
+            prefs.edit().putString(slot, raw).apply()
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Perfil $slot", Modifier.weight(1f))
+            TextButton({ if (raw == null) save() else confirm = true }, enabled = state.canEdit) { Text("Guardar") }
+            TextButton({ raw?.let(load) }, enabled = profile?.compatible(state) == true &&
+                !state.isUpdating && !state.isConnecting) { Text("Aplicar") }
+        }
+        if (profile != null && state.hasEffects && !profile.compatible(state))
+            Text("Perfil $slot incompatible con esta configuración.", style = MaterialTheme.typography.bodySmall)
+        if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+            title = { Text("¿Reemplazar el perfil $slot?") },
+            confirmButton = { TextButton({ save(); confirm = false }, enabled = state.canEdit) { Text("Reemplazar") } },
+            dismissButton = { TextButton({ confirm = false }) { Text("Cancelar") } })
+    }
 }

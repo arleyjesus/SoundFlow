@@ -39,7 +39,15 @@ class SoundFlowMediaService : MediaSessionService() {
     @Volatile private var destroyed = false
     private var effectsRevision = 0L
     private val historyScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var journal: SessionJournal? = null
     private val listeningTracker = ListeningTracker()
+
+    private val audioPrefs by lazy { getSharedPreferences("audio_profiles", MODE_PRIVATE) }
+    private fun attachAudio(id: Int, force: Boolean = false) {
+        if (!force && effects.state.sessionId == id) return
+        effects.attach(id, force)
+        AudioProfile.parse(audioPrefs.getString("active", null))?.let(effects::restore)
+    }
 
     private fun refreshEffectsFromDevice() {
         if (destroyed) return
@@ -105,8 +113,17 @@ class SoundFlowMediaService : MediaSessionService() {
                             effects.setVirtualizerStrength(args.getInt(AudioEffectsProtocol.VALUE))
                         }
                         AudioEffectsProtocol.RESET -> effects.reset()
-                        AudioEffectsProtocol.RETRY -> effects.attach(sessionId, force = true)
+                        AudioEffectsProtocol.RETRY -> attachAudio(sessionId, force = true)
+                        AudioEffectsProtocol.LOAD -> {
+                            val profile = requireNotNull(AudioProfile.parse(args.getString("profile")))
+                            require(effects.restore(profile))
+                        }
                         else -> throw IllegalArgumentException("Unknown audio effect operation")
+                    }
+                    val applied = effects.state
+                    if (args.getString(AudioEffectsProtocol.OP) !in listOf(AudioEffectsProtocol.GET, AudioEffectsProtocol.RETRY)
+                        && applied.hasEffects && applied.errorMessage == null) {
+                        audioPrefs.edit().putString("active", AudioProfile.from(applied).encode()).apply()
                     }
                     SessionResult.RESULT_SUCCESS
                 } catch (_: Exception) { SessionError.ERROR_BAD_VALUE }
@@ -130,6 +147,7 @@ class SoundFlowMediaService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+        journal = SessionJournal(applicationContext, player, historyScope)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 listeningTracker.reset()
@@ -137,7 +155,7 @@ class SoundFlowMediaService : MediaSessionService() {
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 if (destroyed) return
                 effectsWorker.execute {
-                    effects.attach(audioSessionId)
+                    attachAudio(audioSessionId)
                     val state = effects.state
                     mainHandler.post { if (!destroyed) publishEffects(state) }
                 }
@@ -161,7 +179,7 @@ class SoundFlowMediaService : MediaSessionService() {
         }
         val initialSessionId = player.audioSessionId
         effectsWorker.execute {
-            effects.attach(initialSessionId)
+            attachAudio(initialSessionId)
             val state = effects.state
             mainHandler.post { if (!destroyed) publishEffects(state) }
         }
@@ -173,6 +191,7 @@ class SoundFlowMediaService : MediaSessionService() {
 
     override fun onDestroy() {
         destroyed = true
+        journal?.close()
         historyScope.cancel()
         effectsWorker.execute { effects.release() }
         effectsWorker.shutdown()

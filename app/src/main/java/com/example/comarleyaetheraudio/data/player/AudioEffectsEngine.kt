@@ -83,6 +83,18 @@ internal class AudioEffectsEngine(private val factory: AudioEffectsFactory) {
         applySafely { effect.strength = value.coerceIn(0, 1000); refresh(state.enabled) }
     }
 
+    fun restore(profile: AudioProfile): Boolean {
+        if (!profile.compatible(state)) return false
+        applySafely {
+            profile.bands.forEachIndexed { i, band -> equalizer?.setLevel(i, band.second) }
+            bass?.strength = profile.bass
+            virtualizer?.strength = profile.virtualizer
+            handles().forEach { it.enabled = profile.enabled; check(it.enabled == profile.enabled) }
+            refresh(profile.enabled)
+        }
+        return state.hasEffects && state.errorMessage == null
+    }
+
     fun reset() {
         applySafely {
             handles().forEach { it.enabled = false; check(!it.enabled) }

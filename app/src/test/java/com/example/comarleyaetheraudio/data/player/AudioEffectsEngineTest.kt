@@ -164,4 +164,22 @@ class AudioEffectsEngineTest {
         assertEquals(1, factory.basses.single().releases)
         assertEquals(1, factory.virtualizers.single().releases); assertFalse(engine.state.hasEffects)
     }
+
+    @Test fun profileSurvivesSessionChangeAndRejectsIncompatibleLevels() {
+        val engine = AudioEffectsEngine(Factory())
+        engine.attach(1)
+        engine.setEnabled(true)
+        engine.setBandLevel(0, 500)
+        engine.setBassStrength(300)
+        val profile = AudioProfile.from(engine.state)
+        engine.attach(2)
+        assertFalse(engine.state.enabled)
+        assertTrue(engine.restore(requireNotNull(AudioProfile.parse(profile.encode()))))
+        assertEquals(profile, AudioProfile.from(engine.state))
+        assertFalse(engine.restore(profile.copy(bands = listOf(42 to 1))))
+        assertFalse(engine.restore(profile.copy(bands = profile.bands.map { it.first to 2000 })))
+        assertNull(AudioProfile.parse("1|yes|3|3|400:3"))
+        assertNull(AudioProfile.parse("1|true|0|0|40:bad"))
+        assertEquals(500, engine.state.bands.first().levelMb)
+    }
 }
