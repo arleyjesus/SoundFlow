@@ -87,7 +87,7 @@ object ApkUpdateInstaller {
                         } }
                         if (count == 0L || (length >= 0 && count != length)) throw IOException("La descarga está incompleta.")
                         val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                        if (info.apkSha256 != null && !hash.equals(info.apkSha256, true)) throw IOException("La integridad del APK no coincide.")
+                        if (!hash.equals(info.apkSha256, true)) throw IOException("La integridad del APK no coincide.")
                         downloaded = true
                     } finally { connection.disconnect() }
                 }

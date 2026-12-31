@@ -100,13 +100,17 @@ class CollectionBackup(private val db: MusicDatabase) {
         private const val MAGIC = 0x53464342
         private const val LIMIT = 5 * 1024 * 1024
 
-        fun read(stream: InputStream): ByteArray {
+        fun read(stream: InputStream): ByteArray = readBounded(stream, LIMIT)
+
+        internal fun readEnvelope(stream: InputStream) = readBounded(stream, LIMIT + 48)
+
+        private fun readBounded(stream: InputStream, max: Int): ByteArray {
             val buffer = ByteArrayOutputStream()
             val chunk = ByteArray(8192)
             while (true) {
                 val n = stream.read(chunk)
                 if (n < 0) return buffer.toByteArray()
-                require(n > 0 && buffer.size() + n <= LIMIT)
+                require(n > 0 && buffer.size() + n <= max)
                 buffer.write(chunk, 0, n)
             }
         }

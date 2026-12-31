@@ -39,7 +39,9 @@ object GitHubUpdateChecker {
                     UpdatePackagePolicy.officialAssetUrl(it.optString("browser_download_url")) &&
                     it.optLong("size") in 1..(150L * 1024 * 1024) }
             // Require an unambiguous universal APK; never guess between split/ABI packages.
-            val apk = apks.singleOrNull()
+            val apk = apks.singleOrNull()?.takeIf {
+                it.optString("digest").matches(Regex("sha256:[a-fA-F0-9]{64}"))
+            }
             return@withContext UpdateInfo(
                 hasUpdate = ReleaseVersion.isNewer(tag, BuildConfig.VERSION_NAME),
                 latestVersionName = tag,
