@@ -7,9 +7,9 @@ import com.example.comarleyaetheraudio.presentation.components.common.LocalNowPl
 
 @Composable
 fun SongItem(song: Song, onClick: () -> Unit, onMoreOptionsClick: (() -> Unit)? = null,
-             modifier: Modifier = Modifier, isActive: Boolean = false) {
+             modifier: Modifier = Modifier, isActive: Boolean = false, density: Int = 1) {
     val now = LocalNowPlaying.current
-    TrackRow(song, isCurrent = isActive || now.songId == song.id,
+    TrackRow(song, density = density, isCurrent = isActive || now.songId == song.id,
         isPlaying = now.songId == song.id && now.isPlaying, onClick = onClick,
         modifier = modifier, onMoreOptionsClick = onMoreOptionsClick)
 }

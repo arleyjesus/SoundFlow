@@ -4,6 +4,7 @@ import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.semantics.semantics
@@ -92,6 +93,27 @@ fun LibraryScreen(
         derivedStateOf { artistGrouped.keys.sortedWith(String.CASE_INSENSITIVE_ORDER) }
     }
 
+    var genre by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var year by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var longTracks by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var highRate by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var density by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(1) }
+    var filters by remember { mutableStateOf(false) }
+    val filtering = genre.isNotBlank() || year.isNotBlank() || longTracks || highRate
+    if (filters) AlertDialog(onDismissRequest = { filters = false },
+        title = { Text("Vista y filtros") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("Compacta", "Equilibrada", "Visual").forEachIndexed { n, label ->
+                    FilterChip(selected = density == n, onClick = { density = n }, label = { Text(label) })
+                }
+                OutlinedTextField(genre, { genre = it.trimStart() }, label = { Text("Género") }, singleLine = true)
+                OutlinedTextField(year, { year = it.filter(Char::isDigit).take(4) }, label = { Text("Año") }, singleLine = true)
+                FilterChip(selected = longTracks, onClick = { longTracks = !longTracks }, label = { Text("5 minutos o más") })
+                FilterChip(selected = highRate, onClick = { highRate = !highRate }, label = { Text("Archivo ≥ 48 kHz") })
+            }
+        }, confirmButton = { Button(onClick = { filters = false }) { Text("Ver canciones") } },
+        dismissButton = { TextButton(onClick = { genre = ""; year = ""; longTracks = false; highRate = false }) { Text("Limpiar") } })
     val totalStatsText by remember(songs) {
         derivedStateOf {
             val totalMs = songs.sumOf { it.duration }
@@ -141,11 +163,19 @@ fun LibraryScreen(
                 when (page) {
                     0 -> {
                         // ⚡ Lista de canciones ordenada dinámicamente
-                        val sortedSongs = remember(songs, libraryOrder) {
+                        val ordered = remember(songs, libraryOrder) {
                             com.example.comarleyaetheraudio.domain.library.orderedLibrary(songs, libraryOrder,
                                 { it.id }, { it.title }, { it.artist }, { it.addedAtMs })
                         }
 
+                        val sortedSongs = remember(ordered, genre, year, longTracks, highRate) {
+                            if (!filtering) ordered else ordered.filter {
+                                it.genre.contains(genre.trim(), ignoreCase = true) &&
+                                    (year.isEmpty() || it.year.take(4) == year) &&
+                                    (!longTracks || it.duration >= 300000L) &&
+                                    (!highRate || it.sampleRate >= 48000)
+                            }
+                        }
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -171,11 +201,14 @@ fun LibraryScreen(
                                     itemVerticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = totalStatsText,
+                                        text = if (filtering) "${sortedSongs.size} de ${songs.size}" else totalStatsText,
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold
                                     )
+                                    TextButton(onClick = { filters = true }) {
+                                        Text(if (filtering) "Filtros activos" else "Vista y filtros")
+                                    }
                                     Box {
                                     TextButton(onClick = { showOrderMenu = true }) {
                                         Icon(
@@ -199,6 +232,9 @@ fun LibraryScreen(
                                     }
                                 }
                             }
+                            if (filtering && sortedSongs.isEmpty()) item {
+                                Text("Sin coincidencias. Cambia o limpia los filtros.", Modifier.padding(16.dp))
+                            }
                             items(sortedSongs, key = { song -> song.id }) { song ->
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
@@ -206,7 +242,7 @@ fun LibraryScreen(
                                     modifier = Modifier.fillMaxWidth().testTag("library_song_${song.id}")
                                 ) {
                                     SongItem(
-                                        song = song,
+                                        song = song, density = density,
                                         isActive = playerState.currentSong?.id == song.id,
                                         onClick = { onPlayContext(song, sortedSongs, false) },
                                         onMoreOptionsClick = { songOptionsId = song.id }

@@ -27,4 +27,14 @@ class SearchIndexTest {
             if (++iterations == 2) throw CancellationException()
         }
     }
+    @Test fun cacheSurvivesReorderWithoutReusingStaleOffsets() {
+        val terms = SearchTerms(8)
+        val alpha = terms.get("Árbol")
+        val first = SearchIndex(2, cache = terms) { SearchDocument(listOf("Árbol", "Árboles")[it], "Sol", "") }
+        assertSame(alpha, terms.get("Árbol"))
+        val second = SearchIndex(2, cache = terms) { SearchDocument(listOf("Otro", "Árbol")[it], "Sol", "") }
+        assertEquals(0, first.find("arbol", SearchField.TITLE, SearchMode.KOTLIN).positions.first())
+        assertEquals(listOf(1), second.find("arbol", SearchField.TITLE, SearchMode.KOTLIN).positions)
+        assertTrue(second.find("arboles", SearchField.TITLE, SearchMode.LITERAL).positions.isEmpty())
+    }
 }

@@ -54,12 +54,13 @@ fun SearchScreen(
     val cardBgColor = MaterialTheme.colorScheme.surface
 
     var mode by rememberSaveable { mutableStateOf(SearchMode.LITERAL) }
+    val terms = remember { com.example.comarleyaetheraudio.domain.library.SearchTerms() }
     val index by produceState<Pair<List<Song>, SearchIndex>?>(null, songs, mode != SearchMode.LITERAL) {
         value = null
         if (mode == SearchMode.LITERAL) return@produceState
         value = songs to withContext(Dispatchers.Default) {
             val job = currentCoroutineContext()
-            SearchIndex(songs.size, { job.ensureActive() }) { i ->
+            SearchIndex(songs.size, { job.ensureActive() }, terms) { i ->
                 val song = songs[i]
                 SearchDocument(song.title, song.artist, song.album)
             }
@@ -68,13 +69,12 @@ fun SearchScreen(
     val snapshot by produceState<SearchSnapshot?>(null, searchQuery, songs, index, category, mode) {
         value = null
         val ready = index?.takeIf { it.first == songs }
-        if (ready == null && mode != SearchMode.LITERAL) return@produceState
         val text = searchQuery.trim()
         val requested = mode
         val filter = category
         value = withContext(Dispatchers.Default) {
             val job = currentCoroutineContext()
-            val result = if (requested == SearchMode.LITERAL) {
+            val result = if (requested == SearchMode.LITERAL || ready == null) {
                 val exact = mutableListOf<Int>()
                 val partial = mutableListOf<Int>()
                 if (text.isNotEmpty()) songs.forEachIndexed { i, song ->
@@ -88,7 +88,7 @@ fun SearchScreen(
                     if (fields.any { it.equals(text, true) }) exact.add(i)
                     else if (fields.any { it.contains(text, true) }) partial.add(i)
                 }
-                SearchResult(exact + partial, requested)
+                SearchResult(exact + partial, SearchMode.LITERAL)
             } else requireNotNull(ready).second.find(text, SearchField.entries[filter.ordinal], requested) { job.ensureActive() }
             val matches = result.positions.map { songs[it] }
             val groups = when (filter) {
@@ -123,7 +123,7 @@ fun SearchScreen(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             placeholder = { Text("Canciones, artistas o álbumes...") },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            leadingIcon = { Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Search, contentDescription = null) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
@@ -152,7 +152,7 @@ fun SearchScreen(
                 Box {
                     AssistChip(colors = AssistChipDefaults.assistChipColors(containerColor = cardBgColor),
                         onClick = { open = true }, label = {
-                        Text(if (current?.actual != null && current.actual != mode) "Kotlin · respaldo" else mode.label)
+                        Text(if (mode == SearchMode.RUST && current?.actual == SearchMode.KOTLIN) "Aproximada" else mode.label)
                     }, trailingIcon = { Text("⌄") })
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                         SearchMode.entries.filter { it != SearchMode.RUST ||
@@ -169,15 +169,20 @@ fun SearchScreen(
             }
         }
 
+        if (mode != SearchMode.LITERAL && index == null) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text("Preparando coincidencias aproximadas…", Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.labelMedium)
+        }
         if (searchQuery.isBlank()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                    Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Search, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(text = "Escribe para empezar a buscar", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-        } else if (current == null) {
+        } else if (current == null || (filteredSongs.isEmpty() && index == null && mode != SearchMode.LITERAL)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(32.dp))
             }
