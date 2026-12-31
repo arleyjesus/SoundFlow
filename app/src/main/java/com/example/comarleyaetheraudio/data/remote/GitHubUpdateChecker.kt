@@ -23,7 +23,8 @@ object GitHubUpdateChecker {
         val releaseNotes: String,
         val downloadUrl: String,
         val apkUrl: String? = null,
-        val apkSha256: String? = null
+        val apkSha256: String? = null,
+        val apkSize: Long? = null
     )
 
     suspend fun checkForUpdates(throwOnError: Boolean = false): UpdateInfo? = withContext(Dispatchers.IO) {
@@ -36,17 +37,21 @@ object GitHubUpdateChecker {
             val assets = json.optJSONArray("assets")
             val apks = (0 until (assets?.length() ?: 0)).mapNotNull { assets?.optJSONObject(it) }
                 .filter { it.optString("state") == "uploaded" &&
-                    UpdatePackagePolicy.officialAssetUrl(it.optString("browser_download_url")) &&
-                    it.optLong("size") in 1..(150L * 1024 * 1024) }
+                    it.optString("browser_download_url").endsWith(".apk", ignoreCase = true) }
             // Require an unambiguous universal APK; never guess between split/ABI packages.
             val apk = apks.singleOrNull()?.takeIf {
-                it.optString("digest").matches(Regex("sha256:[a-fA-F0-9]{64}"))
+                val url = it.optString("browser_download_url")
+                UpdatePackagePolicy.officialAssetUrl(url) &&
+                    url.substringBeforeLast('/').substringAfterLast('/') == tag &&
+                    it.optLong("size") in 1..(150L * 1024 * 1024) &&
+                    it.optString("digest").matches(Regex("sha256:[a-fA-F0-9]{64}"))
             }
             return@withContext UpdateInfo(
                 hasUpdate = ReleaseVersion.isNewer(tag, BuildConfig.VERSION_NAME),
                 latestVersionName = tag,
                 releaseNotes = json.optString("body", "").take(16_000),
                 downloadUrl = RELEASE_PAGE,
+                apkSize = apk?.optLong("size"),
                 apkUrl = apk?.optString("browser_download_url"),
                 apkSha256 = apk?.optString("digest")?.removePrefix("sha256:")
                     ?.takeIf { it.matches(Regex("[0-9a-fA-F]{64}")) }

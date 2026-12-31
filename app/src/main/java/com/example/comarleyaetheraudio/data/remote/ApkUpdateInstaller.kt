@@ -31,7 +31,9 @@ object ApkUpdateInstaller {
         onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
         downloadLock.withLock {
             val source = info.apkUrl ?: throw IOException("La publicación no incluye un APK único compatible.")
-            check(UpdatePackagePolicy.officialAssetUrl(source)) { "Enlace de APK no autorizado." }
+            check(info.hasUpdate && info.apkSha256 != null && info.apkSize != null &&
+                source.substringBeforeLast('/').substringAfterLast('/') == info.latestVersionName &&
+                UpdatePackagePolicy.officialAssetUrl(source)) { "Enlace de APK no autorizado." }
             val directory = File(context.cacheDir, "updates").apply { check(isDirectory || mkdirs()) }
             // Only our own updater cache. Keep the two latest complete candidates for installer hand-off.
             directory.listFiles { file -> file.isFile && file.name.matches(Regex("soundflow-[0-9a-f-]{36}\\.apk")) }
@@ -86,7 +88,7 @@ object ApkUpdateInstaller {
                                 }
                             }
                         } }
-                        if (count == 0L || (length >= 0 && count != length)) throw IOException("La descarga está incompleta.")
+                        if (count != info.apkSize || count == 0L || (length >= 0 && count != length)) throw IOException("La descarga está incompleta.")
                         val hash = digest.digest().joinToString("") { "%02x".format(it) }
                         if (!hash.equals(info.apkSha256, true)) throw IOException("La integridad del APK no coincide.")
                         downloaded = true
@@ -113,7 +115,9 @@ object ApkUpdateInstaller {
                 .digest(signature.toByteArray()).joinToString("") { "%02x".format(it) } }.toSet()
         }
         UpdatePackagePolicy.packageError(archive.packageName, context.packageName, version(archive), version(installed),
-            archive.versionName, versionName, signers(archive), signers(installed))?.let { throw IOException(it) }
+            archive.versionName, versionName, signers(archive), signers(installed),
+            debuggable = (archive.applicationInfo?.flags ?: throw IOException("Falta el manifiesto.")) and
+                android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)?.let { throw IOException(it) }
     }
 
     fun needsInstallPermission(context: Context) = Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()
@@ -123,8 +127,24 @@ object ApkUpdateInstaller {
         context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri()))
     }
 
-    suspend fun install(context: Context, file: File, versionName: String) {
-        withContext(Dispatchers.IO) { validate(context, file, versionName) }
+    suspend fun install(context: Context, file: File, info: GitHubUpdateChecker.UpdateInfo) {
+        withContext(Dispatchers.IO) {
+            check(file.canonicalFile.parentFile == File(context.cacheDir, "updates").canonicalFile &&
+                file.isFile && file.length() == info.apkSize && file.length() in 1..MAX_BYTES)
+            val hash = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(32768)
+                while (true) {
+                    coroutineContext.ensureActive()
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    hash.update(buffer, 0, n)
+                }
+            }
+            if (!hash.digest().joinToString("") { "%02x".format(it) }.equals(info.apkSha256, true))
+                throw IOException("El APK cambió. Descarga de nuevo.")
+            validate(context, file, info.latestVersionName)
+        }
         withContext(Dispatchers.Main) {
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", file)
             context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")

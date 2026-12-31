@@ -11,6 +11,14 @@ class UpdatePackagePolicyTest {
             url.replace("github.com", "github.com.evil.test"), "$url?redirect=x", url.replace(".apk", ".zip"),
             url.replace("github.com", "user@github.com")).forEach { assertFalse(it, UpdatePackagePolicy.officialAssetUrl(it)) }
     }
+    @Test fun rejectsMismatchedTagAndDebugEvenWithSameSigner() {
+        listOf(url.replace("/v4.0.0/", "/v4.1.1/"), url.replace(".apk", "-debug.apk"),
+            url.replace("v4.0.0", "%2E%2E"), url.replace("download/", "download/other/"))
+            .forEach { assertFalse(it, UpdatePackagePolicy.officialAssetUrl(it)) }
+        assertNotNull(UpdatePackagePolicy.packageError("sf", "sf", 46, 42, "4.1.1", "v4.1.1",
+            setOf("same"), setOf("same"), debuggable = true))
+        assertTrue(UpdatePackagePolicy.officialAssetUrl(url.replace("4.0.0", "4.1.1")))
+    }
     @Test fun redirectsRejectUntrustedHostsAndDowngrade() {
         assertTrue(UpdatePackagePolicy.allowedDownloadUrl("https://release-assets.githubusercontent.com/file?token=example"))
         assertFalse(UpdatePackagePolicy.allowedDownloadUrl("http://release-assets.githubusercontent.com/file"))

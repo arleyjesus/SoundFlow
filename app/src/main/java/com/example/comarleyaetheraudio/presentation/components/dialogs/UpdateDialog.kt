@@ -25,6 +25,7 @@ fun UpdateAvailableDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var task by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var busy by remember { mutableStateOf(false) }
     var progress by remember { mutableIntStateOf(0) }
     var downloaded by remember { mutableStateOf<File?>(null) }
@@ -35,7 +36,7 @@ fun UpdateAvailableDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = {
             Text(
-                text = "🚀 Nueva Versión ${updateInfo.latestVersionName}",
+                text = "SoundFlow ${updateInfo.latestVersionName}",
                 fontWeight = FontWeight.Bold
             )
         },
@@ -47,7 +48,7 @@ fun UpdateAvailableDialog(
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
-                    text = "Novedades de esta actualización:",
+                    text = "Novedades",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -77,7 +78,7 @@ fun UpdateAvailableDialog(
                     if (updateInfo.apkUrl == null) {
                         try { context.startActivity(Intent(Intent.ACTION_VIEW, updateInfo.downloadUrl.toUri())) }
                         catch (_: Exception) { error = "No se pudo abrir la publicación." }
-                    } else scope.launch {
+                    } else task = scope.launch {
                         busy = true
                         try {
                             val file = downloaded ?: ApkUpdateInstaller.download(context.applicationContext, updateInfo) { progress = it }
@@ -87,10 +88,10 @@ fun UpdateAvailableDialog(
                                 ApkUpdateInstaller.openInstallPermission(context)
                             } else {
                                 permissionRequested = false
-                                ApkUpdateInstaller.install(context, file, updateInfo.latestVersionName)
+                                ApkUpdateInstaller.install(context, file, updateInfo)
                             }
                         } catch (e: CancellationException) { throw e }
-                        catch (e: Exception) { error = e.message ?: "No se pudo actualizar. Puedes reintentar." }
+                        catch (_: Exception) { downloaded = null; error = "No se pudo verificar o instalar el APK. Comprueba la conexión, el espacio libre y el permiso de instalación." }
                         finally { busy = false }
                     }
                 }
@@ -99,8 +100,8 @@ fun UpdateAvailableDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) {
-                Text("Más Tarde")
+            TextButton(onClick = { if (busy) task?.cancel() else onDismiss() }) {
+                Text(if (busy) "Cancelar" else "Más tarde")
             }
         }
     )

@@ -32,10 +32,10 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("✦", "Combina Prisma y cuatro estilos en Apariencia.")
-                ChangelogItem("♥", "Edita la cola y guarda una sesión para retomarla en pausa.")
-                ChangelogItem("♫", "Toca una línea sincronizada para saltar a ese momento.")
-                ChangelogItem("⌕", "Analiza un fragmento local desde Información del archivo.")
+                ChangelogItem("1", "Elige el icono de SoundFlow desde Perfil y Ajustes.")
+                ChangelogItem("2", "Busca y ordena canciones en tus playlists o elige una portada.")
+                ChangelogItem("3", "Recupera la cola en pausa y guarda dos perfiles de sonido.")
+                ChangelogItem("4", "Analiza el inicio o la mitad con el inspector de audio.")
             }
         },
         confirmButton = {
@@ -52,9 +52,9 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun ChangelogItem(emoji: String, text: String) {
+private fun ChangelogItem(number: String, text: String) {
     Row(verticalAlignment = Alignment.Top) {
-        Text(emoji, modifier = Modifier.padding(end = 8.dp))
+        Text(number, modifier = Modifier.padding(end = 8.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
