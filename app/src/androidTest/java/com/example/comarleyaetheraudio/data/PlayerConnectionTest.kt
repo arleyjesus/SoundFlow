@@ -1,5 +1,7 @@
 package com.example.comarleyaetheraudio.data
 
+import androidx.activity.ComponentActivity
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.comarleyaetheraudio.data.player.AudioPlayerHandler
@@ -29,6 +31,9 @@ class PlayerConnectionTest {
                 size = file.length(), mimeType = "audio/wav")
         }
         lateinit var handler: AudioPlayerHandler
+        // A user initiates playback in the foreground. Android 15 gates the first audio
+        // focus request before the player can promote its media service to foreground.
+        val screen = ActivityScenario.launch(ComponentActivity::class.java)
         instrumentation.runOnMainSync { handler = AudioPlayerHandler(context) }
         try {
             withTimeout(15000) {
@@ -37,7 +42,10 @@ class PlayerConnectionTest {
                     handler.updateLibrarySongs(queue)
                     handler.playSong(queue[2], queue)
                 }
-                while (!handler.playerState.value.isPlaying) delay(50)
+                while (!handler.playerState.value.isPlaying) {
+                    assertNull(handler.playerState.value.errorMessage)
+                    delay(50)
+                }
             }
             repeat(60) {
                 instrumentation.runOnMainSync { handler.playNext() }
@@ -60,6 +68,7 @@ class PlayerConnectionTest {
                 if (handler.playerState.value.isPlaying) handler.togglePlayPause()
                 handler.release()
             }
+            screen.close()
             file.delete()
         }
         Unit
