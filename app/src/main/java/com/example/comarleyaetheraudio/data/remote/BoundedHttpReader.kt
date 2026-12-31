@@ -5,6 +5,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
+internal class HttpStatusException(val status: Int) : IOException("HTTP response rejected")
+
 /** Size and time budgets also apply to unknown/chunked Content-Length. */
 class BoundedHttpReader(
     private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
@@ -25,7 +27,8 @@ class BoundedHttpReader(
             connection.connectTimeout = 5_000
             connection.readTimeout = 5_000
             connection.instanceFollowRedirects = false
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP response rejected")
+            val status = connection.responseCode
+            if (status != HttpURLConnection.HTTP_OK) throw HttpStatusException(status)
             checkBudget()
             if (connection.contentLengthLong > maxBytes) throw IOException("HTTP body too large")
             return connection.inputStream.use { input ->

@@ -117,9 +117,9 @@ fun PlaylistDetailScreen(
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
             item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box {
                         PlaylistCover(playlist, Modifier.widthIn(max = 208.dp).fillMaxWidth(.85f)
                             .aspectRatio(1f).clip(MaterialTheme.shapes.large)

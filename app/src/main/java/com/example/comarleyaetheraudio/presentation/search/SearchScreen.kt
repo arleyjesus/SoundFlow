@@ -122,11 +122,11 @@ fun SearchScreen(
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp)
+            modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 6.dp)
         )
 
         var open by remember { mutableStateOf(false) }
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(
                 value = searchQuery, onValueChange = { searchQuery = it },

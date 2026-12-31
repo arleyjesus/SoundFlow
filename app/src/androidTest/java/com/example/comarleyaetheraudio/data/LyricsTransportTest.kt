@@ -24,4 +24,20 @@ class LyricsTransportTest {
         val lines = requireNotNull(LrcLibService.fetchSyncedLyrics("Prueba +", "QA & SF", transport))
         assertEquals(listOf(1250L, 2000L), lines.map { it.timeMs })
     }
+    private fun response(status: Int) = BoundedHttpReader(open = { url ->
+        object : HttpURLConnection(url) {
+            override fun connect() = Unit
+            override fun disconnect() = Unit
+            override fun usingProxy() = false
+            override fun getResponseCode() = status
+        }
+    })
+
+    @Test fun missingLyricsAndServiceFailureAreDistinct() = runBlocking {
+        assertEquals(null, LrcLibService.fetchSyncedLyrics("QA", "SF", response(404)))
+        try {
+            LrcLibService.fetchSyncedLyrics("QA", "SF", response(503))
+            org.junit.Assert.fail("Expected transport error")
+        } catch (_: java.io.IOException) { Unit }
+    }
 }

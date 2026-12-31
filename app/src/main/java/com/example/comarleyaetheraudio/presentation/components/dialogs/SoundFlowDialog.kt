@@ -34,15 +34,15 @@ internal fun SoundFlowDialog(
             val scroll = Modifier.verticalScroll(rememberScrollState())
             Surface(shape = MaterialTheme.shapes.extraLarge) {
                 Column(Modifier.glassPanel().then(if (compact) scroll else Modifier)
-                    .padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    .padding(horizontal = 20.dp, vertical = if (compact) 8.dp else 12.dp)) {
                     Column(if (compact) Modifier else Modifier.weight(1f, fill = false).then(scroll)) {
                         icon?.invoke()
-                        Box(Modifier.semantics { heading() }.padding(bottom = 12.dp)) {
+                        Box(Modifier.semantics { heading() }.padding(bottom = 8.dp)) {
                             ProvideTextStyle(MaterialTheme.typography.titleLarge, title)
                         }
                         ProvideTextStyle(MaterialTheme.typography.bodyMedium, text)
                     }
-                    FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp),
+                    FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp),
                         horizontalArrangement = Arrangement.End) {
                         dismissButton?.invoke()
                         confirmButton()

@@ -104,7 +104,7 @@ fun FullPlayerSheet(
     val onlineLyrics = com.example.comarleyaetheraudio.presentation.settings.LocalNetworkSettings.current.lyrics
     var fetchedLyrics by remember(song, onlineLyrics) { mutableStateOf<List<LyricLine>?>(null) }
     val resolver = androidx.compose.ui.platform.LocalContext.current.contentResolver
-    var localError by remember(song) { mutableStateOf<String?>(null) }
+    var localError by remember(song, onlineLyrics, attempt) { mutableStateOf<String?>(null) }
     var isLoadingLyrics by remember(song, onlineLyrics, attempt) { mutableStateOf(false) }
 
     LaunchedEffect(showLyrics, song, onlineLyrics, attempt) {
@@ -122,7 +122,11 @@ fun FullPlayerSheet(
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: java.io.IOException) {
+                if (localError == null) localError = "No se pudo consultar LRCLIB. Comprueba la conexión y vuelve a intentarlo."
+                fetchedLyrics = emptyList()
             } catch (_: Exception) {
+                localError = "No se pudo leer la respuesta de letras."
                 fetchedLyrics = emptyList()
             } finally {
                 if (kotlinx.coroutines.currentCoroutineContext().isActive) isLoadingLyrics = false
@@ -186,7 +190,7 @@ fun FullPlayerSheet(
             val flow = style == PrismaStyle.FLOW
             val height = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt()
             val systemScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val reserved = (if (hifi) 472 else 445) + (100 * (systemScale - 1f).coerceAtLeast(0f)).toInt()
+            val reserved = (if (hifi) 452 else 425) + (100 * (systemScale - 1f).coerceAtLeast(0f)).toInt()
             val coverSize = (height - reserved).coerceIn(136, 410).dp
             val artwork: @Composable (Modifier) -> Unit = { frame ->
                 Crossfade(bitmap, frame, animationSpec = tween(if (settings.motionEnabled) 220 else 0), label = "arte") { art ->

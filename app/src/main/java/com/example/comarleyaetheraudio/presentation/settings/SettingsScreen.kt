@@ -39,7 +39,7 @@ fun SettingsScreen(
     var updateMessage by remember { mutableStateOf<String?>(null) }
     val network = LocalNetworkSettings.current
     Column(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor())
-        .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
             Text("Ajustes", style = MaterialTheme.typography.headlineMedium)
@@ -119,7 +119,7 @@ fun SettingsScreen(
 private fun NetworkToggle(title: String, detail: String, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Card {
         Row(Modifier.fillMaxWidth().toggleable(enabled, role = Role.Switch, onValueChange = onChange)
-            .padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)

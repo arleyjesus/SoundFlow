@@ -31,8 +31,8 @@ object LrcLibService {
                         .take(8192).map { LyricLine(-1, it) }.toList().takeIf { it.isNotEmpty() }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                null
+            } catch (e: HttpStatusException) {
+                if (e.status == 404) null else throw e
             }
         }
     }

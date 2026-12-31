@@ -22,7 +22,7 @@ fun AudioInspectorDialog(song: Song, inspect: suspend (Song) -> AudioInspection,
     SoundFlowDialog(onDismissRequest = onDismiss,
         title = { Text("Audio Inspector") },
         text = {
-            Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(song.title, style = MaterialTheme.typography.titleMedium)
                 val info = result
                 if (info == null) {

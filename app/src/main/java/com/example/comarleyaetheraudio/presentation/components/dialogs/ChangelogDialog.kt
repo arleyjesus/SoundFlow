@@ -30,9 +30,9 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         },
         text = {
             Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("1", "Compara Flow, Hi-Fi, Studio y Original en Apariencia.")
-                ChangelogItem("2", "Crea y edita playlists con el teclado abierto.")
-                ChangelogItem("3", "Filtra tu biblioteca y cambia de categoría al buscar.")
+                ChangelogItem("1", "Abre tu biblioteca sin esperar a que se lean todas las fechas.")
+                ChangelogItem("2", "Ordena por incorporación o por modificación del archivo.")
+                ChangelogItem("3", "Cambia de pista con menos esperas entre carátulas y letras.")
             }
         },
         confirmButton = {
