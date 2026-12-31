@@ -23,7 +23,7 @@ fun ArtistDetailBottomSheet(
     onSongClick: (Song) -> Unit,
     showArtistPortrait: Boolean = true
 ) {
-    ModalBottomSheet(
+    ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxHeight(0.85f)

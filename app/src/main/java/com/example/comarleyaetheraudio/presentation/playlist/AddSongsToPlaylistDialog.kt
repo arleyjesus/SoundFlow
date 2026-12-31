@@ -1,22 +1,33 @@
 package com.example.comarleyaetheraudio.presentation.playlist
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.comarleyaetheraudio.domain.model.Song
 import com.example.comarleyaetheraudio.presentation.components.common.CoverImage
-import com.example.comarleyaetheraudio.ui.theme.glassPanel
+import com.example.comarleyaetheraudio.presentation.components.dialogs.KeyboardViewport
 import com.example.comarleyaetheraudio.ui.theme.PrismIcons
+import com.example.comarleyaetheraudio.ui.theme.glassPanel
 import kotlinx.coroutines.*
 
 @Composable
@@ -26,10 +37,13 @@ fun AddSongsToPlaylistDialog(
     onDismiss: () -> Unit,
     onAddSongsConfirmed: (List<Long>) -> Unit
 ) {
-    val selected = remember(alreadyAddedSongIds) {
+    val selected = rememberSaveable(alreadyAddedSongIds, saver = listSaver(
+        save = { map: androidx.compose.runtime.snapshots.SnapshotStateMap<Long, Boolean> -> map.keys.toList() },
+        restore = { ids -> mutableStateMapOf<Long, Boolean>().apply { ids.forEach { put(it, true) } } }
+    )) {
         mutableStateMapOf<Long, Boolean>().apply { alreadyAddedSongIds.forEach { put(it, true) } }
     }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val visible by produceState(emptyList<Song>(), query, availableSongs) {
         val needle = query.trim()
         value = withContext(Dispatchers.Default) {
@@ -41,18 +55,25 @@ fun AddSongsToPlaylistDialog(
     }
     val compact = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() < 500 ||
         androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.4f
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(if (compact) 4.dp else 12.dp).widthIn(max = 560.dp)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(
+        usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val focus = LocalFocusManager.current
+        Surface(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding().padding(if (compact) 4.dp else 12.dp).widthIn(max = 560.dp)
             .fillMaxWidth().fillMaxHeight(if (compact) 1f else .92f), shape = MaterialTheme.shapes.extraLarge) {
-            Column(Modifier.glassPanel().padding(horizontal = 14.dp, vertical = 8.dp)) {
+            KeyboardViewport(Modifier.glassPanel().padding(horizontal = 14.dp, vertical = 8.dp), 212.dp) {
                 if (!compact) Text("Editar selección", style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(query, { query = it }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
                     leadingIcon = { Icon(PrismIcons.Search, null) },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton({ query = "" }) {
+                        Icon(Icons.Default.Clear, "Limpiar búsqueda")
+                    } },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                     placeholder = { Text("Buscar música", maxLines = 1) })
                 LazyColumn(Modifier.weight(1f)) {
                     item {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                             TextButton(onClick = { visible.forEach { selected[it.id] = true } }) { Text("Todas") }
                             TextButton(onClick = { visible.forEach { selected.remove(it.id) } }) { Text("Ninguna") }
                             Text("· ${visible.size}", style = MaterialTheme.typography.labelMedium)

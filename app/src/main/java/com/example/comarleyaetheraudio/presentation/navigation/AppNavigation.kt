@@ -105,6 +105,7 @@ fun AppNavigation(
                     viewModel.playerHandler.playSong(song, playlistSongs)
                 },
                 onFavoritesClick = { showFavorites = true },
+                onToggleFavorite = { viewModel.toggleFavorite(it.id) },
                 onCreatePlaylist = { name -> viewModel.createPlaylist(name) },
                 onDeletePlaylist = { playlist -> viewModel.deletePlaylist(playlist) },
                 onAddSongsToPlaylist = { playlistId, songIds ->
@@ -209,6 +210,7 @@ fun AppNavigation(
 
         composable(Screen.Appearance.route) {
             AppearanceScreen(
+                previewSong = playerState.currentSong ?: songs.firstOrNull(),
                 settings = appearance,
                 onBack = { navController.popBackStack() },
                 onTheme = viewModel::onSelectTheme,

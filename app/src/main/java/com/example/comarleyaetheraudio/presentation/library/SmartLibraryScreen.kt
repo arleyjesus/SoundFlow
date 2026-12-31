@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.library
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -133,7 +134,7 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
             }
         }
     }
-    if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false }, title = { Text("Borrar historial") },
+    if (confirmClear) SoundFlowDialog(onDismissRequest = { confirmClear = false }, title = { Text("Borrar historial") },
         text = { Text("Se borra el ranking de escuchas de este dispositivo. Tu música, favoritos y playlists se conservan.") },
         confirmButton = { TextButton(onClick = { onClearHistory(); confirmClear = false }) { Text("Borrar") } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancelar") } })

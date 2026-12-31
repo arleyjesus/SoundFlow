@@ -29,6 +29,13 @@ fun PlaylistCover(playlist: Playlist, modifier: Modifier = Modifier) {
     }
     val tiles = remember(playlist.songs) { playlist.songs.take(4) }
     val frame = modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.primaryContainer)
+    if (tiles.isEmpty() && custom == null) {
+        Box(frame, contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Album, null,
+                Modifier.fillMaxSize(.60f), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        return
+    }
     if (custom != null) {
         key(revision) {
             AsyncImage(coil.request.ImageRequest.Builder(context).data(custom)
@@ -61,5 +68,18 @@ private fun PlaylistTile(song: Song?, modifier: Modifier) {
         if (file != null) AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Icon(SoundFlowIcons.Playlist, null, tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.padding(6.dp).size(24.dp))
+    }
+}
+
+@Composable
+internal fun playlistSummary(playlist: Playlist): String = remember(playlist.songs) {
+    val count = playlist.songs.size
+    val seconds = playlist.songs.sumOf { it.duration.coerceAtLeast(0) } / 1000
+    val tracks = if (count == 1) "1 canción" else "$count canciones"
+    when {
+        count == 0 -> "Sin canciones"
+        seconds == 0L -> tracks
+        seconds < 3600 -> "$tracks · %d:%02d".format(seconds / 60, seconds % 60)
+        else -> "$tracks · ${seconds / 3600} h ${seconds / 60 % 60} min"
     }
 }

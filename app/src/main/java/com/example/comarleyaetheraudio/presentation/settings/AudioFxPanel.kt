@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -7,7 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -175,7 +175,7 @@ private fun ProfileSlots(state: AudioEffectsState, load: (String) -> Unit) {
         }
         if (profile != null && state.hasEffects && !profile.compatible(state))
             Text("Perfil $slot incompatible con esta configuración.", style = MaterialTheme.typography.bodySmall)
-        if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        if (confirm) SoundFlowDialog(onDismissRequest = { confirm = false },
             title = { Text("¿Reemplazar el perfil $slot?") },
             confirmButton = { TextButton({ save(); confirm = false }, enabled = state.canEdit) { Text("Reemplazar") } },
             dismissButton = { TextButton({ confirm = false }) { Text("Cancelar") } })

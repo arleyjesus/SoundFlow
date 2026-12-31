@@ -1,5 +1,7 @@
 package com.example.comarleyaetheraudio.presentation.home
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.comarleyaetheraudio.presentation.components.dialogs.CreatePlaylistDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +48,7 @@ fun HomeScreen(
     onSongClick: (Song) -> Unit,
     onSongClickWithPlaylist: (Song, List<Song>) -> Unit = { song, _ -> onSongClick(song) },
     onFavoritesClick: () -> Unit,
+    onToggleFavorite: (Song) -> Unit,
     onCreatePlaylist: (String) -> Unit,
     onDeletePlaylist: (Playlist) -> Unit,
     onAddSongsToPlaylist: (Long, List<Long>) -> Unit = { _, _ -> },
@@ -55,7 +58,8 @@ fun HomeScreen(
     sessionActions: @Composable () -> Unit = {},
     onRenamePlaylist: (Playlist, String) -> Unit = { _, _ -> }
 ) {
-    var showPlaylistsSheet by remember { mutableStateOf(false) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var showPlaylistsSheet by rememberSaveable { mutableStateOf(false) }
     var selectedArtistName by remember { mutableStateOf<String?>(null) }
     var selectedPlaylistForDetail by remember { mutableStateOf<Playlist?>(null) }
 
@@ -179,7 +183,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
-                        .clickable { showPlaylistsSheet = true },
+                        .clickable { creating = true },
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
@@ -246,6 +250,10 @@ fun HomeScreen(
 
         }
 
+        if (creating) CreatePlaylistDialog(playlists, onDismiss = { creating = false }) {
+            onCreatePlaylist(it)
+            creating = false
+        }
         if (showPlaylistsSheet) {
             PlaylistsBottomSheet(
                 onPlayContext = onPlayContext,
@@ -273,6 +281,7 @@ fun HomeScreen(
             PlaylistDetailScreen(
                 onPlayContext = onPlayContext,
                 playlist = currentPlaylist,
+                onToggleFavorite = onToggleFavorite,
                 allSongs = allSongs,
                 playerState = playerState,
                 favoriteIds = favoriteIds,

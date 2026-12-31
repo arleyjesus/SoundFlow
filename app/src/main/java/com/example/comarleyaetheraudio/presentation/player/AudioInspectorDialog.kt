@@ -1,9 +1,8 @@
 package com.example.comarleyaetheraudio.presentation.player
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -20,10 +19,10 @@ fun AudioInspectorDialog(song: Song, inspect: suspend (Song) -> AudioInspection,
         result = try { loader(song) } catch (e: CancellationException) { throw e }
         catch (_: Exception) { AudioInspection(detail = "No se pudo completar la inspección. Vuelve a abrir el panel para reintentar.") }
     }
-    AlertDialog(onDismissRequest = onDismiss,
+    SoundFlowDialog(onDismissRequest = onDismiss,
         title = { Text("Audio Inspector") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(song.title, style = MaterialTheme.typography.titleMedium)
                 val info = result
                 if (info == null) {

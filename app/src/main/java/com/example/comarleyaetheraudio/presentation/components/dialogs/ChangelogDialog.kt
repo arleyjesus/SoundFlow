@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import com.example.comarleyaetheraudio.BuildConfig
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,7 +12,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ChangelogDialog(onDismiss: () -> Unit) {
-    AlertDialog(
+    SoundFlowDialog(
         onDismissRequest = onDismiss,
         title = {
             Column {
@@ -31,11 +29,10 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
             }
         },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("1", "Elige el icono de SoundFlow desde Perfil y Ajustes.")
-                ChangelogItem("2", "Busca y ordena canciones en tus playlists o elige una portada.")
-                ChangelogItem("3", "Recupera la cola en pausa y guarda dos perfiles de sonido.")
-                ChangelogItem("4", "Analiza el inicio o la mitad con el inspector de audio.")
+            Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChangelogItem("1", "Compara Flow, Hi-Fi, Studio y Original en Apariencia.")
+                ChangelogItem("2", "Crea y edita playlists con el teclado abierto.")
+                ChangelogItem("3", "Filtra tu biblioteca y cambia de categoría al buscar.")
             }
         },
         confirmButton = {
@@ -46,8 +43,7 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
             ) {
                 Text("Continuar")
             }
-        },
-        shape = RoundedCornerShape(20.dp)
+        }
     )
 }
 

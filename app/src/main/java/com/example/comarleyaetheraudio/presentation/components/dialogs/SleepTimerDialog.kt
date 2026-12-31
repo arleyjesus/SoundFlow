@@ -1,10 +1,7 @@
 package com.example.comarleyaetheraudio.presentation.components.dialogs
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,11 +24,11 @@ fun SleepTimerDialog(
     var selectedMinutes by remember { androidx.compose.runtime.mutableIntStateOf(if (currentTimerMinutes > 0) currentTimerMinutes else 30) }
     var finishLastSong by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    SoundFlowDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Temporizador de Apagado ⏱️", fontWeight = FontWeight.Bold) },
+        title = { Text("Temporizador de apagado", fontWeight = FontWeight.Bold) },
         text = {
-            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 if (sleepTimerState.isActive) {
                     Text(when (sleepTimerState) {
                         is SleepTimerState.CountingDown -> "Tiempo restante: ${sleepTimerState.minutes} min"
@@ -98,7 +95,6 @@ fun SleepTimerDialog(
                     Text("Cerrar")
                 }
             }
-        },
-        shape = RoundedCornerShape(20.dp)
+        }
     )
 }

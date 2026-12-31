@@ -34,24 +34,26 @@ internal fun QueuePanel(tracks: List<Song>, library: List<Song>, active: Song, s
             library.filter { it.id !in seen && (it.title.contains(query, true) || it.artist.contains(query, true)) }
         }
     }
-    Column(Modifier.fillMaxWidth().glassPanel().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding()) {
-        Text(if (adding) "Añadir a la cola" else "Cola de reproducción", style = MaterialTheme.typography.titleLarge)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { adding = !adding; query = "" }) { Text(if (adding) "Volver" else "Añadir") }
-            if (!adding) {
-                TextButton(onClick = { scope.launch {
-                    message = if (save()) "Sesión guardada en este dispositivo. Retómala desde Inicio." else "No se pudo guardar la sesión."
-                } }, modifier = Modifier.weight(1f)) { Text("Guardar sesión") }
-                undo?.takeIf { it.first == tracks }?.let { state ->
-                    TextButton(onClick = { submit(state.second, true) }) { Text("Deshacer") }
-                }
-            }
-        }
-        if (adding) OutlinedTextField(query, { query = it }, label = { Text("Buscar canción o artista") }, singleLine = true)
-        if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
-        if (shuffle) Text("Orden de origen · aleatorio activo", style = MaterialTheme.typography.labelMedium)
-        if (list.isEmpty()) Text("Sin canciones nuevas para añadir", Modifier.padding(16.dp))
+    Column(Modifier.fillMaxWidth().glassPanel().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding().imePadding()) {
         LazyColumn(Modifier.weight(1f, fill = false)) {
+            item {
+                Text(if (adding) "Añadir a la cola" else "Cola de reproducción", style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { adding = !adding; query = ""; message = "" }) { Text(if (adding) "Volver" else "Añadir") }
+                    if (!adding) {
+                        TextButton(onClick = { scope.launch {
+                            message = if (save()) "Sesión guardada en este dispositivo. Retómala desde Inicio." else "No se pudo guardar la sesión."
+                        } }, modifier = Modifier.weight(1f)) { Text("Guardar sesión") }
+                        undo?.takeIf { it.first == tracks }?.let { state ->
+                            TextButton(onClick = { submit(state.second, true) }) { Text("Deshacer") }
+                        }
+                    }
+                }
+                if (adding) OutlinedTextField(query, { query = it }, label = { Text("Buscar canción o artista") }, singleLine = true)
+                if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
+                if (!adding && shuffle) Text("Orden de origen · aleatorio activo", style = MaterialTheme.typography.labelMedium)
+                if (list.isEmpty()) Text("Sin canciones nuevas para añadir", Modifier.padding(16.dp))
+            }
             itemsIndexed(list, key = { _, s -> s.id }) { i, song ->
                 var menu by remember { mutableStateOf(false) }
                 if (adding) {

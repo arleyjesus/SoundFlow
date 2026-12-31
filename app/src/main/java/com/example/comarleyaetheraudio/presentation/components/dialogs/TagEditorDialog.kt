@@ -1,10 +1,9 @@
 package com.example.comarleyaetheraudio.presentation.components.dialogs
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.comarleyaetheraudio.domain.model.Song
@@ -15,15 +14,15 @@ fun TagEditorDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, String) -> Unit
 ) {
-    var title by remember(song.id) { mutableStateOf(song.title) }
-    var artist by remember(song.id) { mutableStateOf(song.artist) }
-    var album by remember(song.id) { mutableStateOf(song.album) }
+    var title by rememberSaveable(song.id) { mutableStateOf(song.title) }
+    var artist by rememberSaveable(song.id) { mutableStateOf(song.artist) }
+    var album by rememberSaveable(song.id) { mutableStateOf(song.album) }
 
-    AlertDialog(
+    SoundFlowDialog(
         onDismissRequest = onDismiss,
         title = { Text("Editar información") },
         text = {
-            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -49,7 +48,7 @@ fun TagEditorDialog(
         },
         confirmButton = {
             Button(onClick = { onSave(title, artist, album) }) {
-                Text("Guardar Cambios")
+                Text("Guardar")
             }
         },
         dismissButton = {

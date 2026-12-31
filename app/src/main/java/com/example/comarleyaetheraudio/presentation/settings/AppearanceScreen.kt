@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -37,7 +38,8 @@ fun AppearanceScreen(
     onBackground: (String?) -> Unit = {},
     onPrisma: (PrismaStyle) -> Unit = {},
     onOled: (Boolean) -> Unit = {},
-    onAdaptive: (Boolean) -> Unit = {}
+    onAdaptive: (Boolean) -> Unit = {},
+    previewSong: com.example.comarleyaetheraudio.domain.model.Song? = null
 ) {
     var showReset by remember { mutableStateOf(false) }
     var backgroundError by remember { mutableStateOf<String?>(null) }
@@ -61,22 +63,7 @@ fun AppearanceScreen(
         AppearanceToggle("Transparencias", "Activa el cristal, la luz y los reflejos de Prisma en toda la aplicación.", settings.transparenciesEnabled, onTransparencies)
         AppearanceToggle("Color de portada", "Adapta los controles a la carátula de la canción.", settings.adaptive, onAdaptive)
         Text("Estilo de escucha", style = MaterialTheme.typography.titleMedium)
-        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PrismaStyle.entries.forEach { option ->
-                val active = settings.prisma == option
-                Surface(color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                    shape = MaterialTheme.shapes.large) {
-                    Row(Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton) { onPrisma(option) }
-                        .padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(option.label, fontWeight = FontWeight.Bold)
-                            Text(option.detail, style = MaterialTheme.typography.bodySmall)
-                        }
-                        RadioButton(active, onClick = null)
-                    }
-                }
-            }
-        }
+        StylePicker(previewSong, settings.prisma, onPrisma)
         AppearanceToggle("Negro OLED", "Apaga los reflejos y el fondo personalizado en modo oscuro.", settings.oled, onOled)
         com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -123,10 +110,9 @@ fun AppearanceScreen(
             Text("Restablecer apariencia")
         }
     }
-    if (showReset) AlertDialog(onDismissRequest = { showReset = false },
+    if (showReset) SoundFlowDialog(onDismissRequest = { showReset = false },
         title = { Text("Restablecer apariencia") },
-        text = { Text("Volver al tema Principal, modo oscuro y efectos visuales activados. Se conserva tu biblioteca, favoritos, playlists y ajustes de audio.",
-            modifier = Modifier.verticalScroll(rememberScrollState())) },
+        text = { Text("Volver al tema Principal, modo oscuro y efectos visuales activados. Se conserva tu biblioteca, favoritos, playlists y ajustes de audio.") },
         confirmButton = { TextButton(onClick = { onReset(); showReset = false }) { Text("Restablecer") } },
         dismissButton = { TextButton(onClick = { showReset = false }) { Text("Cancelar") } })
 }

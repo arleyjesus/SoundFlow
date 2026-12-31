@@ -24,7 +24,7 @@ fun PlaylistsBottomSheet(
     onOpenPlaylist: ((Playlist) -> Unit)? = null,
     onRenamePlaylist: (Playlist, String) -> Unit = { _, _ -> }
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = onDismiss) {
         PlaylistsScreen(
             playlists = playlists,
             allSongs = allAvailableSongs,

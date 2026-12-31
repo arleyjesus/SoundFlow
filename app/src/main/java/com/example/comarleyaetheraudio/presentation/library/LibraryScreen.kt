@@ -1,52 +1,46 @@
 package com.example.comarleyaetheraudio.presentation.library
 
-import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
-
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import com.example.comarleyaetheraudio.data.local.util.ArtistImageFetcher
-import com.example.comarleyaetheraudio.data.local.util.CoverCacheManager
+import com.example.comarleyaetheraudio.domain.library.LibraryOrder
 import com.example.comarleyaetheraudio.domain.model.AudioPlayerState
 import com.example.comarleyaetheraudio.domain.model.Playlist
 import com.example.comarleyaetheraudio.domain.model.Song
 import com.example.comarleyaetheraudio.presentation.components.common.EmptyState
 import com.example.comarleyaetheraudio.presentation.components.common.ShimmerTrackList
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import com.example.comarleyaetheraudio.presentation.components.items.SongItem
 import com.example.comarleyaetheraudio.presentation.components.items.SongOptionsMenuSheet
 import com.example.comarleyaetheraudio.presentation.library.components.ArtistDetailBottomSheet
 import com.example.comarleyaetheraudio.presentation.playlist.PlaylistDetailScreen
+import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
+import com.example.comarleyaetheraudio.ui.theme.PrismIcons
 import kotlinx.coroutines.launch
-import java.io.File
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -81,8 +75,6 @@ fun LibraryScreen(
     var songOptionsId by remember { mutableStateOf<Long?>(null) }
     var selectedPlaylistForDetail by remember { mutableStateOf<Playlist?>(null) }
 
-    // ⚡ Estado para el filtro de ordenamiento en la pestaña de canciones
-    var showOrderMenu by remember { mutableStateOf(false) }
 
     // 🎨 ASIGNACIÓN DE COLORES DE FONDO Y TARJETAS UNIFORMES
     val backgroundColor = com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()
@@ -98,12 +90,12 @@ fun LibraryScreen(
     var longTracks by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var highRate by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var density by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(1) }
-    var filters by remember { mutableStateOf(false) }
+    var filters by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val filtering = genre.isNotBlank() || year.isNotBlank() || longTracks || highRate
-    if (filters) AlertDialog(onDismissRequest = { filters = false },
+    if (filters) SoundFlowDialog(onDismissRequest = { filters = false },
         title = { Text("Vista y filtros") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("Compacta", "Equilibrada", "Visual").forEachIndexed { n, label ->
                     FilterChip(selected = density == n, onClick = { density = n }, label = { Text(label) })
                 }
@@ -114,14 +106,11 @@ fun LibraryScreen(
             }
         }, confirmButton = { Button(onClick = { filters = false }) { Text("Ver canciones") } },
         dismissButton = { TextButton(onClick = { genre = ""; year = ""; longTracks = false; highRate = false }) { Text("Limpiar") } })
-    val totalStatsText by remember(songs) {
-        derivedStateOf {
-            val totalMs = songs.sumOf { it.duration }
-            val hours = totalMs / (1000 * 60 * 60)
-            val minutes = (totalMs % (1000 * 60 * 60)) / (1000 * 60)
-            if (hours > 0) "${songs.size} Canciones • ${hours} h ${minutes} min"
-            else "${songs.size} Canciones • ${minutes} min"
-        }
+    val totalStatsText = remember(songs) {
+        val total = songs.sumOf { it.duration } / 60000
+        val duration = if (total >= 60) "${total / 60} h ${total % 60} min" else "$total min"
+        val count = if (songs.size == 1) "1 canción" else "${songs.size} canciones"
+        "$count · $duration"
     }
 
     Box(modifier = Modifier.fillMaxSize().background(backgroundColor)) {
@@ -176,77 +165,47 @@ fun LibraryScreen(
                                     (!highRate || it.sampleRate >= 48000)
                             }
                         }
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            if (songs.isEmpty()) {
-                                item(key = "empty_or_loading") {
-                                    if (isLoading) ShimmerTrackList()
-                                    else EmptyState(
-                                        icon = Icons.Default.LibraryMusic,
-                                        title = "Tu biblioteca está vacía",
-                                        message = "Añade una carpeta de música desde Perfil para empezar.",
-                                        modifier = Modifier.height(320.dp)
-                                    )
-                                }
-                            }
-                            item(contentType = "header_stats") {
-                                androidx.compose.foundation.layout.FlowRow(
-                                    modifier = Modifier.fillMaxWidth()
-                                        .background(cardBgColor, RoundedCornerShape(16.dp))
-                                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    itemVerticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = if (filtering) "${sortedSongs.size} de ${songs.size}" else totalStatsText,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    TextButton(onClick = { filters = true }) {
-                                        Text(if (filtering) "Filtros activos" else "Vista y filtros")
-                                    }
-                                    Box {
-                                    TextButton(onClick = { showOrderMenu = true }) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.Sort,
-                                            contentDescription = "Ordenar",
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
-                                            text = libraryOrder.label,
-                                            style = MaterialTheme.typography.labelSmall
+                        val pin = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height >= 560.dp &&
+                            LocalDensity.current.fontScale <= 1.4f
+                        val tools: @Composable () -> Unit = {
+                            LibraryToolbar(if (filtering) "${sortedSongs.size} de ${songs.size}" else totalStatsText,
+                                filtering, libraryOrder, { filters = true }, onLibraryOrder)
+                        }
+                        Column {
+                            if (pin) Box(Modifier.padding(horizontal = 12.dp)) { tools() }
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                if (!pin) item { tools() }
+                                if (songs.isEmpty()) {
+                                    item(key = "empty_or_loading") {
+                                        if (isLoading) ShimmerTrackList()
+                                        else EmptyState(
+                                            icon = Icons.Default.LibraryMusic,
+                                            title = "Tu biblioteca está vacía",
+                                            message = "Añade una carpeta de música desde Perfil para empezar.",
+                                            modifier = Modifier.height(320.dp)
                                         )
                                     }
-                                    DropdownMenu(expanded = showOrderMenu, onDismissRequest = { showOrderMenu = false }) {
-                                        com.example.comarleyaetheraudio.domain.library.LibraryOrder.entries.forEach { order ->
-                                            DropdownMenuItem(text = { Text(order.label) }, onClick = {
-                                                onLibraryOrder(order); showOrderMenu = false
-                                            })
-                                        }
-                                    }
-                                    }
                                 }
-                            }
-                            if (filtering && sortedSongs.isEmpty()) item {
-                                Text("Sin coincidencias. Cambia o limpia los filtros.", Modifier.padding(16.dp))
-                            }
-                            items(sortedSongs, key = { song -> song.id }) { song ->
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = cardBgColor,
-                                    modifier = Modifier.fillMaxWidth().testTag("library_song_${song.id}")
-                                ) {
-                                    SongItem(
-                                        song = song, density = density,
-                                        isActive = playerState.currentSong?.id == song.id,
-                                        onClick = { onPlayContext(song, sortedSongs, false) },
-                                        onMoreOptionsClick = { songOptionsId = song.id }
-                                    )
+                                if (filtering && sortedSongs.isEmpty()) item {
+                                    Text("Sin coincidencias. Cambia o limpia los filtros.", Modifier.padding(16.dp))
+                                }
+                                items(sortedSongs, key = { song -> song.id }) { song ->
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = cardBgColor,
+                                        modifier = Modifier.fillMaxWidth().testTag("library_song_${song.id}")
+                                    ) {
+                                        SongItem(
+                                            song = song, density = density,
+                                            isActive = playerState.currentSong?.id == song.id,
+                                            onClick = { onPlayContext(song, sortedSongs, false) },
+                                            onMoreOptionsClick = { songOptionsId = song.id }
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -337,6 +296,7 @@ fun LibraryScreen(
             PlaylistDetailScreen(
                 onPlayContext = onPlayContext,
                 playlist = currentPlaylist,
+                onToggleFavorite = onToggleFavorite,
                 allSongs = songs,
                 playerState = playerState,
                 favoriteIds = favoriteIds,
@@ -389,5 +349,42 @@ private fun ArtistListItem(artistName: String, songCount: Int, sampleSong: Song?
                     .background(MaterialTheme.colorScheme.primaryContainer))
         },
         headlineContent = { Text(artistName, style = MaterialTheme.typography.titleMedium) },
-        supportingContent = { Text("$songCount canciones") })
+        supportingContent = { Text(if (songCount == 1) "1 canción" else "$songCount canciones") })
+}
+
+@Composable
+internal fun LibraryToolbar(
+    stats: String, filtered: Boolean, order: LibraryOrder,
+    showFilters: () -> Unit, sort: (LibraryOrder) -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(c.surfaceContainer, MaterialTheme.shapes.large)
+        .padding(horizontal = 6.dp, vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(showFilters, Modifier.testTag("library_filters").heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp)) {
+                Icon(PrismIcons.Mix, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(if (filtered) "Filtros activos" else "Vista y filtros", style = MaterialTheme.typography.labelMedium)
+            }
+            Box {
+                TextButton({ open = true }, Modifier.testTag("library_order").heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.Sort, "Ordenar", Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(order.label, style = MaterialTheme.typography.labelMedium)
+                }
+                DropdownMenu(open, { open = false }) {
+                    LibraryOrder.entries.forEach { option ->
+                        DropdownMenuItem({ Text(option.label) }, { sort(option); open = false },
+                            trailingIcon = { if (option == order) Icon(Icons.Default.Check, "Seleccionado") })
+                    }
+                }
+            }
+        }
+        Text(stats, Modifier.padding(start = 10.dp, bottom = 6.dp).horizontalScroll(rememberScrollState()),
+            style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, maxLines = 1)
+    }
 }

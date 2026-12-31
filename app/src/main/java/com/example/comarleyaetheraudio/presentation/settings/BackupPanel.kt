@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.*
@@ -76,7 +77,7 @@ internal fun BackupPanel() {
     if (busy) LinearProgressIndicator()
     if (message.isNotEmpty()) Text(message)
     pending?.let { (bytes, info) ->
-        AlertDialog(onDismissRequest = { pending = null }, title = { Text("Combinar colecciones") },
+        SoundFlowDialog(onDismissRequest = { pending = null }, title = { Text("Combinar colecciones") },
             text = {
                 val favorites = if (info.favorites == 1) "1 favorito" else "${info.favorites} favoritos"
                 val lists = if (info.lists == 1) "1 playlist" else "${info.lists} playlists"

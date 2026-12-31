@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.folders
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.core.net.toUri
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -241,7 +241,7 @@ fun FoldersScreen(
         }
     }
     folderToRemove?.let { folder ->
-        AlertDialog(
+        SoundFlowDialog(
             onDismissRequest = { folderToRemove = null },
             title = { Text("¿Retirar ${folder.name}?") },
             text = {

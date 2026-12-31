@@ -63,7 +63,7 @@ fun ProfileScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
     }
     if (showFoldersDialog) {
-        ModalBottomSheet(onDismissRequest = { showFoldersDialog = false }) {
+        ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { showFoldersDialog = false }) {
             FoldersScreen(folders, onAddFolder, onRemoveFolder, {}, isUpdatingFolders, folderMessage,
                 onDismissFolderMessage, folderAccessToRestore, onRestoreFolderAccess)
         }

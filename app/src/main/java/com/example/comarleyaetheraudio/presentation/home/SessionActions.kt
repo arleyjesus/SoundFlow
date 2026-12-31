@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.home
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,7 +25,7 @@ fun SessionActions(handler: AudioPlayerHandler) {
         TextButton(onClick = { open = true }) { Text("Retomar sesión · ${session.ids.size} pistas") }
         if (message.isNotBlank()) Text(message, Modifier.padding(12.dp))
     }
-    if (open) AlertDialog(onDismissRequest = { open = false },
+    if (open) SoundFlowDialog(onDismissRequest = { open = false },
         title = { Text("Sesión guardada") },
         text = { Text("Se sustituirá la cola actual. La pista quedará en pausa en %d:%02d.".format(
             session.position / 60000, session.position / 1000 % 60)) },

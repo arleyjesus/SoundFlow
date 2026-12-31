@@ -2,10 +2,7 @@ package com.example.comarleyaetheraudio.presentation.components.dialogs
 
 import androidx.core.net.toUri
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.example.comarleyaetheraudio.data.remote.ApkUpdateInstaller
@@ -32,7 +29,7 @@ fun UpdateAvailableDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var permissionRequested by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    SoundFlowDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = {
             Text(
@@ -44,9 +41,14 @@ fun UpdateAvailableDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 280.dp)
-                    .verticalScroll(rememberScrollState())
             ) {
+                if (busy) {
+                    LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
+                    Text("Descargando y verificando… $progress %", style = MaterialTheme.typography.bodySmall)
+                }
+                if (permissionRequested) Text("Permite instalaciones desde SoundFlow y vuelve a pulsar Instalar APK.",
+                    style = MaterialTheme.typography.bodySmall)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text(
                     text = "Novedades",
                     style = MaterialTheme.typography.bodyMedium,
@@ -61,13 +63,6 @@ fun UpdateAvailableDialog(
                 Spacer(Modifier.height(12.dp))
                 Text("Android te pedirá confirmar la instalación. No desinstales SoundFlow para actualizar.",
                     style = MaterialTheme.typography.bodySmall)
-                if (busy) {
-                    LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text("Descargando y verificando… $progress %", style = MaterialTheme.typography.bodySmall)
-                }
-                if (permissionRequested) Text("Permite instalaciones desde SoundFlow y vuelve a pulsar Instalar APK.",
-                    style = MaterialTheme.typography.bodySmall)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {
@@ -96,7 +91,7 @@ fun UpdateAvailableDialog(
                     }
                 }
             ) {
-                Text(if (updateInfo.apkUrl == null) "Ver publicación" else if (downloaded != null) "Instalar APK" else "Descargar actualización")
+                Text(if (busy) "Actualizando… $progress %" else if (updateInfo.apkUrl == null) "Ver publicación" else if (downloaded != null) "Instalar APK" else "Descargar actualización")
             }
         },
         dismissButton = {

@@ -1,5 +1,13 @@
 package com.example.comarleyaetheraudio.presentation.library
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.comarleyaetheraudio.presentation.components.dialogs.CreatePlaylistDialog
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
+import com.example.comarleyaetheraudio.presentation.components.playlistSummary
+import com.example.comarleyaetheraudio.ui.theme.glassPanel
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -41,13 +49,10 @@ fun PlaylistsScreen(
     onMoreSongOptionsClick: (Song) -> Unit = {}
 ) {
     var playlistMenuTarget by remember { mutableStateOf<Playlist?>(null) }
-    var playlistToRename by remember { mutableStateOf<Playlist?>(null) }
-    var showCreateDialog by remember { mutableStateOf(false) }
-
-    var playlistIdToAddSongs by remember { mutableStateOf<Long?>(null) }
-
-    var renameText by remember { mutableStateOf("") }
-    var createText by remember { mutableStateOf("") }
+    var renameId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showCreateDialog by rememberSaveable { mutableStateOf(false) }
+    var playlistIdToAddSongs by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (playlists.isEmpty()) {
@@ -55,7 +60,7 @@ fun PlaylistsScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.QueueMusic,
                         contentDescription = null,
@@ -64,7 +69,7 @@ fun PlaylistsScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "No tienes playlists creadas",
+                        text = "Crea tu primera playlist",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -72,12 +77,11 @@ fun PlaylistsScreen(
                     Button(onClick = { showCreateDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Crear Playlist")
+                        Text("Crear playlist")
                     }
                 }
             }
         } else {
-            // ⚡ SE REDUCE EL PADDING HORIZONTAL PARA EXPANDIR LAS PLAYLISTS CASI HASTA EL BORDE DE PANTALLA
             LazyColumn(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -92,7 +96,7 @@ fun PlaylistsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Tus playlists",
+                            text = "Tus playlists", modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
@@ -107,13 +111,12 @@ fun PlaylistsScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
+                            .glassPanel(RoundedCornerShape(20.dp), subtle = true)
                             .combinedClickable(
                                 onClick = { onPlaylistClick(playlist) },
                                 onLongClick = { playlistMenuTarget = playlist }
                             ),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = androidx.compose.ui.graphics.Color.Transparent,
                         shape = RoundedCornerShape(20.dp)
                     ) {
                         Row(
@@ -128,7 +131,7 @@ fun PlaylistsScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = playlist.name,
+                                    text = playlist.name, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         fontWeight = FontWeight.Bold
                                     ),
@@ -136,7 +139,7 @@ fun PlaylistsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "${playlist.songs.size} canciones · ${playlist.songs.sumOf { it.duration } / 60000} min",
+                                    text = playlistSummary(playlist),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -156,11 +159,18 @@ fun PlaylistsScreen(
                                     onDismissRequest = { playlistMenuTarget = null }
                                 ) {
                                     DropdownMenuItem(
+                                        text = { Text("Editar selección") },
+                                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, null) },
+                                        onClick = {
+                                            playlistIdToAddSongs = playlist.id
+                                            playlistMenuTarget = null
+                                        }
+                                    )
+                                    DropdownMenuItem(
                                         text = { Text("Cambiar nombre") },
                                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                                         onClick = {
-                                            renameText = playlist.name
-                                            playlistToRename = playlist
+                                            renameId = playlist.id
                                             playlistMenuTarget = null
                                         }
                                     )
@@ -168,7 +178,7 @@ fun PlaylistsScreen(
                                         text = { Text("Eliminar playlist") },
                                         leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                                         onClick = {
-                                            onDeletePlaylist(playlist)
+                                            deleteId = playlist.id
                                             playlistMenuTarget = null
                                         }
                                     )
@@ -181,58 +191,31 @@ fun PlaylistsScreen(
         }
     }
 
-    // DIÁLOGO: CREAR PLAYLIST
-    if (showCreateDialog) {
-        AlertDialog(
-            onDismissRequest = { showCreateDialog = false },
-            title = { Text("Nueva Playlist") },
-            text = {
-                OutlinedTextField(
-                    value = createText,
-                    onValueChange = { createText = it },
-                    label = { Text("Nombre") },
-                    singleLine = true
-                )
-            },
+    if (showCreateDialog) CreatePlaylistDialog(playlists, onDismiss = { showCreateDialog = false }) {
+        onCreatePlaylistClick(it)
+        showCreateDialog = false
+    }
+    playlists.find { it.id == renameId }?.let { playlist ->
+        CreatePlaylistDialog(playlists, playlist, { renameId = null }) {
+            onRenamePlaylist(playlist, it)
+            renameId = null
+        }
+    }
+    playlists.find { it.id == deleteId }?.let { playlist ->
+        SoundFlowDialog(
+            onDismissRequest = { deleteId = null },
+            title = { Text("¿Eliminar ${playlist.name}?") },
+            text = { Text("Se conservarán las canciones de tu biblioteca.") },
+            dismissButton = { TextButton({ deleteId = null }) { Text("Cancelar") } },
             confirmButton = {
-                TextButton(onClick = {
-                    if (createText.isNotBlank()) {
-                        onCreatePlaylistClick(createText.trim())
-                        createText = ""
-                        showCreateDialog = false
-                    }
-                }) { Text("Crear") }
-            },
-            dismissButton = { TextButton(onClick = { showCreateDialog = false }) { Text("Cancelar") } }
+                Button({ deleteId = null; onDeletePlaylist(playlist) },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
+                    Text("Eliminar")
+                }
+            }
         )
     }
 
-    // DIÁLOGO: RENOMBRAR PLAYLIST
-    playlistToRename?.let { playlist ->
-        AlertDialog(
-            onDismissRequest = { playlistToRename = null },
-            title = { Text("Editar Playlist") },
-            text = {
-                OutlinedTextField(
-                    value = renameText,
-                    onValueChange = { renameText = it },
-                    label = { Text("Nuevo Nombre") },
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (renameText.isNotBlank()) {
-                        onRenamePlaylist(playlist, renameText.trim())
-                        playlistToRename = null
-                    }
-                }) { Text("Guardar") }
-            },
-            dismissButton = { TextButton(onClick = { playlistToRename = null }) { Text("Cancelar") } }
-        )
-    }
-
-    // DIÁLOGO PARA IMPORTAR CANCIONES CON SELECCIÓN MÚLTIPLE
     playlistIdToAddSongs?.let { playlistId ->
         val currentPlaylist = playlists.find { it.id == playlistId }
         val existingIds = currentPlaylist?.songs?.map { it.id } ?: emptyList()

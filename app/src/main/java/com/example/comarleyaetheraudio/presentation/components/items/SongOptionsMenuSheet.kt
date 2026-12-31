@@ -1,5 +1,7 @@
 package com.example.comarleyaetheraudio.presentation.components.items
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +35,7 @@ fun SongOptionsMenuSheet(
 ) {
     var showPlaylistSelection by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
+    ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
         scrimColor = Color.Black.copy(alpha = 0.5f)
@@ -41,6 +43,7 @@ fun SongOptionsMenuSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             // Encabezado con título de la canción

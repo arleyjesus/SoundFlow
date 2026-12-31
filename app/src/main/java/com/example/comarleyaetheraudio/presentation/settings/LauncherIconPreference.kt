@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -8,11 +9,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -95,9 +94,9 @@ internal fun LauncherIconPreference() {
         }
     }
     val chosen = choice ?: return
-    AlertDialog(onDismissRequest = { if (!busy) choice = null }, title = { Text("Icono de inicio") },
+    SoundFlowDialog(onDismissRequest = { if (!busy) choice = null }, title = { Text("Icono de inicio") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+            Column(Modifier.selectableGroup()) {
                 LauncherIcon.entries.forEach { icon ->
                     Row(Modifier.fillMaxWidth().selectable(chosen == icon, enabled = !busy, role = Role.RadioButton) {
                         choice = icon

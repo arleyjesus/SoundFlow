@@ -14,7 +14,7 @@ object PrismIcons {
                 strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
         }.build()
     val Home = glyph("Home", "M3 10Q3 9 4 8.3L10 3.8Q12 2.3 14 3.8L20 8.3Q21 9 21 10V18Q21 21 18 21H6Q3 21 3 18ZM9 16.5H15")
-    val Library = glyph("Library", "M4 5V20M9 4V20M14 5L17.5 4L21 19L17.5 20Z")
+    val Library = glyph("Library", "M6.5 3H17.5M6 6.5H18Q21 6.5 21 9.5V18Q21 21 18 21H6Q3 21 3 18V9.5Q3 6.5 6 6.5ZM8.4 13.75A3.6 3.6 0 1 1 15.6 13.75A3.6 3.6 0 1 1 8.4 13.75")
     val Search = glyph("Search", "M16 16L21 21M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5")
     val Profile = glyph("Profile", "M8 7.5A4 4 0 1 1 16 7.5A4 4 0 1 1 8 7.5M4.5 20C4.5 12.5 19.5 12.5 19.5 20")
     val Play = glyph("Play", "M6 5.5Q6 2.8 8.5 4.2L20 10.6Q22 12 20 13.4L8.5 19.8Q6 21.2 6 18.5Z", true)

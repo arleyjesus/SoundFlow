@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
     val navController = rememberNavController()
@@ -131,7 +131,7 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
         modifier = Modifier.appBackdropModifier(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
-            Column(
+            if (!WindowInsets.isImeVisible) Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(navContainerColor)
@@ -148,7 +148,7 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
             }
         }
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues)) {
+        Box(modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues).imePadding()) {
             CompositionLocalProvider(LocalNowPlaying provides NowPlayingInfo(playerState.currentSong?.id, playerState.isPlaying)) {
             AppNavigation(
                 navController = navController,

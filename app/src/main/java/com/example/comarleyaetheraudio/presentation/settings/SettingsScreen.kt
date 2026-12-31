@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -108,7 +109,7 @@ fun SettingsScreen(
     if (network.updates) updateInfo?.let { info ->
         UpdateAvailableDialog(info) { updateInfo = null }
     }
-    if (showAbout) AlertDialog(onDismissRequest = { showAbout = false }, title = { Text("SoundFlow ${BuildConfig.VERSION_NAME}") },
+    if (showAbout) SoundFlowDialog(onDismissRequest = { showAbout = false }, title = { Text("SoundFlow ${BuildConfig.VERSION_NAME}") },
         icon = { CadenciaMark(Modifier.size(64.dp)) },
         text = { Text("Música local con Media3. El inspector usa SoundFlow Core y RustFFT para analizar fragmentos en este dispositivo.") },
         confirmButton = { TextButton({ showAbout = false }) { Text("Entendido") } })

@@ -19,7 +19,7 @@ fun PlaylistMosaicCard(playlist: Playlist, onClick: () -> Unit) {
             PlaylistCover(playlist, Modifier.fillMaxWidth().height(132.dp))
             Text(playlist.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${playlist.songs.size} canciones", style = MaterialTheme.typography.labelSmall,
+            Text(com.example.comarleyaetheraudio.presentation.components.playlistSummary(playlist), style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

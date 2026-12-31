@@ -2,38 +2,49 @@ package com.example.comarleyaetheraudio.presentation.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.comarleyaetheraudio.domain.model.Song
-import com.example.comarleyaetheraudio.presentation.components.items.SongItem
 import com.example.comarleyaetheraudio.domain.library.*
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.example.comarleyaetheraudio.domain.model.Song
+import com.example.comarleyaetheraudio.presentation.components.common.CoverImage
+import com.example.comarleyaetheraudio.presentation.components.dialogs.KeyboardViewport
+import com.example.comarleyaetheraudio.presentation.components.items.SongItem
 import com.example.comarleyaetheraudio.presentation.library.components.ArtistDetailBottomSheet
-import com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel
+import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
+import com.example.comarleyaetheraudio.ui.theme.PrismIcons
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
-private enum class SearchCategory(val label: String) { ALL("Todo"), SONGS("Canciones"), ARTISTS("Artistas"), ALBUMS("Álbumes") }
+internal enum class SearchCategory(val label: String) { ALL("Todo"), SONGS("Canciones"), ARTISTS("Artistas"), ALBUMS("Álbumes") }
+private fun countLabel(n: Int) = if (n == 1) "1 canción" else "$n canciones"
 private data class SearchGroup(val title: String, val subtitle: String, val songs: List<Song>)
 private data class SearchSnapshot(val query: String, val source: List<Song>, val category: SearchCategory,
     val matches: List<Song>, val groups: List<SearchGroup>, val requested: SearchMode, val actual: SearchMode)
@@ -92,8 +103,8 @@ fun SearchScreen(
             } else requireNotNull(ready).second.find(text, SearchField.entries[filter.ordinal], requested) { job.ensureActive() }
             val matches = result.positions.map { songs[it] }
             val groups = when (filter) {
-                SearchCategory.ARTISTS -> matches.groupBy { it.artist }.map { (artist, tracks) -> SearchGroup(artist, "${tracks.size} canciones", tracks) }
-                SearchCategory.ALBUMS -> matches.groupBy { it.artist to it.album }.map { (key, tracks) -> SearchGroup(key.second, "${key.first} · ${tracks.size} canciones", tracks) }
+                SearchCategory.ARTISTS -> matches.groupBy { it.artist }.map { (artist, tracks) -> SearchGroup(artist, countLabel(tracks.size), tracks) }
+                SearchCategory.ALBUMS -> matches.groupBy { it.artist to it.album }.map { (key, tracks) -> SearchGroup(key.second, "${key.first} · ${countLabel(tracks.size)}", tracks) }
                 else -> emptyList()
             }
             SearchSnapshot(text, songs, filter, matches, groups, requested, result.mode)
@@ -103,11 +114,7 @@ fun SearchScreen(
     val current = snapshot?.takeIf { it.query == searchQuery.trim() && it.source == songs && it.category == category && it.requested == mode }
     val filteredSongs = current?.matches.orEmpty()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundColor)
-    ) {
+    KeyboardViewport(Modifier.fillMaxSize().background(backgroundColor), 244.dp) {
         val compact = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() < 500 ||
             androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.4f
         if (!compact) Text(
@@ -118,54 +125,42 @@ fun SearchScreen(
             modifier = Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp)
         )
 
-        SoundFlowPanel(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Canciones, artistas o álbumes...") },
-            leadingIcon = { Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Search, contentDescription = null) },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Rounded.Clear, contentDescription = "Limpiar Búsqueda")
-                    }
-                }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            shape = MaterialTheme.shapes.medium,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = cardBgColor,
-                unfocusedContainerColor = cardBgColor,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.Transparent
-            )
-        )
-        }
-        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
-                var open by remember { mutableStateOf(false) }
-                Box {
-                    AssistChip(colors = AssistChipDefaults.assistChipColors(containerColor = cardBgColor),
-                        onClick = { open = true }, label = {
-                        Text(mode.label)
-                    }, trailingIcon = { Text("⌄") })
-                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                        SearchMode.entries.forEach { engine ->
-                            DropdownMenuItem(text = { Text(engine.label) },
-                                onClick = { mode = engine; open = false })
+        var open by remember { mutableStateOf(false) }
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = searchQuery, onValueChange = { searchQuery = it },
+                placeholder = { Text("Buscar música", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(PrismIcons.Search, null) },
+                trailingIcon = {
+                    Row {
+                        if (searchQuery.isNotEmpty()) IconButton({ searchQuery = "" }) {
+                            Icon(Icons.Rounded.Clear, "Limpiar Búsqueda")
+                        }
+                        Box {
+                            IconButton({ focusManager.clearFocus(); open = true }) {
+                                Icon(PrismIcons.Mix, "Modo de búsqueda, ${mode.label}",
+                                    tint = if (mode == SearchMode.LITERAL) MaterialTheme.colorScheme.onSurfaceVariant
+                                        else MaterialTheme.colorScheme.primary)
+                            }
+                            DropdownMenu(open, { open = false }) {
+                                SearchMode.entries.forEach { engine ->
+                                    DropdownMenuItem({ Text(engine.label) }, { mode = engine; open = false },
+                                        trailingIcon = { if (engine == mode) Icon(Icons.Default.Check, "Seleccionado") })
+                                }
+                            }
                         }
                     }
-                }
-            }
-            items(SearchCategory.entries) { option ->
-                FilterChip(colors = FilterChipDefaults.filterChipColors(containerColor = cardBgColor),
-                    selected = category == option, onClick = { category = option }, label = { Text(option.label) })
-            }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = cardBgColor, unfocusedContainerColor = cardBgColor,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant)
+            )
+            SearchCategories(category) { category = it }
         }
 
         if (mode != SearchMode.LITERAL && index == null) {
@@ -175,8 +170,8 @@ fun SearchScreen(
         }
         if (searchQuery.isBlank()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Search, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!compact) Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Search, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(text = "Escribe para empezar a buscar", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -187,8 +182,8 @@ fun SearchScreen(
             }
         } else if (filteredSongs.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Rounded.SearchOff, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!compact) Icon(Icons.Rounded.SearchOff, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(text = "Sin coincidencias para \"$searchQuery\"", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -203,7 +198,11 @@ fun SearchScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp)) }
                 if (category == SearchCategory.ARTISTS || category == SearchCategory.ALBUMS) {
                     items(current.groups) { group ->
-                        ListItem(modifier = Modifier.clickable { selectedGroup = group },
+                        ListItem(modifier = Modifier.clip(MaterialTheme.shapes.medium)
+                            .clickable { focusManager.clearFocus(); selectedGroup = group },
+                            leadingContent = { CoverImage(group.songs.first(), Modifier.size(52.dp),
+                                shape = if (category == SearchCategory.ARTISTS) androidx.compose.foundation.shape.CircleShape
+                                    else MaterialTheme.shapes.medium) },
                             headlineContent = { Text(group.title) }, supportingContent = { Text(group.subtitle) })
                     }
                 } else {
@@ -226,5 +225,27 @@ fun SearchScreen(
         ArtistDetailBottomSheet(artistName = group.title, artistSongs = group.songs,
             showArtistPortrait = category == SearchCategory.ARTISTS,
             onDismiss = { selectedGroup = null }, onSongClick = { onPlayContext(it, group.songs) })
+    }
+}
+
+@Composable
+internal fun SearchCategories(current: SearchCategory, select: (SearchCategory) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraLarge
+    Row(Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainer)
+        .horizontalScroll(rememberScrollState()).selectableGroup().padding(3.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly) {
+        SearchCategory.entries.forEach { item ->
+            val active = current == item
+            val tint by androidx.compose.animation.animateColorAsState(
+                if (active) c.primaryContainer else Color.Transparent,
+                androidx.compose.animation.core.tween(if (LocalAppearance.current.motionEnabled) 140 else 0),
+                label = "categoría")
+            Box(Modifier.clip(shape).background(tint).selectable(active, role = Role.Tab) { select(item) }
+                .heightIn(min = 48.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                Text(item.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                    color = if (active) c.onPrimaryContainer else c.onSurfaceVariant)
+            }
+        }
     }
 }
