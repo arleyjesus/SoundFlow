@@ -18,4 +18,18 @@ class LibraryOrderTest {
     private fun datedIds(order: LibraryOrder) = orderedLibrary(dated, order, Track::id, Track::title, Track::artist, Track::date).map { it.id }
     @Test fun newestUsesDateRatherThanImportId() { assertEquals(listOf(2L, 4L, 3L, 90L, 100L), datedIds(LibraryOrder.ADDED_NEWEST)) }
     @Test fun oldestKeepsUnknownDatesAtEndAndTiesStable() { assertEquals(listOf(90L, 3L, 4L, 2L, 100L), datedIds(LibraryOrder.ADDED_OLDEST)) }
+    @Test fun modificationIsIndependentOfFirstSeenAndTimezone() {
+        val original = java.util.TimeZone.getDefault()
+        try {
+            for (zone in listOf("Pacific/Auckland", "America/Bogota")) {
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(zone))
+                val result = orderedLibrary(dated, LibraryOrder.MODIFIED, Track::id, Track::title,
+                    Track::artist, Track::date, { if (it.id == 90L) 9000 else 0 })
+                assertEquals(90L, result.first().id)
+                assertEquals(2L, datedIds(LibraryOrder.ADDED_NEWEST).first())
+            }
+        } finally {
+            java.util.TimeZone.setDefault(original)
+        }
+    }
 }

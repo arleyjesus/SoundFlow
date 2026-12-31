@@ -25,5 +25,7 @@ data class Song(
     val path: String = "",              // Nuevo: Ruta absoluta del archivo (necesaria para letras .lrc)
     val folderPath: String = "",       // Nuevo: Para agrupar las canciones por la carpeta que eligió el usuario
     val folderUri: String = "",        // Nuevo: El identificador de la carpeta padre
-    val addedAtMs: Long = 0L          // Provider date; 0 means unavailable. Not a Room column.
+    val addedAtMs: Long = 0L, // First successful import. Never inferred from a file timestamp.
+    val modifiedAtMs: Long = 0L,
+    val legacyDateMs: Long = 0L // Historical sort hint with ambiguous provenance (before v4).
 )

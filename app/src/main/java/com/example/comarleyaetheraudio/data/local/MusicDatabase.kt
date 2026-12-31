@@ -19,7 +19,7 @@ import com.example.comarleyaetheraudio.data.local.entity.SongEntity
         PlaylistEntity::class,
         PlaylistSongCrossRef::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class MusicDatabase : RoomDatabase() {
@@ -46,7 +46,7 @@ abstract class MusicDatabase : RoomDatabase() {
             context.applicationContext,
             MusicDatabase::class.java,
             name
-        ).addMigrations(orderMigration).build()
+        ).addMigrations(orderMigration, chronologyMigration).build()
 
         // v2 had no explicit order. Preserve its insertion sequence in a stable column.
         private val orderMigration = object : androidx.room.migration.Migration(2, 3) {
@@ -58,6 +58,23 @@ abstract class MusicDatabase : RoomDatabase() {
                 }
                 db.execSQL("ALTER TABLE playlist_song_cross_ref ADD COLUMN sortIndex INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("UPDATE playlist_song_cross_ref SET sortIndex = rowid")
+                // Room writes its new identity only after the entire migration chain.
+                db.execSQL("UPDATE room_master_table SET identity_hash = 'ad5f71dbd44aac3ada721a787db01375' WHERE id=42")
+            }
+        }
+
+        private val chronologyMigration = object : androidx.room.migration.Migration(3, 4) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.query("SELECT identity_hash FROM room_master_table WHERE id=42").use {
+                    check(it.moveToFirst() && it.getString(0) == "ad5f71dbd44aac3ada721a787db01375") {
+                        "Unknown SoundFlow v3 schema identity"
+                    }
+                }
+                db.execSQL("ALTER TABLE songs ADD COLUMN addedAtMs INTEGER")
+                db.execSQL("ALTER TABLE songs ADD COLUMN modifiedAtMs INTEGER")
+                db.execSQL("ALTER TABLE songs ADD COLUMN legacyDateMs INTEGER")
+                db.execSQL("CREATE INDEX index_songs_addedAtMs_legacyDateMs_id ON songs(addedAtMs, legacyDateMs, id)")
+                db.execSQL("CREATE INDEX index_songs_folderUri ON songs(folderUri)")
             }
         }
     }

@@ -46,11 +46,14 @@ fun CoverImage(
     var cachedFile by remember(song.id, song.albumArtUri, song.path) { mutableStateOf<File?>(null) }
 
     LaunchedEffect(song.id, song.albumArtUri, song.path) {
+        // Rows crossed during a fling should not open the audio file or decode a thumbnail.
+        if (!crossfade) kotlinx.coroutines.delay(105)
         cachedFile = CoverCacheManager.getOrFetchCover(context, song.id, song.albumArtUri, song.path)
         resolved = true
     }
 
-    val model: Any? = cachedFile ?: song.albumArtUri
+    val model: Any? = cachedFile ?: song.albumArtUri?.takeUnless { it == song.contentUri }
+    val animate = crossfade && com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled
 
     Box(
         modifier = modifier
@@ -60,12 +63,14 @@ fun CoverImage(
     ) {
         when {
             model != null -> AsyncImage(
-                model = ImageRequest.Builder(context).data(model).crossfade(crossfade && com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled).build(),
+                model = remember(model, animate, context) {
+                    ImageRequest.Builder(context).data(model).crossfade(animate).build()
+                },
                 contentDescription = contentDescription,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
-            !resolved -> Box(Modifier.fillMaxSize().shimmer())
+            !resolved && crossfade -> Box(Modifier.fillMaxSize().shimmer())
             else -> Icon(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,

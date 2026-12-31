@@ -64,7 +64,7 @@ fun HomeScreen(
     var selectedPlaylistForDetail by remember { mutableStateOf<Playlist?>(null) }
 
     val recentSongs = remember(allSongs) {
-        val dated = allSongs.filter { it.addedAtMs > 0 }.sortedByDescending { it.addedAtMs }
+        val dated = allSongs.take(8).takeWhile { it.addedAtMs > 0 }
         dated.ifEmpty { allSongs }.take(8)
     }
 
@@ -92,7 +92,7 @@ fun HomeScreen(
                 .padding(bottom = 24.dp)
         ) {
             Column(
-                modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 12.dp)
+                modifier = Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
 
@@ -145,7 +145,7 @@ fun HomeScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)
                 )
 
                 LazyRow(
@@ -157,13 +157,13 @@ fun HomeScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .padding(horizontal = 20.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -215,7 +215,7 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             if (topArtists.isNotEmpty()) {
                 Text(
@@ -223,7 +223,7 @@ fun HomeScreen(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)
                 )
 
                 LazyRow(
@@ -239,7 +239,7 @@ fun HomeScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(10.dp))
             }
 
             Box(Modifier.padding(horizontal = 20.dp)) {

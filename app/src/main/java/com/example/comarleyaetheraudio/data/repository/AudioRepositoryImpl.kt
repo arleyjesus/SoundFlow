@@ -1,5 +1,8 @@
 package com.example.comarleyaetheraudio.data.repository
 
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
@@ -45,12 +48,10 @@ class AudioRepositoryImpl(
 
     // BIBLIOTECA MUSICAL
 
-    override val allSongs: Flow<List<Song>> =
-        musicDao.getAllSongs().map { entities ->
-            // A cosmetic cache failure must not prevent opening the Room library.
-            val dates = try { libraryDates.timestamps(entities.map { it.contentUri }) }
-                catch (_: IOException) { emptyMap() }
-            entities.map { entity ->
+    override val allSongs: Flow<List<Song>> = channelFlow {
+        var started = false
+        musicDao.getAllSongs().collect { entities ->
+            send(entities.map { entity ->
                 Song(
                     id = entity.id,
                     title = entity.title,
@@ -71,10 +72,38 @@ class AudioRepositoryImpl(
                     path = entity.path,
                     folderPath = entity.folderName,
                     folderUri = entity.folderUri,
-                    addedAtMs = dates[entity.contentUri] ?: 0L
+                    addedAtMs = entity.addedAtMs ?: 0L,
+                    modifiedAtMs = entity.modifiedAtMs ?: 0L,
+                    legacyDateMs = entity.legacyDateMs ?: 0L
                 )
-            }.sortedWith(compareByDescending<Song> { it.addedAtMs }.thenByDescending { it.id })
-        }.flowOn(Dispatchers.Default)
+            })
+            if (!started && entities.isNotEmpty()) {
+                started = true
+                launch(Dispatchers.IO) {
+                    try {
+                        libraryDates.migrateCached(entities, musicDao::preserveLegacyHints) {
+                            val missing = entities.filter { it.addedAtMs == null && it.modifiedAtMs == null }
+                            val grants = context.contentResolver.persistedUriPermissions
+                            for ((tree, songs) in missing.groupBy { it.folderUri }) {
+                                if (grants.none { it.isReadPermission && it.uri.toString() == tree }) continue
+                                // One directory listing per folder, never one resolver call per song.
+                                val dates = try {
+                                    scanner.scanFolderUri(tree.toUri(), songs.first().folderName, songs,
+                                        existingOnly = true).mapNotNull { row ->
+                                            row.modifiedAtMs?.let { row.id to it }
+                                        }.toMap()
+                                } catch (e: CancellationException) { throw e }
+                                  catch (_: Exception) { continue }
+                                if (dates.isNotEmpty()) musicDao.backfillModifications(dates)
+                            }
+                        }
+                    } catch (e: CancellationException) { throw e }
+                      catch (_: IOException) { /* Retry on next subscription. */ }
+                      catch (_: SecurityException) { /* A rescan can restore access. */ }
+                }
+            }
+        }
+    }.flowOn(Dispatchers.Default)
 
     // PLAYLISTS
 

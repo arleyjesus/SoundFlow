@@ -1,5 +1,8 @@
 package com.example.comarleyaetheraudio.presentation.library
 
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -66,7 +69,11 @@ fun LibraryScreen(
 ) {
     val tabs = remember { listOf("Canciones", "Artistas", "Playlists", "Álbumes") }
     var activeAlbum by remember { mutableStateOf<Pair<String, String>?>(null) }
-    val albums = remember(songs) { songs.groupBy { it.artist to it.album } }
+    val albums by produceState<Map<Pair<String, String>, List<Song>>>(emptyMap(), songs) {
+        value = withContext(Dispatchers.Default) {
+            songs.groupBy { it.artist to it.album }.entries.sortedBy { it.key.second }.associate { it.toPair() }
+        }
+    }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
     val animationsEnabled = LocalAppearance.current.motionEnabled
@@ -117,12 +124,12 @@ fun LibraryScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             if (com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() >= 480) Text("Biblioteca", style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
+                modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 2.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 12.dp, vertical = 3.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 tabs.forEachIndexed { index, title ->
@@ -151,20 +158,25 @@ fun LibraryScreen(
             ) { page ->
                 when (page) {
                     0 -> {
-                        // ⚡ Lista de canciones ordenada dinámicamente
-                        val ordered = remember(songs, libraryOrder) {
-                            com.example.comarleyaetheraudio.domain.library.orderedLibrary(songs, libraryOrder,
-                                { it.id }, { it.title }, { it.artist }, { it.addedAtMs })
-                        }
-
-                        val sortedSongs = remember(ordered, genre, year, longTracks, highRate) {
-                            if (!filtering) ordered else ordered.filter {
-                                it.genre.contains(genre.trim(), ignoreCase = true) &&
-                                    (year.isEmpty() || it.year.take(4) == year) &&
-                                    (!longTracks || it.duration >= 300000L) &&
-                                    (!highRate || it.sampleRate >= 48000)
+                        // The indexed default order comes straight from Room. Re-keying cancels
+                        // old sorts without exposing rows from a previously selected folder.
+                        val sortedSongs = if (!filtering && libraryOrder == LibraryOrder.ADDED_NEWEST) songs else
+                            androidx.compose.runtime.key(remember(songs) { Any() }) {
+                                produceState(songs, libraryOrder, genre, year, longTracks, highRate) {
+                                    value = withContext(Dispatchers.Default) {
+                                        val matching = if (!filtering) songs else songs.filter {
+                                            it.genre.contains(genre.trim(), ignoreCase = true) &&
+                                                (year.isEmpty() || it.year.take(4) == year) &&
+                                                (!longTracks || it.duration >= 300000L) &&
+                                                (!highRate || it.sampleRate >= 48000)
+                                        }
+                                        if (libraryOrder == LibraryOrder.ADDED_NEWEST) matching else
+                                            com.example.comarleyaetheraudio.domain.library.orderedLibrary(
+                                                matching, libraryOrder, Song::id, Song::title, Song::artist,
+                                                Song::addedAtMs, Song::modifiedAtMs, Song::legacyDateMs)
+                                    }
+                                }.value
                             }
-                        }
                         val pin = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height >= 560.dp &&
                             LocalDensity.current.fontScale <= 1.4f
                         val tools: @Composable () -> Unit = {
@@ -193,7 +205,7 @@ fun LibraryScreen(
                                 if (filtering && sortedSongs.isEmpty()) item {
                                     Text("Sin coincidencias. Cambia o limpia los filtros.", Modifier.padding(16.dp))
                                 }
-                                items(sortedSongs, key = { song -> song.id }) { song ->
+                                items(sortedSongs, key = { song -> song.id }, contentType = { "track" }) { song ->
                                     Surface(
                                         shape = RoundedCornerShape(14.dp),
                                         color = cardBgColor,
@@ -239,7 +251,7 @@ fun LibraryScreen(
                     3 -> {
                         LazyColumn(Modifier.fillMaxSize()) {
                             if (albums.isEmpty()) item { Text("Aún no hay álbumes", Modifier.padding(20.dp)) }
-                            items(albums.keys.sortedBy { it.second }) { key ->
+                            items(albums.keys.toList()) { key ->
                                 ListItem(modifier = Modifier.clickable { activeAlbum = key },
                                     leadingContent = {
                                         com.example.comarleyaetheraudio.presentation.components.common.CoverImage(
@@ -360,7 +372,7 @@ internal fun LibraryToolbar(
     var open by remember { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().background(c.surfaceContainer, MaterialTheme.shapes.large)
-        .padding(horizontal = 6.dp, vertical = 4.dp)) {
+        .padding(horizontal = 6.dp, vertical = 1.dp)) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             TextButton(showFilters, Modifier.testTag("library_filters").heightIn(min = 48.dp),
@@ -384,7 +396,7 @@ internal fun LibraryToolbar(
                 }
             }
         }
-        Text(stats, Modifier.padding(start = 10.dp, bottom = 6.dp).horizontalScroll(rememberScrollState()),
+        Text(stats, Modifier.padding(start = 10.dp, bottom = 4.dp).horizontalScroll(rememberScrollState()),
             style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant, maxLines = 1)
     }
 }

@@ -18,7 +18,8 @@ class FolderScanner(private val context: Context) {
     suspend fun scanFolderUri(
         folderUri: Uri,
         folderName: String,
-        existingSongs: List<SongEntity> = emptyList()
+        existingSongs: List<SongEntity> = emptyList(),
+        existingOnly: Boolean = false
     ): List<SongEntity> = withContext(Dispatchers.IO) {
         val songEntities = mutableListOf<SongEntity>()
         val existingByIdentity = existingSongs.associateBy { songIdentity(it.contentUri) }
@@ -30,22 +31,29 @@ class FolderScanner(private val context: Context) {
         }
         val visitedDirectories = hashSetOf<SongIdentity>()
 
-        fun listChildren(dir: DocumentFile): List<DocumentFile> {
+        data class Child(val uri: Uri, val type: String?, val name: String?, val size: Long?, val modified: Long?)
+        fun listChildren(dir: DocumentFile): List<Child> {
             val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
                 dir.uri, DocumentsContract.getDocumentId(dir.uri)
             )
-            val cursor = context.contentResolver.query(
-                childrenUri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null
-            ) ?: throw IOException("El proveedor no pudo listar la carpeta")
+            val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_SIZE, DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+            val cursor = context.contentResolver.query(childrenUri, columns, null, null, null)
+                ?: throw IOException("El proveedor no pudo listar la carpeta")
             return cursor.use {
-                val children = mutableListOf<DocumentFile>()
+                val children = mutableListOf<Child>()
+                val indices = columns.map(it::getColumnIndex)
+                fun number(i: Int) = indices[i].takeIf { col -> col >= 0 && !it.isNull(col) }
+                    ?.let { col -> it.getString(col)?.toLongOrNull() }
+                val now = System.currentTimeMillis()
                 while (it.moveToNext()) {
                     scanContext.ensureActive()
-                    val uri = DocumentsContract.buildDocumentUriUsingTree(dir.uri, it.getString(0))
-                    children.add(
-                        DocumentFile.fromSingleUri(context, uri)
-                            ?: throw IOException("Documento no disponible")
-                    )
+                    val uri = DocumentsContract.buildDocumentUriUsingTree(dir.uri, it.getString(indices[0]))
+                    val doc by lazy { DocumentFile.fromSingleUri(context, uri) }
+                    val type = if (indices[1] >= 0) it.getString(indices[1]) else doc?.type
+                    val name = if (indices[2] >= 0) it.getString(indices[2]) else doc?.name
+                    children.add(Child(uri, type, name, number(3), number(4)?.takeIf { ms -> ms in 1..now }))
                 }
                 children
             }
@@ -59,9 +67,10 @@ class FolderScanner(private val context: Context) {
             val files = listChildren(dir)
             for (file in files) {
                 scanContext.ensureActive()
-                if (file.isDirectory) {
-                    traverseDirectory(file)
-                } else if (file.isFile && isAudioFile(file.type, file.name)) {
+                if (file.type == DocumentsContract.Document.MIME_TYPE_DIR) {
+                    traverseDirectory(DocumentFile.fromSingleUri(context, file.uri)
+                        ?: throw IOException("Subcarpeta no disponible"))
+                } else if (isAudioFile(file.type, file.name)) {
                     val fileUri = file.uri
                     val existing = existingByIdentity[songIdentity(fileUri.toString())]
                     if (existing != null) {
@@ -70,10 +79,12 @@ class FolderScanner(private val context: Context) {
                         songEntities.add(existing.copy(
                             contentUri = fileUri.toString(),
                             folderUri = folderUri.toString(),
-                            folderName = folderName
+                            folderName = folderName,
+                            modifiedAtMs = file.modified
                         ))
                         continue
                     }
+                    if (existingOnly) continue
                     val metadata = extractMetadata(context, fileUri, file.name ?: "Desconocido")
 
                     songEntities.add(
@@ -87,14 +98,15 @@ class FolderScanner(private val context: Context) {
                             duration = metadata.duration,
                             contentUri = fileUri.toString(),
                             albumArtUri = fileUri.toString(), // ExoPlayer y CoverCacheManager extraen la portada directamente del Uri
-                            size = file.length(),
+                            size = file.size ?: 0L,
                             mimeType = file.type ?: "audio/*",
                             bitrate = metadata.bitrate,
                             sampleRate = metadata.sampleRate,
                             isHiRes = metadata.isHiRes,
                             path = fileUri.toString(),
                             folderUri = folderUri.toString(),
-                            folderName = folderName
+                            folderName = folderName,
+                            modifiedAtMs = file.modified
                         )
                     )
                 }

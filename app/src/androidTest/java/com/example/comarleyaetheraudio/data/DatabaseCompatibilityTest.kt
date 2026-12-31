@@ -65,9 +65,9 @@ class DatabaseCompatibilityTest {
 
     @Test
     fun missingDowngradeMigrationRejectsOpeningWithoutErasingData() {
-        rawDatabase().use { it.version = 4 }
+        rawDatabase().use { it.version = 5 }
         assertOpeningRejected("migration")
-        assertRawDataPreserved(expectedVersion = 4)
+        assertRawDataPreserved(expectedVersion = 5)
     }
 
     @Test
@@ -76,7 +76,7 @@ class DatabaseCompatibilityTest {
             it.execSQL("UPDATE room_master_table SET identity_hash = 'phase1_unknown_identity' WHERE id = 42")
         }
         assertOpeningRejected("integrity")
-        assertRawDataPreserved(expectedVersion = 3)
+        assertRawDataPreserved(expectedVersion = 4)
         rawDatabase(readOnly = true).use { raw ->
             raw.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use {
                 assertTrue(it.moveToFirst())
@@ -85,7 +85,39 @@ class DatabaseCompatibilityTest {
         }
     }
 
+    private fun legacyV3() {
+        rawDatabase().use { db ->
+            db.execSQL("ALTER TABLE songs RENAME TO seeded")
+            db.execSQL("DROP INDEX index_songs_addedAtMs_legacyDateMs_id")
+            db.execSQL("DROP INDEX index_songs_folderUri")
+            db.execSQL("CREATE TABLE IF NOT EXISTS `songs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `artist` TEXT NOT NULL, `album` TEXT NOT NULL, `genre` TEXT NOT NULL, `year` TEXT NOT NULL, `trackNumber` TEXT NOT NULL, `duration` INTEGER NOT NULL, `contentUri` TEXT NOT NULL, `albumArtUri` TEXT, `size` INTEGER NOT NULL, `mimeType` TEXT NOT NULL, `bitrate` INTEGER NOT NULL, `sampleRate` INTEGER NOT NULL, `isHiRes` INTEGER NOT NULL, `path` TEXT NOT NULL, `folderUri` TEXT NOT NULL, `folderName` TEXT NOT NULL)")
+            db.execSQL("INSERT INTO songs SELECT id,title,artist,album,genre,year,trackNumber,duration,contentUri,albumArtUri,size,mimeType,bitrate,sampleRate,isHiRes,path,folderUri,folderName FROM seeded")
+            db.execSQL("UPDATE room_master_table SET identity_hash = 'ad5f71dbd44aac3ada721a787db01375' WHERE id=42")
+            db.version = 3
+        }
+    }
+
+    @Test fun genuineV3PreservesReferencesWithoutInventingTimestamps() = runBlocking {
+        legacyV3()
+        repeat(2) {
+            val db = MusicDatabase.buildDatabase(context, name)
+            database = db
+            assertEquals(testSong(7), db.musicDao().getAllSongsSnapshot().single())
+            assertEquals(listOf(7L), db.playlistDao().getSongIdsForPlaylist(9))
+            assertTrue(db.musicDao().isFavorite(7))
+            closeDatabase()
+        }
+    }
+
+    @Test fun v3UnknownIdentityRefusesMigration() {
+        legacyV3()
+        rawDatabase().use { it.execSQL("UPDATE room_master_table SET identity_hash = 'unknown' WHERE id=42") }
+        assertOpeningRejected("identity")
+        assertRawDataPreserved(3)
+    }
+
     private fun legacyV2() {
+        legacyV3()
         rawDatabase().use { db ->
             db.execSQL("ALTER TABLE playlist_song_cross_ref RENAME TO previous")
             db.execSQL("CREATE TABLE playlist_song_cross_ref (playlistId INTEGER NOT NULL, songId INTEGER NOT NULL, PRIMARY KEY(playlistId,songId))")

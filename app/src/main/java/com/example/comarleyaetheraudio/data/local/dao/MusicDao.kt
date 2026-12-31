@@ -12,12 +12,14 @@ import com.example.comarleyaetheraudio.data.local.entity.SongEntity
 import com.example.comarleyaetheraudio.data.local.util.songIdentity
 import kotlinx.coroutines.flow.Flow
 
+data class IndexedDocument(val id: Long, val contentUri: String, val folderUri: String, val modifiedAtMs: Long?)
+
 @Dao
 interface MusicDao {
 
     // CANCIONES
 
-    @Query("SELECT * FROM songs ORDER BY title ASC")
+    @Query("SELECT * FROM songs ORDER BY addedAtMs DESC, legacyDateMs DESC, id DESC")
     fun getAllSongs(): Flow<List<SongEntity>>
 
     @Query("SELECT * FROM songs")
@@ -32,22 +34,55 @@ interface MusicDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertNewSongs(songs: List<SongEntity>)
 
-    @Query("SELECT contentUri FROM songs")
-    suspend fun getSongUris(): List<String>
+    @Query("SELECT id, contentUri, folderUri, modifiedAtMs FROM songs")
+    suspend fun indexedDocuments(): List<IndexedDocument>
 
-    @Query("SELECT contentUri FROM songs WHERE folderUri != :folderUri")
-    suspend fun getSongUrisOutsideFolder(folderUri: String): List<String>
+    @Query("UPDATE songs SET modifiedAtMs = :time WHERE id = :id AND modifiedAtMs IS NOT :time")
+    suspend fun recordModification(id: Long, time: Long)
+
+    @Query("UPDATE songs SET modifiedAtMs = :time WHERE id = :id AND modifiedAtMs IS NULL AND addedAtMs IS NULL")
+    suspend fun fillMissingModification(id: Long, time: Long)
+
+    @Transaction
+    suspend fun backfillModifications(entries: Map<Long, Long>) {
+        entries.forEach { (id, time) -> fillMissingModification(id, time) }
+    }
+
+    @Query("UPDATE songs SET legacyDateMs = :time WHERE id = :id AND addedAtMs IS NULL AND legacyDateMs IS NULL")
+    suspend fun preserveLegacyHint(id: Long, time: Long)
+
+    @Transaction
+    suspend fun preserveLegacyHints(entries: Map<Long, Long>) {
+        entries.forEach { (id, time) -> preserveLegacyHint(id, time) }
+    }
 
     // Mismo documento SAF: proveedor + ID opaco. Otras fuentes: URI exacta.
     // Conservar ID, URI de acceso y metadatos; no fusionar filas historicas.
     @Transaction
-    suspend fun insertSongsPreservingIds(songs: List<SongEntity>): SongImportResult {
-        require(songs.all { it.contentUri.isNotBlank() })
-        val uniqueSongs = songs.distinctBy { songIdentity(it.contentUri) }
-        val existingIdentities = getSongUris().mapTo(hashSetOf()) { songIdentity(it) }
-        val newSongs = uniqueSongs.filter { songIdentity(it.contentUri) !in existingIdentities }
-        if (newSongs.isNotEmpty()) insertNewSongs(newSongs.map { it.copy(id = 0) })
-        return SongImportResult(newSongs.size, uniqueSongs.size - newSongs.size)
+    suspend fun insertSongsPreservingIds(songs: List<SongEntity>, folderUri: String? = null): SongImportResult {
+        val pending = linkedMapOf<com.example.comarleyaetheraudio.data.local.util.SongIdentity, SongEntity>()
+        for (song in songs) {
+            require(song.contentUri.isNotBlank())
+            pending.putIfAbsent(songIdentity(song.contentUri), song)
+        }
+        if (pending.isEmpty()) return SongImportResult(0, 0)
+        val seen = hashSetOf<com.example.comarleyaetheraudio.data.local.util.SongIdentity>()
+        val now = System.currentTimeMillis()
+        // One projection and one pass. Never trust IDs supplied by a scanner or merge historical duplicates.
+        for (row in indexedDocuments()) {
+            val key = songIdentity(row.contentUri)
+            val incoming = pending[key] ?: continue
+            if (folderUri != null && row.folderUri != folderUri) throw FolderImportConflictException()
+            seen.add(key)
+            val time = incoming.modifiedAtMs?.takeIf { it in 1..now } ?: continue
+            if (folderUri != null && row.modifiedAtMs != time) recordModification(row.id, time)
+        }
+        val newSongs = pending.filterKeys { it !in seen }.values
+        if (newSongs.isNotEmpty()) insertNewSongs(newSongs.map {
+            it.copy(id = 0, addedAtMs = now, legacyDateMs = null,
+                modifiedAtMs = it.modifiedAtMs?.takeIf { time -> time in 1..now })
+        })
+        return SongImportResult(newSongs.size, seen.size)
     }
 
     @Query("SELECT COUNT(*) FROM songs WHERE folderUri = :folderUri")
@@ -56,12 +91,7 @@ interface MusicDao {
     @Transaction
     suspend fun importFolderSongs(folder: FolderEntity, songs: List<SongEntity>): SongImportResult {
         require(songs.all { it.folderUri == folder.uriString })
-        val requestedIdentities = songs.mapTo(hashSetOf()) { songIdentity(it.contentUri) }
-        if (getSongUrisOutsideFolder(folder.uriString).any { songIdentity(it) in requestedIdentities }) {
-            throw FolderImportConflictException()
-        }
-
-        val result = insertSongsPreservingIds(songs)
+        val result = insertSongsPreservingIds(songs, folder.uriString)
         // Un resultado vacio o parcial nunca retira canciones anteriores.
         insertFolder(folder.copy(songCount = countSongsForFolder(folder.uriString)))
         return result

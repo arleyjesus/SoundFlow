@@ -263,6 +263,37 @@ class FolderIntegrityTest {
         assertEquals(setOf(8L, 9L), library.database.playlistDao().getSongIdsForPlaylist(playlistId).toSet())
     }
 
+    @Test fun firstImportSurvivesEditsRescansAndRestart() = runBlocking {
+        val song = testSong(4).copy(addedAtMs = 1, modifiedAtMs = 10_000)
+        val dao = library.database.musicDao()
+        val start = System.currentTimeMillis()
+        dao.importFolderSongs(folder, listOf(song))
+        val saved = dao.getAllSongsSnapshot().single { it.contentUri == song.contentUri }
+        assertTrue(requireNotNull(saved.addedAtMs) in start..System.currentTimeMillis())
+        assertEquals(10_000L, saved.modifiedAtMs)
+        library.repository.updateSongTags(saved.id, "Actualizado", "Edición", "Álbum")
+        for (date in listOf(20_000L, -1L, Long.MAX_VALUE, null)) {
+            dao.importFolderSongs(folder, listOf(song.copy(id = 1, modifiedAtMs = date)))
+        }
+        library.reopen()
+        val rows = library.database.musicDao().getAllSongsSnapshot()
+        val updated = rows.single { it.id == saved.id }
+        assertEquals("Actualizado", updated.title)
+        assertEquals(saved.addedAtMs, updated.addedAtMs)
+        assertEquals(20_000L, updated.modifiedAtMs)
+        assertNull(rows.single { it.id == 1L }.modifiedAtMs)
+    }
+
+    @Test fun databaseOrdersByFirstImportAndKeepsUndatedRowsLast() = runBlocking {
+        val dao = library.database.musicDao()
+        dao.insertSongs(listOf(testSong(2).copy(addedAtMs = 2000, modifiedAtMs = 1000),
+            testSong(1).copy(addedAtMs = 3000, modifiedAtMs = 900)))
+        assertEquals(listOf(1L, 2L, 3L), dao.getAllSongs().first().map { it.id })
+        dao.preserveLegacyHints(mapOf(1L to 700L, 3L to 800L))
+        assertNull(dao.getAllSongs().first().first().legacyDateMs)
+        assertEquals(800L, dao.getAllSongs().first().last().legacyDateMs)
+    }
+
     @Test
     fun tenThousandSongsReimportWithoutDuplicatesOrLostReferences() = runBlocking {
         val batch = (100L until 10_100L).map { testSong(it) }
