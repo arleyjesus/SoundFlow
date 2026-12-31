@@ -16,8 +16,11 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 class SearchFlowTest {
-    @get:Rule val ui = createComposeRule()
+    @get:Rule val ui = createComposeRule(
+        effectContext = kotlinx.coroutines.test.StandardTestDispatcher()
+    )
 
     private fun song(i: Int) = Song(i.toLong(), if (i == 0) "Páramo" else "Pulso $i",
         "Trío ${i % 519}", "Reflejos ${i % 233}", duration = 1000,

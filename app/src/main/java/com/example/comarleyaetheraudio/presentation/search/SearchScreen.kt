@@ -108,7 +108,7 @@ fun SearchScreen(
             .fillMaxSize()
             .background(backgroundColor)
     ) {
-        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 500 ||
+        val compact = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() < 500 ||
             androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.4f
         if (!compact) Text(
             text = "Buscar",

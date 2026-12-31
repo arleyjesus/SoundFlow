@@ -78,7 +78,7 @@ fun PlayerControls(
             onClick = onTogglePlayPause,
             enabled = enabled,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp, 14.dp, 26.dp, 14.dp),
-            modifier = Modifier.size(if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350) 58.dp else Dimens.PlayButton),
+            modifier = Modifier.size(if (com.example.comarleyaetheraudio.ui.theme.windowSizeDp().width.value.toInt() < 350) 58.dp else Dimens.PlayButton),
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = accent, contentColor = onAccent)
         ) {
             Crossfade(targetState = isPlaying, animationSpec = tween(if (com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled) MotionTokens.Quick else 0), label = "playPause") { playing ->

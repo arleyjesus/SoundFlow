@@ -1,6 +1,7 @@
 package com.example.comarleyaetheraudio
 
 import android.os.Bundle
+import com.example.comarleyaetheraudio.ui.theme.appBackdropModifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -127,7 +128,7 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
         MaterialTheme.colorScheme.surface.copy(alpha = .90f) else MaterialTheme.colorScheme.background
 
     Scaffold(
-        modifier = com.example.comarleyaetheraudio.ui.theme.appBackdropModifier(),
+        modifier = Modifier.appBackdropModifier(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
             Column(

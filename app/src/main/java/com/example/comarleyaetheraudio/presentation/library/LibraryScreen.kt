@@ -126,7 +126,7 @@ fun LibraryScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(backgroundColor)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            if (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 480) Text("Biblioteca", style = MaterialTheme.typography.headlineLarge,
+            if (com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() >= 480) Text("Biblioteca", style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
             Row(

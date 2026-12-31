@@ -96,7 +96,7 @@ fun ShimmerTrackRow(modifier: Modifier = Modifier) {
 
 /** Lista fantasma; oculta a lectores de pantalla (se anuncia "Cargando" en el contenedor padre si hace falta). */
 @Composable
-fun ShimmerTrackList(count: Int = 8, modifier: Modifier = Modifier) {
+fun ShimmerTrackList(modifier: Modifier = Modifier, count: Int = 8) {
     Column(modifier = modifier.clearAndSetSemantics { }) {
         repeat(count) { ShimmerTrackRow() }
     }

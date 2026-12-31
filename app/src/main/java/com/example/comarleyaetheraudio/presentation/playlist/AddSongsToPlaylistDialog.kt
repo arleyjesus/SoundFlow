@@ -39,7 +39,7 @@ fun AddSongsToPlaylistDialog(
             }.distinctBy { it.id }
         }
     }
-    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 500 ||
+    val compact = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() < 500 ||
         androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.4f
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.padding(if (compact) 4.dp else 12.dp).widthIn(max = 560.dp)

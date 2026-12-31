@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.ui.theme
 
+import androidx.core.net.toUri
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
@@ -19,16 +20,16 @@ fun screenBackgroundColor(): Color = if (LocalAppearance.current.glass)
 
 /** One bounded image behind the app; opaque panels and a theme scrim protect text. */
 @Composable
-fun appBackdropModifier(): Modifier {
+fun Modifier.appBackdropModifier(): Modifier {
     val settings = LocalAppearance.current
     val color = MaterialTheme.colorScheme.background
     val uri = settings.backgroundUri
-    if (!settings.glass) return Modifier.background(color)
-    if (uri == null) return Modifier.prismaLight(settings.isDarkMode, MaterialTheme.colorScheme.primary, PrismaStyle.FLOW)
+    if (!settings.glass) return background(color)
+    if (uri == null) return prismaLight(settings.isDarkMode, MaterialTheme.colorScheme.primary, PrismaStyle.FLOW)
     val context = LocalContext.current
-    val request = remember(context, uri) { ImageRequest.Builder(context).data(Uri.parse(uri))
+    val request = remember(context, uri) { ImageRequest.Builder(context).data(uri.toUri())
         .size(1080, 1920).crossfade(false).build() }
     val painter = rememberAsyncImagePainter(request)
-    return Modifier.background(color).paint(painter, sizeToIntrinsics = false, contentScale = ContentScale.Crop)
+    return background(color).paint(painter, sizeToIntrinsics = false, contentScale = ContentScale.Crop)
         .background(color.copy(alpha = if (settings.isDarkMode) 0.87f else 0.92f))
 }

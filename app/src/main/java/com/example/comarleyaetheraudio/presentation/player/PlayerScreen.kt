@@ -31,8 +31,8 @@ fun PlayerScreen(
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     val activity = context as? Activity
 
-    var totalDragX by remember { mutableStateOf(0f) }
-    var totalDragY by remember { mutableStateOf(0f) }
+    var totalDragX by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    var totalDragY by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
 
     Column(
         modifier = modifier

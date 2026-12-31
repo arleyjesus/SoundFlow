@@ -2,6 +2,7 @@ package com.example.comarleyaetheraudio.presentation.playlist
 
 import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
 
+import com.example.comarleyaetheraudio.ui.theme.appBackdropModifier
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -68,10 +69,10 @@ fun PlaylistDetailScreen(
     var showAddSongsDialog by remember { mutableStateOf(false) }
 
     // ⚡ Estado de ordenamiento para las canciones de la playlist
-    var sortDescending by remember { mutableStateOf(false) }
+    var alphabetic by remember { mutableStateOf(false) }
 
-    val sortedPlaylistSongs = remember(playlist.songs, sortDescending) {
-        if (sortDescending) playlist.songs.sortedByDescending { it.id }
+    val sortedPlaylistSongs = remember(playlist.songs, alphabetic) {
+        if (alphabetic) playlist.songs.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title })
         else playlist.songs
     }
     fun playVisible(shuffle: Boolean) {
@@ -103,7 +104,7 @@ fun PlaylistDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundColor)
-            .then(com.example.comarleyaetheraudio.ui.theme.appBackdropModifier())
+            .then(Modifier.appBackdropModifier())
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -204,7 +205,7 @@ fun PlaylistDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     // ⚡ Botón de ordenamiento en la playlist
-                    TextButton(onClick = { sortDescending = !sortDescending }) {
+                    TextButton(onClick = { alphabetic = !alphabetic }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
                             contentDescription = null,
@@ -213,7 +214,7 @@ fun PlaylistDetailScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (sortDescending) "Añadidas recientemente" else "Orden de la playlist",
+                            text = if (alphabetic) "Título A–Z" else "Orden de la playlist",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )

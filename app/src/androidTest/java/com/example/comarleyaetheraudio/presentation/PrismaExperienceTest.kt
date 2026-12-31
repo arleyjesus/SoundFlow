@@ -12,8 +12,11 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 class PrismaExperienceTest {
-    @get:Rule val ui = createComposeRule()
+    @get:Rule val ui = createComposeRule(
+        effectContext = kotlinx.coroutines.test.StandardTestDispatcher()
+    )
 
     @Test fun filteredSelectionRetainsHiddenIdsAndDeduplicates() {
         val songs = (1L..3L).map { Song(it, "Pulso $it", "Ensamble", "Prisma",

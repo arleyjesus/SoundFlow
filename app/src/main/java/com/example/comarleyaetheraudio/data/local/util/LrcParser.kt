@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.data.local.util
 
+import androidx.core.net.toUri
 import com.example.comarleyaetheraudio.domain.model.LyricLine
 import com.example.comarleyaetheraudio.domain.playback.SyncedLyricsParser
 import java.io.File
@@ -78,7 +79,7 @@ object LrcParser {
         }
         if (song.contentUri.scheme !in listOf("content", "file")) return LocalResult(emptyList(), error)
         val local = attempt {
-            val lrc = sibling(resolver, Uri.parse(song.folderUri), song.contentUri)
+            val lrc = sibling(resolver, song.folderUri.toUri(), song.contentUri)
                 ?: return@attempt emptyList()
             val content = resolver.openInputStream(lrc)?.bufferedReader()?.use { it.readTextLimited() }
                 ?: throw java.io.IOException()

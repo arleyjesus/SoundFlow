@@ -45,6 +45,10 @@ internal fun SignalPanel(song: Song) {
                 if (h > 0) drawRoundRect(color, Offset(step * band,size.height-h),Size(step*.72f,h),CornerRadius(3f))
             }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Graves", style = MaterialTheme.typography.labelSmall)
+            Text("Agudos", style = MaterialTheme.typography.labelSmall)
+        }
         fun db(n:Float) = if (n==0f) "−∞" else "%.1f".format(20*log10(n))
         Text(if (data[0]==0f) "Silencio digital" else "Pico ${db(data[0])} dBFS  ·  RMS ${db(data[1])} dBFS")
         if (data[2] > 0f) Text("Banda dominante ≈ ${data[2].toInt()} Hz")

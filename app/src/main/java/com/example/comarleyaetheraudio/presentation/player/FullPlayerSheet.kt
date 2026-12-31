@@ -142,7 +142,7 @@ fun FullPlayerSheet(
     val style = settings.prisma
     val studio = style == PrismaStyle.STUDIO
     val hifi = style == PrismaStyle.HIFI
-    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 590 ||
+    val compact = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() < 590 ||
         androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f
     var showQueue by remember { mutableStateOf(false) }
     val transparencies = settings.glass
@@ -178,8 +178,10 @@ fun FullPlayerSheet(
                 .then(if (transparencies)
                     Modifier.prismaLight(isDarkMode, backdropColor, style) else Modifier)
         ) {
+            // A brighter rim must never run through the synchronized lines.
+            if (transparencies && showLyrics) Box(Modifier.fillMaxSize().background(baseBgColor.copy(.66f)))
             val flow = style == PrismaStyle.FLOW
-            val height = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+            val height = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt()
             val coverSize = (height - 465).coerceIn(154, 382).dp
             val artwork: @Composable (Modifier) -> Unit = { frame ->
                 Crossfade(bitmap, frame, animationSpec = tween(if (settings.motionEnabled) 220 else 0), label = "arte") { art ->
@@ -365,6 +367,18 @@ fun FullPlayerSheet(
                     Spacer(Modifier.height(8.dp))
                 }
 
+                if (showLyrics && compact && !reading) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onTogglePlayPause, enabled = !playerState.isConnecting) {
+                            Icon(if (playerState.isPlaying) PrismIcons.Pause else PrismIcons.Play,
+                                if (playerState.isPlaying) "Pausar" else "Reproducir")
+                        }
+                        Box(Modifier.weight(1f)) {
+                            SeekBar(playerState.currentPosition, playerState.duration, actionColor, onSeekTo,
+                                enabled = !playerState.isConnecting && playerState.duration > 0, trackKey = song.id)
+                        }
+                    }
+                }
                 if (!showLyrics || !reading && !compact) {
                 Row(
                     modifier = Modifier

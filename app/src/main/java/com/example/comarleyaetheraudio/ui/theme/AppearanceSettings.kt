@@ -21,3 +21,12 @@ data class AppearanceSettings(
 }
 
 val LocalAppearance = staticCompositionLocalOf { AppearanceSettings() }
+
+
+@androidx.compose.runtime.Composable
+fun windowSizeDp(): androidx.compose.ui.unit.DpSize {
+    val px = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    return with(androidx.compose.ui.platform.LocalDensity.current) {
+        androidx.compose.ui.unit.DpSize(px.width.toDp(), px.height.toDp())
+    }
+}
