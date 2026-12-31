@@ -44,7 +44,7 @@ interface PlaylistDao {
     )
 
     @Query(
-        "SELECT songId FROM playlist_song_cross_ref WHERE playlistId = :playlistId"
+        "SELECT songId FROM playlist_song_cross_ref WHERE playlistId = :playlistId ORDER BY sortIndex, songId"
     )
     suspend fun getSongIdsForPlaylist(
         playlistId: Long
@@ -53,12 +53,18 @@ interface PlaylistDao {
     @Query("SELECT EXISTS(SELECT 1 FROM playlists WHERE id = :playlistId)")
     suspend fun playlistExists(playlistId: Long): Boolean
 
+    @Query("SELECT COALESCE(MAX(sortIndex), -1) + 1 FROM playlist_song_cross_ref WHERE playlistId = :playlistId")
+    suspend fun nextIndex(playlistId: Long): Long
+
+    @Query("UPDATE playlist_song_cross_ref SET sortIndex=:position WHERE playlistId=:playlistId AND songId=:songId AND sortIndex != :position")
+    suspend fun position(playlistId: Long, songId: Long, position: Long)
+
     // Comprobar la playlist e insertar en la misma transaccion evita
     // recrear relaciones si la lista fue eliminada desde otra pantalla.
     @Transaction
     suspend fun addSongToPlaylist(playlistId: Long, songId: Long) {
         if (!playlistExists(playlistId)) return
-        insertSongToPlaylist(PlaylistSongCrossRef(playlistId, songId))
+        insertSongToPlaylist(PlaylistSongCrossRef(playlistId, songId, nextIndex(playlistId)))
     }
 
     // La lista recibida representa la seleccion completa, no una adicion.
@@ -70,15 +76,16 @@ interface PlaylistDao {
         val currentIds = getSongIdsForPlaylist(playlistId).toSet()
         val requestedIds = songIds.toSet()
 
-        (requestedIds - currentIds).forEach { songId ->
-            insertSongToPlaylist(PlaylistSongCrossRef(playlistId, songId))
+        requestedIds.forEachIndexed { index, songId ->
+            if (songId in currentIds) position(playlistId, songId, index.toLong())
+            else insertSongToPlaylist(PlaylistSongCrossRef(playlistId, songId, index.toLong()))
         }
         (currentIds - requestedIds).forEach { songId ->
             removeSongFromPlaylist(playlistId, songId)
         }
     }
 
-    @Query("SELECT * FROM playlist_song_cross_ref")
+    @Query("SELECT * FROM playlist_song_cross_ref ORDER BY playlistId, sortIndex, songId")
     fun getAllPlaylistSongsFlow(): Flow<List<PlaylistSongCrossRef>>
 
     @Query(

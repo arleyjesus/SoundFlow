@@ -18,5 +18,6 @@ data class PlaylistEntity(
 @Entity(tableName = "playlist_song_cross_ref", primaryKeys = ["playlistId", "songId"])
 data class PlaylistSongCrossRef(
     val playlistId: Long,
-    val songId: Long
+    val songId: Long,
+    @androidx.room.ColumnInfo(defaultValue = "0") val sortIndex: Long = 0
 )

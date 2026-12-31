@@ -186,6 +186,9 @@ class AudioRepositoryImpl(
                 name = playlist.name
             )
         )
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            com.example.comarleyaetheraudio.data.local.util.PlaylistArt.update(context, playlist.id, null)
+        }
     }
 
     // PLAYLISTS: AGREGAR UNA CANCION

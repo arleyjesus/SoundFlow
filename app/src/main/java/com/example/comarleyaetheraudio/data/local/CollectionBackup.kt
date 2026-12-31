@@ -81,7 +81,7 @@ class CollectionBackup(private val db: MusicDatabase) {
                 if (item.id !in current) require((current.values + imported.values).none { it.name.equals(item.name, true) })
                 imported[item.id] = item
             }
-            val links = hashSetOf<PlaylistSongCrossRef>()
+            val links = linkedSetOf<PlaylistSongCrossRef>()
             repeat(count(100000)) {
                 val ref = PlaylistSongCrossRef(input.readLong(), input.readLong())
                 require(ref.playlistId in imported && ref.songId in refs && links.add(ref))
@@ -90,7 +90,7 @@ class CollectionBackup(private val db: MusicDatabase) {
             if (apply) {
                 imported.values.filter { it.id !in current }.forEach { lists.insertRestoredPlaylist(it) }
                 favorites.forEach { music.insertFavorite(FavoriteSongEntity(it)) }
-                links.forEach { lists.insertSongToPlaylist(it) }
+                links.forEach { lists.addSongToPlaylist(it.playlistId, it.songId) }
             }
             Preview(favorites.size, imported.size, links.size)
         }

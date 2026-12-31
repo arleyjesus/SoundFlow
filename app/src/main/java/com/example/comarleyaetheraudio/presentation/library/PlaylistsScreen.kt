@@ -122,7 +122,7 @@ fun PlaylistsScreen(
                                 .padding(horizontal = 10.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            com.example.comarleyaetheraudio.presentation.components.PlaylistCover(playlist.songs, Modifier.size(68.dp))
+                            com.example.comarleyaetheraudio.presentation.components.PlaylistCover(playlist, Modifier.size(68.dp))
 
                             Spacer(modifier = Modifier.width(12.dp))
 

@@ -19,7 +19,7 @@ import com.example.comarleyaetheraudio.data.local.entity.SongEntity
         PlaylistEntity::class,
         PlaylistSongCrossRef::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class MusicDatabase : RoomDatabase() {
@@ -46,6 +46,19 @@ abstract class MusicDatabase : RoomDatabase() {
             context.applicationContext,
             MusicDatabase::class.java,
             name
-        ).build()
+        ).addMigrations(orderMigration).build()
+
+        // v2 had no explicit order. Preserve its insertion sequence in a stable column.
+        private val orderMigration = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.query("SELECT identity_hash FROM room_master_table WHERE id=42").use {
+                    check(it.moveToFirst() && it.getString(0) == "8d6f8d1b61feba0557d5222232fd70db") {
+                        "Unknown SoundFlow v2 schema identity"
+                    }
+                }
+                db.execSQL("ALTER TABLE playlist_song_cross_ref ADD COLUMN sortIndex INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE playlist_song_cross_ref SET sortIndex = rowid")
+            }
+        }
     }
 }

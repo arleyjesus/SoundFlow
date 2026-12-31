@@ -65,24 +65,59 @@ class DatabaseCompatibilityTest {
 
     @Test
     fun missingDowngradeMigrationRejectsOpeningWithoutErasingData() {
-        rawDatabase().use { it.version = 3 }
+        rawDatabase().use { it.version = 4 }
         assertOpeningRejected("migration")
-        assertRawDataPreserved(expectedVersion = 3)
+        assertRawDataPreserved(expectedVersion = 4)
     }
 
     @Test
-    fun unknownIdentityAtVersionTwoIsNotSilentlyReplaced() {
+    fun unknownIdentityAtCurrentVersionIsNotSilentlyReplaced() {
         rawDatabase().use {
             it.execSQL("UPDATE room_master_table SET identity_hash = 'phase1_unknown_identity' WHERE id = 42")
         }
         assertOpeningRejected("integrity")
-        assertRawDataPreserved(expectedVersion = 2)
+        assertRawDataPreserved(expectedVersion = 3)
         rawDatabase(readOnly = true).use { raw ->
             raw.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use {
                 assertTrue(it.moveToFirst())
                 assertEquals("phase1_unknown_identity", it.getString(0))
             }
         }
+    }
+
+    private fun legacyV2() {
+        rawDatabase().use { db ->
+            db.execSQL("ALTER TABLE playlist_song_cross_ref RENAME TO previous")
+            db.execSQL("CREATE TABLE playlist_song_cross_ref (playlistId INTEGER NOT NULL, songId INTEGER NOT NULL, PRIMARY KEY(playlistId,songId))")
+            db.execSQL("INSERT INTO playlist_song_cross_ref SELECT playlistId,songId FROM previous")
+            db.execSQL("DROP TABLE previous")
+            db.execSQL("UPDATE room_master_table SET identity_hash = '8d6f8d1b61feba0557d5222232fd70db' WHERE id=42")
+            db.version = 2
+        }
+    }
+
+    @Test fun v2UpgradeAndManualOrderSurviveReopen() = runBlocking {
+        legacyV2()
+        rawDatabase().use { it.execSQL("INSERT INTO playlist_song_cross_ref VALUES (9, 2)") }
+        val db = MusicDatabase.buildDatabase(context, name)
+        database = db
+        val dao = db.playlistDao()
+        assertEquals(listOf(7L, 2L), dao.getSongIdsForPlaylist(9))
+        assertEquals(listOf(7L), db.musicDao().getFavoriteSongIds().first())
+        assertEquals(listOf(testSong(7)), db.musicDao().getAllSongsSnapshot())
+        dao.setPlaylistSongs(9, listOf(2, 7, 2))
+        dao.addSongToPlaylist(9, 2)
+        dao.addSongToPlaylist(9, 5)
+        closeDatabase()
+        database = MusicDatabase.buildDatabase(context, name)
+        assertEquals(listOf(2L, 7L, 5L), database!!.playlistDao().getSongIdsForPlaylist(9))
+    }
+
+    @Test fun v2UnknownIdentityFailsWithoutChangingData() {
+        legacyV2()
+        rawDatabase().use { it.execSQL("UPDATE room_master_table SET identity_hash = 'unknown' WHERE id=42") }
+        assertOpeningRejected("identity")
+        assertRawDataPreserved(2)
     }
 
     private fun assertOpeningRejected(expectedMessage: String) {
