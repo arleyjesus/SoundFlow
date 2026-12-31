@@ -3,7 +3,7 @@ package com.example.comarleyaetheraudio.domain.library
 import java.text.Normalizer
 import java.util.Locale
 
-enum class SearchMode(val label: String) { LITERAL("Literal"), KOTLIN("Aproximada"), RUST("Rust · JNI") }
+enum class SearchMode(val label: String) { LITERAL("Literal"), KOTLIN("Aproximada") }
 enum class SearchField { ALL, TITLE, ARTIST, ALBUM }
 data class SearchResult(val positions: List<Int>, val mode: SearchMode)
 data class SearchDocument(val title: String, val artist: String, val album: String)
@@ -62,7 +62,7 @@ class SearchIndex(size: Int, check: () -> Unit = {}, cache: SearchTerms = Search
              check: () -> Unit = {}): SearchResult {
         check()
         val q = fold(raw)
-        var mode = if (requested == SearchMode.RUST && !sf.Lab.available) SearchMode.KOTLIN else requested
+        val mode = requested
         if (q.isEmpty()) return SearchResult(emptyList(), mode)
         val fuzzy = mode != SearchMode.LITERAL && q.codePointCount(0, q.length) in 3..32 && words.matches(q)
         val scores = if (fuzzy) IntArray(dictionary.size) else IntArray(0)
@@ -71,27 +71,6 @@ class SearchIndex(size: Int, check: () -> Unit = {}, cache: SearchTerms = Search
         for (start in scores.indices step 512) {
             check()
             val end = minOf(start + 512, dictionary.size)
-            if (mode == SearchMode.RUST) {
-                var n = query.size + 1
-                for (i in start until end) n += dictionary[i].size + 1
-                val input = IntArray(n)
-                var p = 0
-                fun append(word: IntArray) {
-                    input[p++] = word.size
-                    word.copyInto(input, p)
-                    p += word.size
-                }
-                append(query)
-                for (i in start until end) append(dictionary[i])
-                val out = IntArray(end - start)
-                val ok = try { sf.Lab.run(1, input, out) >= 0 && out.all { it in 0..3 } }
-                    catch (_: LinkageError) { false }
-                if (ok) {
-                    out.copyInto(scores, start)
-                    continue
-                }
-                mode = SearchMode.KOTLIN
-            }
             for (i in start until end) scores[i] = distance(query, dictionary[i], scratch)
         }
         val ranks = Array(4) { ArrayList<Int>() }

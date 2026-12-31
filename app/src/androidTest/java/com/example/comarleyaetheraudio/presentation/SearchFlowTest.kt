@@ -8,7 +8,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
-import com.example.comarleyaetheraudio.BuildConfig
 import com.example.comarleyaetheraudio.domain.model.Song
 import com.example.comarleyaetheraudio.presentation.search.SearchScreen
 import com.example.comarleyaetheraudio.presentation.home.components.FavoritesBottomSheet
@@ -45,11 +44,7 @@ class SearchFlowTest {
         val data = mutableStateOf(emptyList<Song>())
         val selected = mutableListOf<Long>()
         ui.setContent { MaterialTheme { SearchScreen(data.value, onSongClick = { selected.add(it.id) }) } }
-        val engines = mutableListOf("Literal", "Aproximada")
-        if (BuildConfig.RUST_ENABLED) {
-            assertTrue(sf.Lab.available)
-            engines.add("Rust · JNI")
-        }
+        val engines = listOf("Literal", "Aproximada")
         val resultRow = hasText("Páramo") and hasText("Trío 0") and hasClickAction()
         var active = "Literal"
         for (size in sizes) {

@@ -16,8 +16,9 @@ class SearchIndexTest {
         assertEquals(4, index.find("rio", SearchField.ALBUM, SearchMode.LITERAL).positions.size)
         assertEquals(4, index.find("nievla", SearchField.ARTIST, SearchMode.KOTLIN).positions.size)
     }
-    @Test fun fallbackAndRebuild() {
-        assertEquals(SearchMode.KOTLIN, index.find("parimo", SearchField.ALL, SearchMode.RUST).mode)
+    @Test fun kotlinOnlyAndRebuild() {
+        assertEquals(listOf(SearchMode.LITERAL, SearchMode.KOTLIN), SearchMode.entries.toList())
+        assertEquals(2, index.find("parimo", SearchField.ALL, SearchMode.KOTLIN).positions.first())
         val next = SearchIndex(1) { SearchDocument("Renombrada", "", "") }
         assertTrue(next.find("paramo", SearchField.ALL, SearchMode.LITERAL).positions.isEmpty())
     }

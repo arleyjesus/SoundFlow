@@ -152,11 +152,10 @@ fun SearchScreen(
                 Box {
                     AssistChip(colors = AssistChipDefaults.assistChipColors(containerColor = cardBgColor),
                         onClick = { open = true }, label = {
-                        Text(if (mode == SearchMode.RUST && current?.actual == SearchMode.KOTLIN) "Aproximada" else mode.label)
+                        Text(mode.label)
                     }, trailingIcon = { Text("⌄") })
                     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                        SearchMode.entries.filter { it != SearchMode.RUST ||
-                            com.example.comarleyaetheraudio.BuildConfig.RUST_ENABLED }.forEach { engine ->
+                        SearchMode.entries.forEach { engine ->
                             DropdownMenuItem(text = { Text(engine.label) },
                                 onClick = { mode = engine; open = false })
                         }

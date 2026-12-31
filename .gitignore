@@ -26,6 +26,11 @@ misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
 
+# Private IDE release outputs
+/app/release/
+/app/ensayo-firma-sf03/
+**/adi-registration.properties
+
 # Keystore files
 *.jks
 *.keystore

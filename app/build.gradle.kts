@@ -31,17 +31,43 @@ val soundFlowSigning = Properties().apply {
     }
 }
 
-// Opt-in debug variant only. Release never sees the experimental binaries.
-val sfRust = providers.gradleProperty("sfRust").orNull == "true"
+// These optional machine-local paths also work in Android Studio launched without a shell.
+val tools = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+fun tool(name: String) = providers.environmentVariable(name).orNull ?: tools.getProperty(name)
+val ndkHome = tool("ANDROID_NDK_HOME") ?: error("Set ANDROID_NDK_HOME for SoundFlow Core")
+val coreAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 val buildSoundFlowCore by tasks.registering(Exec::class) {
     val source = rootProject.file("soundflow-core")
     inputs.files(fileTree(source) { exclude("target/**") })
-    inputs.property("ndk", providers.environmentVariable("ANDROID_NDK_HOME"))
+    inputs.property("ndk", ndkHome)
+    inputs.file(file("$ndkHome/source.properties"))
+    environment("ANDROID_NDK_HOME", ndkHome)
+    listOf("RUSTUP_HOME", "CARGO_HOME").forEach { name ->
+        tool(name)?.let { environment(name, it) }
+    }
+    tool("CARGO_HOME")?.let {
+        environment("PATH", "$it/bin" + File.pathSeparator + System.getenv("PATH"))
+    }
     outputs.dir(layout.buildDirectory.dir("nativeCore"))
-    commandLine(providers.environmentVariable("SF_PYTHON").orElse("python3").get(),
+    commandLine(tool("SF_PYTHON") ?: "python3",
         source.resolve("android.py").absolutePath)
 }
-tasks.named("preBuild") { dependsOn(buildSoundFlowCore) }
+val verifyCore by tasks.registering {
+    dependsOn(buildSoundFlowCore)
+    val base = layout.buildDirectory.dir("nativeCore")
+    inputs.dir(base)
+    doLast {
+        val actual = base.get().asFile.walkTopDown().filter { it.extension == "so" }
+            .map { it.relativeTo(base.get().asFile).invariantSeparatorsPath }.toSet()
+        check(actual == coreAbis.map { "$it/libsoundflow_core.so" }.toSet()) {
+            "Missing SoundFlow Core or unexpected native library in nativeCore"
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifyCore) }
 
 android {
     sourceSets.getByName("main").jniLibs.srcDir(file("build/nativeCore"))
@@ -52,9 +78,8 @@ android {
         applicationId = "com.example.comarleyaetheraudio"
         minSdk = 24
         targetSdk = 35
-        versionCode = 45
-        versionName = "4.1.0"
-        buildConfigField("boolean", "RUST_ENABLED", "false")
+        versionCode = 46
+        versionName = "4.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -71,17 +96,9 @@ android {
         }
     }
 
-    if (sfRust) {
-        val nativeDir = file("build/sfPilot")
-        listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86").forEach {
-            check(nativeDir.resolve("$it/libsflab.so").isFile) { "Build sfPilot for $it first" }
-        }
-        sourceSets.getByName("debug").jniLibs.srcDir(nativeDir)
-    }
     buildTypes {
         debug {
-            buildConfigField("boolean", "RUST_ENABLED", sfRust.toString())
-            versionNameSuffix = if (sfRust) "-pilot" else "-debug"
+            versionNameSuffix = "-debug"
         }
         release {
             if (official) signingConfig = signingConfigs.getByName("soundFlowRelease")

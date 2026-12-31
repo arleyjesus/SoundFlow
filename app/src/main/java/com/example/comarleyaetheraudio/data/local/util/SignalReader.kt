@@ -13,13 +13,13 @@ import kotlinx.coroutines.sync.withLock
 import java.nio.ByteOrder
 import sf.SignalCore
 
-data class SignalReport(val hz: Int, val samples: Int, val values: FloatArray)
+data class SignalReport(val hz: Int, val samples: Int, val values: FloatArray, val startUs: Long)
 
 /** On-demand first-channel PCM snapshot. Never attaches to, or changes, the playing session. */
 object SignalReader {
     private val gate = Mutex()
 
-    suspend fun read(context: Context, uri: Uri): SignalReport? = withContext(Dispatchers.IO) {
+    suspend fun read(context: Context, uri: Uri, seekMs: Long = 0): SignalReport? = withContext(Dispatchers.IO) {
         gate.withLock {
             if (!SignalCore.available || uri.scheme !in setOf("content","file")) return@withLock null
             val extractor = MediaExtractor()
@@ -32,6 +32,8 @@ object SignalReader {
                 val format = extractor.getTrackFormat(track)
                 val mime = format.getString(MediaFormat.KEY_MIME) ?: return@withLock null
                 extractor.selectTrack(track)
+                if (seekMs > 0) extractor.seekTo(Math.multiplyExact(seekMs, 1000), MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                var startUs = 0L
                 val player = MediaCodec.createDecoderByType(mime)
                 codec = player
                 player.configure(format, null, null, 0)
@@ -63,6 +65,7 @@ object SignalReader {
                     if (index < 0) continue
                     try {
                         if (info.size > 0 && info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0) {
+                            if (count == 0) startUs = info.presentationTimeUs.coerceAtLeast(0)
                             val fmt = player.getOutputFormat(index)
                             if (fmt.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
                                 fmt.getInteger(MediaFormat.KEY_PCM_ENCODING) != AudioFormat.ENCODING_PCM_16BIT) return@withLock null
@@ -84,7 +87,7 @@ object SignalReader {
                 }
                 currentCoroutineContext().ensureActive()
                 val length = count / 2048 * 2048
-                SignalCore.inspect(data.copyOf(length), rate)?.let { SignalReport(rate, length, it) }
+                SignalCore.inspect(data.copyOf(length), rate)?.let { SignalReport(rate, length, it, startUs) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) { null }
             finally { try { codec?.release() } finally { extractor.release() } }
