@@ -1,125 +1,140 @@
 package com.example.comarleyaetheraudio.data.repository
 
+import androidx.core.net.toUri
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
-import com.example.comarleyaetheraudio.data.local.util.FolderScanner
 import com.example.comarleyaetheraudio.data.local.MusicDao
-import com.example.comarleyaetheraudio.data.local.entity.PlaylistEntity
-import com.example.comarleyaetheraudio.data.local.entity.PlaylistSongCrossRef
+import com.example.comarleyaetheraudio.data.local.FolderAccessMismatchException
+import com.example.comarleyaetheraudio.data.local.SongImportResult
 import com.example.comarleyaetheraudio.data.local.dao.PlaylistDao
 import com.example.comarleyaetheraudio.data.local.entity.FolderEntity
+import com.example.comarleyaetheraudio.data.local.entity.PlaylistEntity
 import com.example.comarleyaetheraudio.data.local.entity.SongEntity
+import com.example.comarleyaetheraudio.data.local.util.FolderScanner
 import com.example.comarleyaetheraudio.domain.model.Playlist
 import com.example.comarleyaetheraudio.domain.model.Song
+import com.example.comarleyaetheraudio.domain.model.LibraryFolder
+import com.example.comarleyaetheraudio.domain.repository.AudioRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
 class AudioRepositoryImpl(
     val context: Context,
     private val musicDao: MusicDao,
     private val playlistDao: PlaylistDao,
     private val scanner: FolderScanner
-) {
-    // FAVORITOS EN MEMORIA
-    private val _favoriteIds = MutableStateFlow<List<Long>>(emptyList())
-    val favoriteIds: Flow<List<Long>> = _favoriteIds.asStateFlow()
+) : AudioRepository {
+    private val audioInspector = com.example.comarleyaetheraudio.data.local.util.AndroidAudioInspector(context)
+    private val libraryDates = com.example.comarleyaetheraudio.data.local.util.LibraryDateStore(context)
 
-    // TRANSFORMACIÓN CORREGIDA DE CANCIONES CON URIs
-    val allSongs: Flow<List<Song>> = musicDao.getAllSongs().map { entities ->
-        entities.map { entity ->
-            Song(
-                id = entity.id,
-                title = entity.title,
-                artist = entity.artist,
-                album = entity.album,
-                duration = entity.duration,
-                path = entity.path,
-                contentUri = Uri.parse(entity.contentUri),
-                albumArtUri = entity.albumArtUri?.let { Uri.parse(it) },
-                size = entity.size,
-                mimeType = entity.mimeType
-            )
-        }
+    override suspend fun inspectAudio(uri: Uri) = audioInspector.inspect(uri)
+
+    // FAVORITOS PERSISTENTES EN ROOM
+
+    override val favoriteIds: Flow<List<Long>> =
+        musicDao.getFavoriteSongIds()
+
+    override suspend fun toggleFavorite(songId: Long) {
+        musicDao.toggleFavorite(songId)
     }
 
-    // OBTENER PLAYLISTS DESDE ROOM (PERSISTENCIA REAL EN BASE DE DATOS)
-    val allPlaylists: Flow<List<Playlist>> = combine(
+    // BIBLIOTECA MUSICAL
+
+    override val allSongs: Flow<List<Song>> =
+        musicDao.getAllSongs().map { entities ->
+            // A cosmetic cache failure must not prevent opening the Room library.
+            val dates = try { libraryDates.timestamps(entities.map { it.contentUri }) }
+                catch (_: IOException) { emptyMap() }
+            entities.map { entity ->
+                Song(
+                    id = entity.id,
+                    title = entity.title,
+                    artist = entity.artist,
+                    album = entity.album,
+                    genre = entity.genre,
+                    year = entity.year,
+                    trackNumber = entity.trackNumber,
+                    duration = entity.duration,
+                    contentUri = entity.contentUri.toUri(),
+                    albumArtUri = entity.albumArtUri?.let(Uri::parse),
+                    size = entity.size,
+                    mimeType = entity.mimeType,
+                    bitrate = entity.bitrate,
+                    sampleRate = entity.sampleRate,
+                    // The legacy stored flag was inferred without source bit depth; never trust it.
+                    isHiRes = false,
+                    path = entity.path,
+                    folderPath = entity.folderName,
+                    folderUri = entity.folderUri,
+                    addedAtMs = dates[entity.contentUri] ?: 0L
+                )
+            }.sortedWith(compareByDescending<Song> { it.addedAtMs }.thenByDescending { it.id })
+        }.flowOn(Dispatchers.Default)
+
+    // PLAYLISTS
+
+    override val allPlaylists: Flow<List<Playlist>> get() = observePlaylists(allSongs)
+
+    override fun observePlaylists(library: Flow<List<Song>>): Flow<List<Playlist>> = combine(
         playlistDao.getAllPlaylists(),
         playlistDao.getAllPlaylistSongsFlow(),
-        allSongs
+        library
     ) { playlistEntities, crossRefs, songs ->
-        playlistEntities.map { pEntity ->
-            val songIdsInPlaylist = crossRefs
-                .filter { it.playlistId == pEntity.id }
-                .map { it.songId }
 
-            val playlistSongs = songs.filter { songIdsInPlaylist.contains(it.id) }
+        val songsById = songs.associateBy { it.id }
+
+        val songIdsByPlaylist = crossRefs
+            .groupBy { it.playlistId }
+
+        playlistEntities.map { playlistEntity ->
+
+            val playlistSongs = songIdsByPlaylist[
+                playlistEntity.id
+            ].orEmpty().mapNotNull { crossRef ->
+                songsById[crossRef.songId]
+            }
 
             Playlist(
-                id = pEntity.id,
-                name = pEntity.name,
+                id = playlistEntity.id,
+                name = playlistEntity.name,
                 songs = playlistSongs
             )
         }
-    }
+    }.flowOn(Dispatchers.Default)
 
-    val allFolders: Flow<List<FolderEntity>> = musicDao.getAllFolders()
+    // CARPETAS
 
-    suspend fun toggleFavorite(songId: Long) {
-        val currentList = _favoriteIds.value.toMutableList()
-        if (currentList.contains(songId)) currentList.remove(songId) else currentList.add(songId)
-        _favoriteIds.value = currentList
-    }
+    override val allFolders: Flow<List<LibraryFolder>> = musicDao.getAllFolders().map { folders ->
+        folders.map { LibraryFolder(it.uriString, it.name, it.path, it.songCount, it.lastScannedMs) }
+    }.flowOn(Dispatchers.Default)
 
-    // GESTIÓN PERSISTENTE DE PLAYLISTS (ROOM)
-    suspend fun createPlaylist(name: String) {
-        val newEntity = PlaylistEntity(name = name, createdAt = System.currentTimeMillis())
-        playlistDao.insertPlaylist(newEntity)
-    }
-
-    suspend fun renamePlaylist(playlistId: Long, newName: String) {
-        val entity = PlaylistEntity(id = playlistId, name = newName, createdAt = System.currentTimeMillis())
-        playlistDao.insertPlaylist(entity)
-    }
-
-    suspend fun deletePlaylist(playlist: Playlist) {
-        val entity = PlaylistEntity(id = playlist.id, name = playlist.name)
-        playlistDao.deletePlaylist(entity)
-    }
-
-    suspend fun addSongToPlaylist(playlistId: Long, songId: Long) {
-        playlistDao.insertSongToPlaylist(PlaylistSongCrossRef(playlistId = playlistId, songId = songId))
-    }
-
-    suspend fun addSongsToPlaylist(playlistId: Long, songIds: List<Long>) {
-        // 1. Obtenemos los IDs de las canciones que actualmente tiene la playlist
-        val currentSongIds = playlistDao.getSongIdsForPlaylist(playlistId)
-
-        // 2. Calculamos cuáles son nuevas y cuáles han sido desmarcadas
-        val toAdd = songIds - currentSongIds.toSet()
-        val toRemove = currentSongIds - songIds.toSet()
-
-        // 3. Insertamos las canciones nuevas
-        toAdd.forEach { songId ->
-            playlistDao.insertSongToPlaylist(PlaylistSongCrossRef(playlistId = playlistId, songId = songId))
+    override suspend fun importFolder(uri: Uri): SongImportResult {
+        val resolver = context.contentResolver
+        if (resolver.persistedUriPermissions.none { it.uri == uri && it.isReadPermission }) {
+            resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-
-        // 4. Eliminamos las canciones que desmarcaste
-        toRemove.forEach { songId ->
-            playlistDao.removeSongFromPlaylist(playlistId = playlistId, songId = songId)
-        }
+        val folderPath = uri.toString()
+        val folderName = uri.lastPathSegment?.substringAfterLast(":") ?: "Carpeta"
+        // El escaneo termina antes de abrir la transaccion de escritura.
+        val songs = scanner.scanFolderUri(uri, folderName, musicDao.getSongsForFolderSnapshot(folderPath))
+        return musicDao.importFolderSongs(
+            FolderEntity(uriString = folderPath, name = folderName, path = folderPath), songs
+        )
     }
 
-    // MÉTODOS DE BASE DE DATOS PARA CANCIONES Y CARPETAS
-    suspend fun updateSongTags(songId: Long, newTitle: String, newArtist: String, newAlbum: String) {
-        musicDao.updateSongTags(songId, newTitle, newArtist, newAlbum)
+    override suspend fun restoreFolderAccess(originalUri: String, selectedUri: Uri): SongImportResult {
+        // Recuperar acceso nunca debe importar otra carpeta ni mover referencias.
+        if (originalUri != selectedUri.toString()) throw FolderAccessMismatchException()
+        return importFolder(selectedUri)
     }
 
-    suspend fun insertSongsEntities(songs: List<SongEntity>) {
-        musicDao.insertSongs(songs)
+    override suspend fun removeFolder(folderUri: String) {
+        musicDao.removeFolderAndRelations(folderUri)
     }
 
     suspend fun insertFolder(folder: FolderEntity) {
@@ -132,5 +147,94 @@ class AudioRepositoryImpl(
 
     suspend fun deleteSongsByFolderUri(folderUri: String) {
         musicDao.deleteSongsByFolderUri(folderUri)
+    }
+
+    // PLAYLISTS: CREAR
+
+    override suspend fun createPlaylist(name: String) {
+        val cleanName = name.trim()
+
+        if (cleanName.isBlank()) return
+
+        playlistDao.insertPlaylist(
+            PlaylistEntity(name = cleanName)
+        )
+    }
+
+    // PLAYLISTS: RENOMBRAR SIN ALTERAR CREATEDAT
+
+    override suspend fun renamePlaylist(
+        playlistId: Long,
+        newName: String
+    ) {
+        val cleanName = newName.trim()
+
+        if (cleanName.isBlank()) return
+
+        playlistDao.updatePlaylistName(
+            playlistId = playlistId,
+            newName = cleanName
+        )
+    }
+
+    // PLAYLISTS: ELIMINAR CON SUS RELACIONES
+
+    override suspend fun deletePlaylist(playlist: Playlist) {
+        playlistDao.deletePlaylistAndRelations(
+            PlaylistEntity(
+                id = playlist.id,
+                name = playlist.name
+            )
+        )
+        kotlinx.coroutines.withContext(Dispatchers.IO) {
+            com.example.comarleyaetheraudio.data.local.util.PlaylistArt.update(context, playlist.id, null)
+        }
+    }
+
+    // PLAYLISTS: AGREGAR UNA CANCION
+
+    override suspend fun addSongToPlaylist(
+        playlistId: Long,
+        songId: Long
+    ) {
+        playlistDao.addSongToPlaylist(playlistId, songId)
+    }
+
+    // PLAYLISTS: SINCRONIZAR SELECCION DE CANCIONES
+    // Se conserva el nombre publico por compatibilidad. La lista es la
+    // seleccion completa; para una adicion individual usar addSongToPlaylist.
+
+    override suspend fun addSongsToPlaylist(
+        playlistId: Long,
+        songIds: List<Long>
+    ) {
+        playlistDao.setPlaylistSongs(playlistId, songIds)
+    }
+
+    // METADATOS
+
+    override suspend fun updateSongTags(
+        songId: Long,
+        newTitle: String,
+        newArtist: String,
+        newAlbum: String
+    ) {
+        musicDao.updateSongTags(
+            songId = songId,
+            newTitle = newTitle,
+            newArtist = newArtist,
+            newAlbum = newAlbum
+        )
+    }
+
+    // INSERCION DE CANCIONES
+    // Conservar el contrato existente sin volver a insertar URIs conocidas.
+
+    suspend fun insertSongsEntities(
+        songs: List<SongEntity>
+    ) {
+        if (songs.isEmpty()) return
+
+        musicDao.insertSongsPreservingIds(songs)
     }
 }

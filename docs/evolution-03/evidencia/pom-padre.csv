@@ -1,0 +1,6 @@
+artefacto,fuente,licencia
+failureaccess,https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom,"The Apache Software License, Version 2.0"
+guava,https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/33.3.1-android/guava-parent-33.3.1-android.pom,"Apache License, Version 2.0"
+listenablefuture,https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom,"The Apache Software License, Version 2.0"
+hamcrest-core,https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-parent/1.3/hamcrest-parent-1.3.pom,New BSD License
+hamcrest-library,https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-parent/1.3/hamcrest-parent-1.3.pom,New BSD License

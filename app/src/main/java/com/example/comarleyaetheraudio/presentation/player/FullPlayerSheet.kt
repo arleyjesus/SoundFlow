@@ -1,11 +1,19 @@
 package com.example.comarleyaetheraudio.presentation.player
 
-import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import com.example.comarleyaetheraudio.ui.theme.PrismaStyle
+import com.example.comarleyaetheraudio.ui.theme.PrismIcons
+import com.example.comarleyaetheraudio.ui.theme.prismaLight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
@@ -13,7 +21,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.Crossfade
+import com.example.comarleyaetheraudio.ui.theme.glassPanel
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -26,14 +40,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.comarleyaetheraudio.data.local.util.LrcParser
+import com.example.comarleyaetheraudio.data.local.util.ArtworkDecoder
 import com.example.comarleyaetheraudio.data.remote.LrcLibService
 import com.example.comarleyaetheraudio.domain.model.AudioPlayerState
 import com.example.comarleyaetheraudio.domain.model.LyricLine
+import com.example.comarleyaetheraudio.domain.playback.AudioInspection
+import com.example.comarleyaetheraudio.domain.model.Song
+import com.example.comarleyaetheraudio.domain.playback.SleepTimerState
 import com.example.comarleyaetheraudio.presentation.components.dialogs.SleepTimerDialog
 import com.example.comarleyaetheraudio.presentation.components.dialogs.TagEditorDialog
 import com.example.comarleyaetheraudio.ui.theme.DynamicThemeExtractor
-import com.example.comarleyaetheraudio.ui.theme.ElectricPurple
-import com.example.comarleyaetheraudio.ui.theme.LightLavender
+import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,47 +76,90 @@ fun FullPlayerSheet(
     onRewind: () -> Unit,
     onForward: () -> Unit,
     onToggleShuffle: () -> Unit,
-    onEditTags: (String, String, String) -> Unit
+    onEditTags: (String, String, String) -> Unit,
+    onRetry: () -> Unit = {},
+    onCycleRepeat: () -> Unit = {},
+    sleepTimerState: SleepTimerState = if (currentTimerMinutes > 0)
+        SleepTimerState.CountingDown(currentTimerMinutes) else SleepTimerState.Off,
+    inspectAudio: suspend (Song) -> AudioInspection = { AudioInspection() },
+    queue: List<Song> = emptyList(),
+    onOpenFx: (() -> Unit)? = null,
+    onEditQueue: (List<Song>, List<Song>) -> Boolean = { _, _ -> false },
+    onSaveSession: suspend () -> Boolean = { false },
+    library: List<Song> = emptyList(),
+    onPlayFromQueue: (Song) -> Unit = {}
 ) {
     val song = playerState.currentSong ?: return
-    var sliderPosition by remember { mutableStateOf<Float?>(null) }
+    var font by remember { mutableIntStateOf(20) }
+    var reading by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
 
     var showLyrics by remember { mutableStateOf(false) }
     var showTagEditor by remember { mutableStateOf(false) }
     var showTimerDialog by remember { mutableStateOf(false) }
     var showMenuOptions by remember { mutableStateOf(false) }
+    var showFileInfo by remember(song.id) { mutableStateOf(false) }
 
-    var fetchedLyrics by remember(song) { mutableStateOf<List<LyricLine>?>(null) }
+    val onlineLyrics = com.example.comarleyaetheraudio.presentation.settings.LocalNetworkSettings.current.lyrics
+    var fetchedLyrics by remember(song, onlineLyrics) { mutableStateOf<List<LyricLine>?>(null) }
+    val resolver = androidx.compose.ui.platform.LocalContext.current.contentResolver
+    var localError by remember(song) { mutableStateOf<String?>(null) }
     var isLoadingLyrics by remember { mutableStateOf(false) }
 
-    LaunchedEffect(showLyrics, song) {
+    LaunchedEffect(showLyrics, song, onlineLyrics, attempt) {
         if (showLyrics && fetchedLyrics == null) {
             isLoadingLyrics = true
-            val localLyrics = LrcParser.parseLrcForSong(song.path)
-            if (localLyrics.isNotEmpty()) {
-                fetchedLyrics = localLyrics
-            } else {
-                val cleanTitle = song.title.replace(Regex("(?i)\\(official.*?\\)|\\[official.*?\\]|\\.(mp3|flac|m4a)"), "").trim()
-                val cleanArtist = if (song.artist.contains("Unknown", ignoreCase = true)) "" else song.artist.trim()
-                val remoteLyrics = LrcLibService.fetchSyncedLyrics(cleanTitle, cleanArtist)
-                fetchedLyrics = remoteLyrics ?: emptyList()
+            try {
+                val result = withContext(Dispatchers.IO) { LrcParser.load(resolver, song) }
+                localError = result.error
+                val localLyrics = result.lines
+                fetchedLyrics = if (localLyrics.isNotEmpty()) localLyrics else if (!onlineLyrics) emptyList() else {
+                    val cleanTitle = song.title.replace(Regex("(?i)\\(official.*?\\)|\\[official.*?\\]|\\.(mp3|flac|m4a)"), "").trim()
+                    val cleanArtist = if (song.artist.contains("Unknown", ignoreCase = true)) "" else song.artist.trim()
+                    LrcLibService.fetchSyncedLyrics(cleanTitle, cleanArtist) ?: emptyList()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                fetchedLyrics = emptyList()
+            } finally {
+                isLoadingLyrics = false
             }
-            isLoadingLyrics = false
         }
     }
 
     val artworkData = playerState.artworkData
-    val bitmap = remember(artworkData) {
-        artworkData?.let { bytes -> BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
+    val bitmapState = produceState<Bitmap?>(null, artworkData) {
+        value = withContext(Dispatchers.Default) {
+            artworkData?.let { bytes ->
+                ArtworkDecoder.decode(bytes, 1024)
+            }
+        }
     }
 
-    val dominantColor = remember(bitmap) {
-        DynamicThemeExtractor.extractDominantColor(bitmap, ElectricPurple)
+    val bitmap = bitmapState.value
+    val settings = LocalAppearance.current
+    val style = settings.prisma
+    val studio = style == PrismaStyle.STUDIO
+    val hifi = style == PrismaStyle.HIFI
+    val compact = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt() < 590 ||
+        androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f
+    var showQueue by remember { mutableStateOf(false) }
+    val transparencies = settings.glass
+    val dominantColor = MaterialTheme.colorScheme.primary
+    val artworkAccent by produceState(dominantColor, bitmap, dominantColor, settings.adaptive) {
+        value = withContext(Dispatchers.Default) {
+            if (settings.adaptive) DynamicThemeExtractor.extractDominantColor(bitmap, dominantColor) else dominantColor
+        }
     }
+    val backdropColor by animateColorAsState(artworkAccent, tween(if (settings.motionEnabled) 320 else 0), label = "portada")
+    val actionColor = com.example.comarleyaetheraudio.ui.theme.playerAccent(
+        backdropColor, MaterialTheme.colorScheme.background, dominantColor)
+    val playContentColor = com.example.comarleyaetheraudio.ui.theme.contrastingContent(actionColor)
 
-    // ⚡ COLOR DE FONDO 100% GARANTIZADO BLANCO EN MODO CLARO
-    val baseBgColor = if (isDarkMode) Color(0xFF121212) else Color.White
-    val textColor = if (isDarkMode) Color.White else Color(0xFF111111)
+    val baseBgColor = MaterialTheme.colorScheme.background
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val contentScroll = rememberScrollState()
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -101,44 +167,54 @@ fun FullPlayerSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = baseBgColor,
+        dragHandle = null,
+        shape = RectangleShape,
         modifier = Modifier.fillMaxSize()
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(baseBgColor)
+                .then(if (transparencies)
+                    Modifier.prismaLight(isDarkMode, backdropColor, style) else Modifier)
         ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blur(40.dp)
-                        .background(baseBgColor.copy(alpha = if (isDarkMode) 0.50f else 0.88f)),
-                    contentScale = ContentScale.Crop,
-                    alpha = if (isDarkMode) 0.35f else 0.10f
-                )
+            // A brighter rim must never run through the synchronized lines.
+            if (transparencies && showLyrics) Box(Modifier.fillMaxSize().background(baseBgColor.copy(.66f)))
+            val flow = style == PrismaStyle.FLOW
+            val height = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt()
+            val systemScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val reserved = (if (hifi) 472 else 445) + (100 * (systemScale - 1f).coerceAtLeast(0f)).toInt()
+            val coverSize = (height - reserved).coerceIn(136, 410).dp
+            val artwork: @Composable (Modifier) -> Unit = { frame ->
+                Crossfade(bitmap, frame, animationSpec = tween(if (settings.motionEnabled) 220 else 0), label = "arte") { art ->
+                    if (art != null) Image(art.asImageBitmap(), "Carátula", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer), Alignment.Center) {
+                        Icon(PrismIcons.Album, "Sin carátula", Modifier.fillMaxSize(.44f),
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
             }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                dominantColor.copy(alpha = if (isDarkMode) 0.35f else 0.08f),
-                                baseBgColor.copy(alpha = 0.90f),
-                                baseBgColor
-                            )
-                        )
-                    )
-            )
+            val titleBlock: @Composable () -> Unit = {
+                val centered = hifi || style == PrismaStyle.ORIGINAL
+                val align = if (centered) TextAlign.Center else TextAlign.Start
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start) {
+                    Text(song.title, color = textColor, maxLines = 2, textAlign = align,
+                        overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge.copy(
+                            fontSize = if (studio) 20.sp else if (hifi) 28.sp else 25.sp,
+                            lineHeight = if (studio) 24.sp else 31.sp,
+                            fontFamily = if (hifi) FontFamily.Serif else FontFamily.SansSerif,
+                            fontWeight = if (hifi) FontWeight.Medium else FontWeight.Bold))
+                    Text(song.artist, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 4.dp),
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .then(if (showLyrics) Modifier else Modifier.verticalScroll(contentScroll))
+                    .padding(horizontal = if (compact) 12.dp else 22.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(
@@ -149,14 +225,14 @@ fun FullPlayerSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        onClick = onDismiss,
+                        onClick = { if (showLyrics) { showLyrics = false; reading = false } else onDismiss() },
                         shape = CircleShape,
-                        color = if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.05f),
-                        modifier = Modifier.size(38.dp)
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                Icons.Default.ArrowBack,
+                                SoundFlowIcons.Back,
                                 contentDescription = "Volver",
                                 tint = textColor,
                                 modifier = Modifier.size(18.dp)
@@ -164,16 +240,18 @@ fun FullPlayerSheet(
                         }
                     }
 
+                    Text(when { showLyrics -> "Letras"; studio -> "Prisma Studio"; hifi -> "Prisma Hi-Fi"; style == PrismaStyle.FLOW -> "Prisma Flow"; else -> "Ahora suena" }, style = MaterialTheme.typography.titleMedium, color = textColor,
+                        modifier = Modifier.weight(1f).padding(horizontal = 12.dp), textAlign = TextAlign.Center)
                     Box {
                         Surface(
                             onClick = { showMenuOptions = true },
                             shape = CircleShape,
-                            color = if (isDarkMode) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.05f),
-                            modifier = Modifier.size(38.dp)
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    Icons.Default.MoreHoriz,
+                                    SoundFlowIcons.More,
                                     contentDescription = "Opciones",
                                     tint = textColor,
                                     modifier = Modifier.size(20.dp)
@@ -186,8 +264,13 @@ fun FullPlayerSheet(
                             onDismissRequest = { showMenuOptions = false }
                         ) {
                             DropdownMenuItem(
+                                text = { Text("Información del archivo") },
+                                leadingIcon = { Icon(SoundFlowIcons.Info, contentDescription = null) },
+                                onClick = { showMenuOptions = false; showFileInfo = true }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Editar información") },
-                                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                leadingIcon = { Icon(SoundFlowIcons.Edit, contentDescription = null) },
                                 onClick = {
                                     showMenuOptions = false
                                     showTagEditor = true
@@ -197,111 +280,108 @@ fun FullPlayerSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(if (compact) 0.dp else 8.dp))
+
+                PlaybackStatusBanner(playerState, onRetry)
 
                 if (showLyrics) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.48f)
-                            .aspectRatio(1f)
-                            .shadow(16.dp, CircleShape, spotColor = dominantColor)
-                            .clip(CircleShape)
-                    ) {
-                        if (bitmap != null) {
-                            Image(
-                                bitmap = bitmap.asImageBitmap(),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Surface(
-                                modifier = Modifier.fillMaxSize(),
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.padding(24.dp))
-                            }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { font -= 2 }, enabled = font > 14) { Icon(Icons.Default.Remove, "Disminuir letra") }
+                        Text("$font sp", style = MaterialTheme.typography.labelMedium)
+                        IconButton(onClick = { font += 2 }, enabled = font < 32) { Icon(Icons.Default.Add, "Aumentar letra") }
+                        IconButton(onClick = { reading = !reading }) {
+                            Icon(if (reading) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+                                if (reading) "Ver controles" else "Solo letra")
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
                     if (isLoadingLyrics) {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(color = dominantColor)
                         }
                     } else if (!fetchedLyrics.isNullOrEmpty()) {
+                        if (fetchedLyrics?.firstOrNull()?.timeMs == -1L) {
+                            Text("Texto sin sincronizar", style = MaterialTheme.typography.labelMedium)
+                        }
                         LyricsView(
-                            lyrics = fetchedLyrics!!,
+                            lyrics = fetchedLyrics!!, onSeek = onSeekTo, font = font,
                             currentPositionMs = playerState.currentPosition,
                             modifier = Modifier.fillMaxWidth().weight(1f)
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                            Text("No se encontraron letras.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.82f)
-                            .aspectRatio(1f)
-                            .shadow(20.dp, RoundedCornerShape(24.dp), spotColor = dominantColor)
-                            .clip(RoundedCornerShape(24.dp))
-                    ) {
-                        if (bitmap != null) {
-                            Image(
-                                bitmap = bitmap.asImageBitmap(),
-                                contentDescription = "Carátula",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            Surface(
-                                modifier = Modifier.fillMaxSize(),
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.padding(52.dp))
+                            Column(Modifier.verticalScroll(rememberScrollState())) {
+                            Text(localError ?: if (onlineLyrics) "No se encontraron letras." else "No hay letras locales. La búsqueda en línea está desactivada en Ajustes.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextButton(onClick = { fetchedLyrics = null; attempt++ }) { Text("Reintentar") }
                             }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = song.title,
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = textColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = song.artist,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center
-                        )
+                } else {
+                    if (studio) {
+                        Column(Modifier.fillMaxWidth().glassPanel().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                artwork(Modifier.size(if (compact) 72.dp else 108.dp).clip(MaterialTheme.shapes.large))
+                                Spacer(Modifier.width(14.dp))
+                                Box(Modifier.weight(1f)) { titleBlock() }
+                            }
+                            HorizontalDivider()
+                            Text("ARCHIVO", style = MaterialTheme.typography.labelSmall, letterSpacing = 2.sp)
+                            Text(listOfNotNull(song.mimeType.substringAfter('/').uppercase().ifBlank { "Formato desconocido" },
+                                song.sampleRate.takeIf { it > 0 }?.let { "$it Hz" },
+                                song.bitrate.takeIf { it > 0 }?.let { "$it kbps" }).joinToString("  ·  "),
+                                fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                FilledTonalButton(onClick = { showFileInfo = true }, modifier = Modifier.weight(1f)) {
+                                    Icon(SoundFlowIcons.Info, null, Modifier.size(18.dp))
+                                    Text("  Inspector")
+                                }
+                                if (onOpenFx != null) IconButton(onClick = onOpenFx) { Icon(PrismIcons.Mix, "Ecualizador") }
+                            }
+                        }
+                        val here = queue.indexOfFirst { it.id == song.id }
+                        if (here >= 0 && !playerState.isShuffleEnabled && here < queue.lastIndex &&
+                            playerState.repeatMode != com.example.comarleyaetheraudio.domain.model.RepeatMode.ONE) {
+                            TextButton(onClick = { showQueue = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("A continuación  ·  ${queue[here + 1].title}", maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis, color = textColor)
+                            }
+                        }
+                    } else {
+                        if (hifi) Text(song.album.uppercase(), style = MaterialTheme.typography.labelMedium,
+                            letterSpacing = 2.sp, textAlign = TextAlign.Center, maxLines = 2,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 10.dp))
+                        val shape = if (hifi) CircleShape else if (flow) RoundedCornerShape(26.dp)
+                            else MaterialTheme.shapes.large
+                        Box(Modifier.widthIn(max = coverSize).fillMaxWidth(if (flow) .96f else .84f).aspectRatio(1f)
+                            .shadow(if (transparencies) 14.dp else 0.dp, shape, spotColor = backdropColor)
+                            .clip(shape), contentAlignment = Alignment.Center) {
+                            if (hifi) {
+                                Canvas(Modifier.fillMaxSize().background(Color(0xff111721))) {
+                                    repeat(14) { drawCircle(Color.White.copy(.11f), size.minDimension * (.49f - it * .007f), style = Stroke(.7f)) }
+                                }
+                            }
+                            artwork(Modifier.fillMaxSize(if (hifi) .78f else 1f).clip(shape))
+                        }
+                        Spacer(Modifier.height(if (compact) 8.dp else 20.dp))
+                        titleBlock()
                     }
-
-                    Spacer(modifier = Modifier.weight(1f))
+                    Spacer(Modifier.height(8.dp))
                 }
 
+                if (showLyrics && compact && !reading) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onTogglePlayPause, enabled = !playerState.isConnecting) {
+                            Icon(if (playerState.isPlaying) PrismIcons.Pause else PrismIcons.Play,
+                                if (playerState.isPlaying) "Pausar" else "Reproducir")
+                        }
+                        Box(Modifier.weight(1f)) {
+                            SeekBar(playerState.currentPosition, playerState.duration, actionColor, onSeekTo,
+                                enabled = !playerState.isConnecting && playerState.duration > 0, trackKey = song.id)
+                        }
+                    }
+                }
+                if (!showLyrics || !reading && !compact) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -311,37 +391,43 @@ fun FullPlayerSheet(
                 ) {
                     IconButton(
                         onClick = onToggleFavorite,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
-                            imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            contentDescription = "Favorito",
-                            tint = if (isFavorite) dominantColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            imageVector = if (isFavorite) SoundFlowIcons.FavoriteSelected else SoundFlowIcons.Favorite,
+                            contentDescription = if (isFavorite) "Quitar de favoritos" else "Añadir a favoritos",
+                            tint = if (isFavorite) dominantColor else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(24.dp)
                         )
                     }
 
+                    if (queue.isNotEmpty()) {
+                        IconButton(onClick = { showQueue = true }) {
+                            Icon(PrismIcons.Queue, "Cola de reproducción", tint = textColor)
+                        }
+                    }
                     Row {
                         IconButton(
                             onClick = { showTimerDialog = true },
-                            modifier = Modifier.size(34.dp)
+                            enabled = !playerState.isConnecting && playerState.errorMessage == null,
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
-                                Icons.Rounded.Timer,
-                                contentDescription = "Timer",
-                                tint = if (currentTimerMinutes > 0) dominantColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                SoundFlowIcons.Timer,
+                                contentDescription = "Temporizador",
+                                tint = if (sleepTimerState.isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(6.dp))
                         IconButton(
-                            onClick = { showLyrics = !showLyrics },
-                            modifier = Modifier.size(34.dp)
+                            onClick = { showLyrics = !showLyrics; reading = compact },
+                            modifier = Modifier.size(48.dp)
                         ) {
                             Icon(
-                                Icons.Default.FormatQuote,
+                                SoundFlowIcons.Lyrics,
                                 contentDescription = "Letras",
-                                tint = if (showLyrics) dominantColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                tint = if (showLyrics) dominantColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -349,112 +435,56 @@ fun FullPlayerSheet(
                 }
 
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    AudioVisualizerView(
-                        isPlaying = playerState.isPlaying,
-                        primaryColor = dominantColor,
-                        secondaryColor = LightLavender,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(16.dp)
-                            .padding(horizontal = 4.dp)
-                    )
+                    SeekBar(playerState.currentPosition, playerState.duration, actionColor, onSeekTo,
+                        enabled = !playerState.isConnecting && playerState.duration > 0,
+                        trackKey = song.id)
 
-                    val currentPos = sliderPosition ?: playerState.currentPosition.toFloat()
-                    val totalDuration = playerState.duration.coerceAtLeast(1L).toFloat()
-
-                    Slider(
-                        value = currentPos,
-                        onValueChange = { sliderPosition = it },
-                        onValueChangeFinished = {
-                            sliderPosition?.let { onSeekTo(it.toLong()) }
-                            sliderPosition = null
-                        },
-                        valueRange = 0f..totalDuration,
-                        colors = SliderDefaults.colors(
-                            thumbColor = dominantColor,
-                            activeTrackColor = dominantColor,
-                            inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(12.dp)
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 4.dp, end = 4.dp, top = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(text = formatTime(currentPos.toLong()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(text = formatTime(playerState.duration), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
+                if (!showLyrics || !compact) PlayerControls(playerState.isPlaying, playerState.isShuffleEnabled, playerState.repeatMode,
+                    actionColor, playContentColor, onTogglePlayPause, onPrevious, onNext,
+                    onToggleShuffle, onCycleRepeat, enabled = !playerState.isConnecting,
+                    modifier = Modifier.padding(bottom = 4.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(0.55f),
+                if (!showLyrics) Row(
+                    modifier = Modifier.fillMaxWidth(0.75f),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onToggleShuffle) {
+
+
+                    IconButton(onClick = onRewind, enabled = !playerState.isConnecting) {
                         Icon(
-                            Icons.Rounded.Shuffle,
-                            contentDescription = "Aleatorio",
-                            tint = if (playerState.isShuffleEnabled) dominantColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            SoundFlowIcons.Rewind,
+                            contentDescription = "Retroceder 10 segundos",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
-
-                    IconButton(onClick = onRewind) {
-                        Icon(
-                            Icons.Rounded.Repeat,
-                            contentDescription = "Repetir",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(20.dp)
-                        )
+                    IconButton(onClick = onForward, enabled = !playerState.isConnecting) {
+                        Icon(SoundFlowIcons.Forward, contentDescription = "Adelantar 10 segundos",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp))
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onPrevious) {
-                        Icon(Icons.Rounded.SkipPrevious, contentDescription = "Anterior", tint = textColor, modifier = Modifier.size(38.dp))
-                    }
 
-                    Surface(
-                        onClick = onTogglePlayPause,
-                        modifier = Modifier
-                            .size(68.dp)
-                            .shadow(14.dp, CircleShape, spotColor = dominantColor),
-                        shape = CircleShape,
-                        color = dominantColor
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (playerState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                modifier = Modifier.size(34.dp),
-                                tint = Color.White
-                            )
-                        }
-                    }
-
-                    IconButton(onClick = onNext) {
-                        Icon(Icons.Rounded.SkipNext, contentDescription = "Siguiente", tint = textColor, modifier = Modifier.size(38.dp))
-                    }
                 }
             }
         }
 
+        if (showQueue) {
+            ModalBottomSheet(onDismissRequest = { showQueue = false },
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+                QueuePanel(queue, library, song, playerState.isShuffleEnabled,
+                    onEditQueue, onSaveSession) { track -> onPlayFromQueue(track); showQueue = false }
+            }
+        }
+        if (showFileInfo) {
+            AudioInspectorDialog(song, inspectAudio, onDismiss = { showFileInfo = false })
+        }
         if (showTagEditor) {
             TagEditorDialog(
                 song = song,
@@ -468,6 +498,7 @@ fun FullPlayerSheet(
         if (showTimerDialog) {
             SleepTimerDialog(
                 currentTimerMinutes = currentTimerMinutes,
+                sleepTimerState = sleepTimerState,
                 onStartTimer = onStartTimer,
                 onCancelTimer = onCancelTimer,
                 onDismiss = { showTimerDialog = false }
@@ -480,5 +511,5 @@ private fun formatTime(ms: Long): String {
     val totalSeconds = ms / 1000
     val m = totalSeconds / 60
     val s = totalSeconds % 60
-    return String.format("%02d:%02d", m, s)
+    return String.format(Locale.ROOT, "%02d:%02d", m, s)
 }

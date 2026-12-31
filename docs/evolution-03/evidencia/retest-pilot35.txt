@@ -1,0 +1,5 @@
+com.example.comarleyaetheraudio.presentation.SearchFlowTest:..
+
+Time: 44.996
+
+OK (2 tests)

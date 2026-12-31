@@ -1,0 +1,265 @@
+{
+  "commitAplicacion": "ac651ef62b6e938d6738928ce6a04b04785d7e34",
+  "release": {
+    "paquete": "com.example.comarleyaetheraudio",
+    "codigo": 46,
+    "version": "4.1.1",
+    "certificadoSHA256": "31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b",
+    "sha256": "104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12",
+    "bytes": 5588704,
+    "dex": {
+      "classes.dex": "424a9d90185b06996df3235cec66dfcb1227e44240ed969ff4e2136e30c75ee9"
+    },
+    "core": {
+      "arm64-v8a": "7451d2bc60baeefd9d3135f1799d061e71cd04f954a1afbd2eaf8727273c3423",
+      "armeabi-v7a": "1ec4803919a666a822216eb7eeb74cfedef19aef55152f6e65abd62b2a32185e",
+      "x86": "89b6188f247fd83117be90632e01ee2336e4d325e5fb9d99174447d484c9d3f1",
+      "x86_64": "ee74ae29865e59d67b777e6444c5a79af052daf5d4637abf398b5359a8a10b0f"
+    }
+  },
+  "bundle": {
+    "paquete": "com.example.comarleyaetheraudio",
+    "codigo": 46,
+    "version": "4.1.1",
+    "certificadoSHA256": "31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b",
+    "sha256": "330b3cc26b95036f60d4fb4a39554c8f293c17a1ecf38d65e94c3a6c0a27616d",
+    "bytes": 8453769
+  },
+  "coincidencia": [
+    "DEX Release APK y AAB",
+    "Rust APK, AAB y Debug",
+    "mapa R8 APK y AAB"
+  ],
+  "jvm": {
+    "tests": 176,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ci": {
+    "24": {
+      "aprobadas": 85,
+      "url": "https://github.com/arleyjesus/SoundFlow/actions/runs/53001816448"
+    },
+    "35": {
+      "aprobadas": 85,
+      "url": "https://github.com/arleyjesus/SoundFlow/actions/runs/53001816451"
+    }
+  },
+  "migraciones": [
+    {
+      "api": 35,
+      "desde": 42,
+      "hasta": 46,
+      "uidYPrimeraInstalacion": true,
+      "integridad": {
+        "integrity_check": "ok"
+      },
+      "tablasSinCambios": {
+        "songs": 6,
+        "favorite_songs": 2,
+        "playlists": 1,
+        "folders": 1
+      },
+      "ordenAntes": [
+        {
+          "playlistId": 1,
+          "songId": 6
+        },
+        {
+          "playlistId": 1,
+          "songId": 4
+        },
+        {
+          "playlistId": 1,
+          "songId": 3
+        }
+      ],
+      "ordenDespues": [
+        {
+          "playlistId": 1,
+          "songId": 6
+        },
+        {
+          "playlistId": 1,
+          "songId": 4
+        },
+        {
+          "playlistId": 1,
+          "songId": 3
+        }
+      ],
+      "vinculos": true,
+      "permisoSAF": true,
+      "historialIdentico": true,
+      "ajustesModificados": [
+        "notice_installed_version_code"
+      ]
+    },
+    {
+      "api": 35,
+      "desde": 45,
+      "hasta": 46,
+      "uidYPrimeraInstalacion": true,
+      "integridad": {
+        "integrity_check": "ok"
+      },
+      "tablasSinCambios": {
+        "songs": 6,
+        "favorite_songs": 2,
+        "playlists": 1,
+        "folders": 1
+      },
+      "ordenAntes": [
+        {
+          "playlistId": 1,
+          "songId": 6
+        },
+        {
+          "playlistId": 1,
+          "songId": 5
+        },
+        {
+          "playlistId": 1,
+          "songId": 3
+        }
+      ],
+      "ordenDespues": [
+        {
+          "playlistId": 1,
+          "songId": 6
+        },
+        {
+          "playlistId": 1,
+          "songId": 5
+        },
+        {
+          "playlistId": 1,
+          "songId": 3
+        }
+      ],
+      "vinculos": true,
+      "permisoSAF": true,
+      "historialIdentico": true,
+      "ajustesModificados": [
+        "notice_installed_version_code"
+      ]
+    }
+  ],
+  "ordenTrasMover": [
+    {
+      "playlistId": 1,
+      "songId": 4
+    },
+    {
+      "playlistId": 1,
+      "songId": 6
+    },
+    {
+      "playlistId": 1,
+      "songId": 3
+    }
+  ],
+  "ordenTrasReiniciar": [
+    {
+      "playlistId": 1,
+      "songId": 4
+    },
+    {
+      "playlistId": 1,
+      "songId": 6
+    },
+    {
+      "playlistId": 1,
+      "songId": 3
+    }
+  ],
+  "android37": {
+    "pagina": 16384,
+    "version": "4.1.1",
+    "codigo": 46,
+    "permisoSAF": true,
+    "eventosBloqueoOCierre": 0,
+    "cambiosInesperados": []
+  },
+  "actualizador": [
+    {
+      "metadatosAPK46": true,
+      "casosAprobados": [
+        "sin conexión",
+        "borrador invisible",
+        "preliminar invisible",
+        "versión instalada sin aviso",
+        "rechazo de RC",
+        "único APK, URL, versión y huella",
+        "dos APK impiden la selección",
+        "un AAB no se instala como APK",
+        "más de 150 MiB",
+        "carga incompleta",
+        "origen no autorizado",
+        "4.0.1 admite ausencia de hash",
+        "redirección inválida",
+        "rechazo del ensayo 4.0.2 como 4.1.1",
+        "rechazo de firma Debug con versión correcta",
+        "rechazo de otro paquete",
+        "rechazo de código repetido",
+        "actualización permitida para 46 y certificado de producción, modelo",
+        "validación de datos reales del APK 46"
+      ],
+      "respuestaGitHub": "simulada",
+      "origen": "4.0.1",
+      "destino": "4.1.1"
+    },
+    {
+      "metadatosAPK46": true,
+      "casosAprobados": [
+        "sin conexión",
+        "borrador invisible",
+        "preliminar invisible",
+        "versión instalada sin aviso",
+        "rechazo de RC",
+        "único APK, URL, versión y huella",
+        "dos APK impiden la selección",
+        "un AAB no se instala como APK",
+        "más de 150 MiB",
+        "carga incompleta",
+        "origen no autorizado",
+        "4.1.0 exige hash",
+        "redirección inválida",
+        "rechazo del ensayo 4.0.2 como 4.1.1",
+        "rechazo de firma Debug con versión correcta",
+        "rechazo de otro paquete",
+        "rechazo de código repetido",
+        "actualización permitida para 46 y certificado de producción, modelo",
+        "validación de datos reales del APK 46"
+      ],
+      "respuestaGitHub": "simulada",
+      "origen": "4.1.0",
+      "destino": "4.1.1"
+    },
+    {
+      "cliente": "4.0.1",
+      "sha256": "104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12",
+      "casos": [
+        "desconectado sin residuo",
+        "404 sin residuo",
+        "ciclo sin residuo",
+        "redirección externa sin residuo",
+        "demasiado grande sin residuo",
+        "truncado sin residuo",
+        "vacío sin residuo",
+        "interrupción sin residuo",
+        "huella incorrecta sin residuo",
+        "cancelación sin residuo",
+        "descarga con redirección y SHA-256",
+        "permiso pendiente",
+        "petición de permiso simulada",
+        "segunda validación e intención de instalación simulada",
+        "certificado Debug rechazado con identidad de paquete coincidente",
+        "rechazo de APK 43 con etiqueta 4.1.1"
+      ],
+      "origen": "HTTP y clases Android simulados en JVM",
+      "lecturaAPK": "aapt2 y ApkVerifier con binarios reales"
+    }
+  ]
+}

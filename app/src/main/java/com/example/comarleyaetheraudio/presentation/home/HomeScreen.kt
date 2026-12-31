@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Favorite
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
 import com.example.comarleyaetheraudio.domain.model.AudioPlayerState
 import com.example.comarleyaetheraudio.domain.model.Playlist
 import com.example.comarleyaetheraudio.domain.model.Song
@@ -46,29 +48,22 @@ fun HomeScreen(
     onFavoritesClick: () -> Unit,
     onCreatePlaylist: (String) -> Unit,
     onDeletePlaylist: (Playlist) -> Unit,
-    onAddSongsToPlaylist: (Long, List<Long>) -> Unit = { _, _ -> }
+    onAddSongsToPlaylist: (Long, List<Long>) -> Unit = { _, _ -> },
+    artistGrouped: Map<String, List<Song>>,
+    onNavigateToSmartLibrary: () -> Unit = {},
+    onPlayContext: (Song, List<Song>, Boolean) -> Unit = { song, queue, _ -> onSongClickWithPlaylist(song, queue) },
+    sessionActions: @Composable () -> Unit = {},
+    onRenamePlaylist: (Playlist, String) -> Unit = { _, _ -> }
 ) {
-    var showFavoritesSheet by remember { mutableStateOf(false) }
     var showPlaylistsSheet by remember { mutableStateOf(false) }
     var selectedArtistName by remember { mutableStateOf<String?>(null) }
     var selectedPlaylistForDetail by remember { mutableStateOf<Playlist?>(null) }
 
-    val greetings = remember {
-        listOf(
-            "¡Hoy es un buen día para escuchar música! 🎵",
-            "Siente el flujo del sonido ✨",
-            "Tu banda sonora de hoy 🎧",
-            "Descubre tu ritmo perfecto 🎶",
-            "Música para cada momento 🚀"
-        )
+    val recentSongs = remember(allSongs) {
+        val dated = allSongs.filter { it.addedAtMs > 0 }.sortedByDescending { it.addedAtMs }
+        dated.ifEmpty { allSongs }.take(8)
     }
-    val randomGreeting = remember { greetings.random() }
 
-    val recentSongs = remember(allSongs) { allSongs.take(8) }
-
-    val artistGrouped = remember(allSongs) {
-        allSongs.groupBy { it.artist }
-    }
     val topArtists = remember(artistGrouped) {
         artistGrouped.entries.take(8).map { entry ->
             Pair(entry.key, entry.value.firstOrNull())
@@ -76,76 +71,41 @@ fun HomeScreen(
     }
 
     // 🎨 EVALUACIÓN ESTRICTA DEL FONDO DE INICIO SEGÚN EL MODO SELECCIONADO
-    val baseBgColor = if (isDarkMode) Color(0xFF09090B) else Color(0xFFFAFAFC)
-
-    val topBlobCenterColor = if (isDarkMode) {
-        Color(0xFF8E24AA).copy(alpha = 0.10f)
-    } else {
-        Color(0xFFFDE68A).copy(alpha = 0.28f)
+    val baseBgColor = com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()
+    val accent = MaterialTheme.colorScheme.primary
+    val effects = LocalAppearance.current
+    val backgroundBrush = remember(baseBgColor, accent, effects.isDarkMode, effects.transparenciesEnabled) {
+        Brush.verticalGradient(listOf(
+            if (effects.transparenciesEnabled) androidx.compose.ui.graphics.lerp(baseBgColor, accent, 0.04f) else baseBgColor,
+            baseBgColor, baseBgColor
+        ))
     }
-
-    val midBlobCenterColor = if (isDarkMode) {
-        Color(0xFFD32F2F).copy(alpha = 0.07f)
-    } else {
-        Color(0xFFE9D5FF).copy(alpha = 0.25f)
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(baseBgColor)
-            .drawBehind {
-                drawOval(
-                    brush = Brush.radialGradient(
-                        colorStops = arrayOf(
-                            0.0f to topBlobCenterColor,
-                            0.4f to topBlobCenterColor.copy(alpha = topBlobCenterColor.alpha * 0.4f),
-                            0.8f to topBlobCenterColor.copy(alpha = topBlobCenterColor.alpha * 0.1f),
-                            1.0f to Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.85f, size.height * 0.05f),
-                        radius = size.width * 0.75f
-                    ),
-                    topLeft = Offset(size.width * 0.20f, -size.height * 0.10f),
-                    size = Size(size.width * 1.0f, size.height * 0.35f)
-                )
-
-                drawOval(
-                    brush = Brush.radialGradient(
-                        colorStops = arrayOf(
-                            0.0f to midBlobCenterColor,
-                            0.4f to midBlobCenterColor.copy(alpha = midBlobCenterColor.alpha * 0.4f),
-                            0.8f to midBlobCenterColor.copy(alpha = midBlobCenterColor.alpha * 0.1f),
-                            1.0f to Color.Transparent
-                        ),
-                        center = Offset(size.width * 0.10f, size.height * 0.30f),
-                        radius = size.width * 0.70f
-                    ),
-                    topLeft = Offset(-size.width * 0.30f, size.height * 0.15f),
-                    size = Size(size.width * 0.90f, size.height * 0.38f)
-                )
-            }
-    ) {
+    Box(Modifier.fillMaxSize().background(backgroundBrush)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 120.dp)
+                .padding(bottom = 24.dp)
         ) {
             Column(
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 12.dp)
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+
+                        com.example.comarleyaetheraudio.presentation.settings.CadenciaMark(Modifier.size(42.dp))
+                        Spacer(Modifier.width(8.dp))
                 Text(
                     text = "SoundFlow",
                     style = MaterialTheme.typography.displaySmall.copy(
                         letterSpacing = (-1).sp,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.ExtraBold
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
+                }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = randomGreeting,
+                    text = "${allSongs.size} canciones  ·  ${artistGrouped.size} artistas",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -154,11 +114,32 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                sessionActions()
+                if (allSongs.isEmpty()) {
+                    com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel {
+                        Text("Tu primera escucha", Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+                        Text("Elige una carpeta de música en Perfil para llenar tu biblioteca.",
+                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+                    }
+                }
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item { FilledTonalButton(onClick = onFavoritesClick) {
+                        Icon(SoundFlowIcons.Favorite, null, Modifier.size(18.dp))
+                        Text("  Favoritos · ${favoriteIds.size}")
+                    } }
+                    item { OutlinedButton(onClick = { showPlaylistsSheet = true }) {
+                        Icon(SoundFlowIcons.Playlist, null, Modifier.size(18.dp))
+                        Text("  Playlists")
+                    } }
+                }
+            }
+
             if (recentSongs.isNotEmpty()) {
                 Text(
-                    text = "Reproducidas Recientemente",
+                    text = if (recentSongs.first().addedAtMs > 0) "Recién añadidas" else "Tu música",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
@@ -168,32 +149,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     items(recentSongs, key = { it.id }) { song ->
-                        RecentPosterCard(song = song, onClick = { onSongClick(song) })
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-            }
-
-            if (topArtists.isNotEmpty()) {
-                Text(
-                    text = "Artistas Principales",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-                )
-
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(topArtists, key = { it.first }) { artistPair ->
-                        ArtistCircleCard(
-                            artistName = artistPair.first,
-                            sampleSong = artistPair.second,
-                            onClick = { selectedArtistName = artistPair.first }
-                        )
+                        RecentPosterCard(song = song, onClick = { onPlayContext(song, recentSongs, false) })
                     }
                 }
 
@@ -210,7 +166,7 @@ fun HomeScreen(
                 Text(
                     text = "Tus Playlists",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 TextButton(onClick = { showPlaylistsSheet = true }) {
@@ -226,17 +182,17 @@ fun HomeScreen(
                         .clickable { showPlaylistsSheet = true },
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isDarkMode) Color(0xFF141417) else Color(0xFFF1F1F5)
+                        containerColor = MaterialTheme.colorScheme.surface
                     )
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(SoundFlowIcons.Playlist, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Crear Playlist", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Crear Playlist", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
                             Text("Toca para añadir una lista de reproducción", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -257,40 +213,44 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Text(
-                text = "Colecciones",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-            )
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clickable { onFavoritesClick() },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isDarkMode) Color(0xFF141417) else Color(0xFFF1F1F5)
+            if (topArtists.isNotEmpty()) {
+                Text(
+                    text = "Tus artistas",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Icon(Icons.Default.Favorite, contentDescription = null, tint = Color.Red)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text("Favoritos", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text("${favoriteIds.size} temas", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    items(topArtists, key = { it.first }) { artistPair ->
+                        ArtistCircleCard(
+                            artistName = artistPair.first,
+                            sampleSong = artistPair.second,
+                            onClick = { selectedArtistName = artistPair.first }
+                        )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
             }
+
+            Box(Modifier.padding(horizontal = 20.dp)) {
+                com.example.comarleyaetheraudio.presentation.components.SettingsActionCard(
+                    title = "Smart DJ y biblioteca inteligente", subtitle = "Redescubre tu música local",
+                    icon = SoundFlowIcons.SmartDJ, subtle = true, onClick = onNavigateToSmartLibrary)
+            }
+
         }
 
         if (showPlaylistsSheet) {
             PlaylistsBottomSheet(
+                onPlayContext = onPlayContext,
+                onOpenPlaylist = { selectedPlaylistForDetail = it },
+                onRenamePlaylist = onRenamePlaylist,
                 playlists = playlists,
                 allAvailableSongs = allSongs,
                 playerState = playerState,
@@ -311,6 +271,7 @@ fun HomeScreen(
             }
 
             PlaylistDetailScreen(
+                onPlayContext = onPlayContext,
                 playlist = currentPlaylist,
                 allSongs = allSongs,
                 playerState = playerState,
@@ -343,7 +304,7 @@ fun HomeScreen(
                 artistName = artist,
                 artistSongs = songsOfArtist,
                 onDismiss = { selectedArtistName = null },
-                onSongClick = onSongClick
+                onSongClick = { song -> onPlayContext(song, artistGrouped[artist].orEmpty(), false) }
             )
         }
     }

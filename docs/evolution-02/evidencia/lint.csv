@@ -1,0 +1,67 @@
+﻿severidad,regla,archivo,línea,mensaje
+Warning,OldTargetApi,app/build.gradle.kts,26,Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.
+Warning,GradleDependency,app/build.gradle.kts,90,A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.16.0
+Warning,GradleDependency,app/build.gradle.kts,102,A newer version of androidx.compose.material:material-icons-extended than 1.7.6 is available: 1.7.8
+Warning,GradleDependency,gradle/libs.versions.toml,3,A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.16.0
+Warning,ConfigurationScreenWidthHeight,app/src/main/java/com/example/comarleyaetheraudio/presentation/player/FullPlayerSheet.kt,133,Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize
+Warning,ConfigurationScreenWidthHeight,app/src/main/java/com/example/comarleyaetheraudio/presentation/library/LibraryScreen.kt,107,Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize
+Warning,ConfigurationScreenWidthHeight,app/src/main/java/com/example/comarleyaetheraudio/presentation/player/PlayerControls.kt,81,Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize
+Warning,ConfigurationScreenWidthHeight,app/src/main/java/com/example/comarleyaetheraudio/presentation/search/SearchScreen.kt,111,Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize
+Warning,ModifierFactoryExtensionFunction,app/src/main/java/com/example/comarleyaetheraudio/ui/theme/AppBackdrop.kt,22,Modifier factory functions should be extensions on Modifier
+Warning,ModifierParameter,app/src/main/java/com/example/comarleyaetheraudio/presentation/player/AudioVisualizerView.kt,30,Modifier parameter should be the first optional parameter
+Warning,ModifierParameter,app/src/main/java/com/example/comarleyaetheraudio/presentation/player/AudioVisualizerView.kt,30,Optional Modifier parameter should have a default value of `Modifier`
+Warning,ModifierParameter,app/src/main/java/com/example/comarleyaetheraudio/presentation/components/common/Shimmer.kt,99,Modifier parameter should be the first optional parameter
+Warning,ModifierParameter,app/src/main/java/com/example/comarleyaetheraudio/presentation/components/items/SongItem.kt,10,Modifier parameter should be the first optional parameter
+Warning,ExportedService,app/src/main/AndroidManifest.xml,52,Exported service does not require permission
+Hint,AutoboxingStateCreation,app/src/main/java/com/example/comarleyaetheraudio/presentation/components/common/EqualizerBars.kt,48,Prefer `mutableFloatStateOf` instead of `mutableStateOf`
+Hint,AutoboxingStateCreation,app/src/main/java/com/example/comarleyaetheraudio/presentation/player/PlayerScreen.kt,34,Prefer `mutableFloatStateOf` instead of `mutableStateOf`
+Hint,AutoboxingStateCreation,app/src/main/java/com/example/comarleyaetheraudio/presentation/player/PlayerScreen.kt,35,Prefer `mutableFloatStateOf` instead of `mutableStateOf`
+Hint,AutoboxingStateCreation,app/src/main/java/com/example/comarleyaetheraudio/presentation/components/dialogs/SleepTimerDialog.kt,27,Prefer `mutableIntStateOf` instead of `mutableStateOf`
+Warning,UnusedResources,app/src/main/res/values/colors.xml,3,The resource `R.color.purple_200` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/colors.xml,4,The resource `R.color.purple_500` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/colors.xml,5,The resource `R.color.purple_700` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/colors.xml,6,The resource `R.color.teal_200` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/colors.xml,7,The resource `R.color.teal_700` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/colors.xml,8,The resource `R.color.black` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/colors.xml,9,The resource `R.color.white` appears to be unused
+Warning,UnusedResources,app/src/main/res/values/ic_launcher_background.xml,3,The resource `R.color.ic_launcher_background` appears to be unused
+Warning,UnusedResources,app/src/main/res/drawable/ic_launcher_foreground.xml,1,The resource `R.drawable.ic_launcher_foreground` appears to be unused
+Warning,IconDuplicates,app/src/main/res/mipmap-hdpi/ic_launcher_round.png,,"The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
+Warning,IconDuplicates,app/src/main/res/mipmap-mdpi/ic_launcher_round.png,,"The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
+Warning,IconDuplicates,app/src/main/res/mipmap-xhdpi/ic_launcher_round.png,,"The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
+Warning,IconDuplicates,app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png,,"The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
+Warning,IconDuplicates,app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png,,"The following unrelated icon files have identical contents: ic_launcher.png, ic_launcher_round.png"
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/data/remote/ApkUpdateInstaller.kt,122,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/ui/theme/AppBackdrop.kt,30,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/data/repository/AudioRepositoryImpl.kt,63,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/presentation/folders/FoldersScreen.kt,134,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/presentation/folders/FoldersScreen.kt,221,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/data/local/util/LibraryDateStore.kt,27,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/data/local/util/LrcParser.kt,83,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/data/local/util/MediaStoreAudioScanner.kt,83,Use the KTX extension function `String.toUri` instead?
+Warning,UseKtx,app/src/main/java/com/example/comarleyaetheraudio/presentation/components/dialogs/UpdateDialog.kt,77,Use the KTX extension function `String.toUri` instead?
+Warning,UseTomlInstead,app/build.gradle.kts,90,Use the existing version catalog reference (`libs.androidx.core.ktx`) instead
+Warning,UseTomlInstead,app/build.gradle.kts,91,Use the existing version catalog reference (`libs.androidx.lifecycle.runtime.ktx`) instead
+Warning,UseTomlInstead,app/build.gradle.kts,92,Use the existing version catalog reference (`libs.androidx.activity.compose`) instead
+Warning,UseTomlInstead,app/build.gradle.kts,98,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,99,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,100,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,101,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,102,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,103,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,104,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,109,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,110,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,111,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,114,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,117,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,118,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,119,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,122,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,125,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,128,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,129,Use the existing version catalog reference (`libs.junit`) instead
+Warning,UseTomlInstead,app/build.gradle.kts,130,Use the existing version catalog reference (`libs.androidx.junit`) instead
+Warning,UseTomlInstead,app/build.gradle.kts,133,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,134,Use version catalog instead
+Warning,UseTomlInstead,app/build.gradle.kts,135,Use version catalog instead

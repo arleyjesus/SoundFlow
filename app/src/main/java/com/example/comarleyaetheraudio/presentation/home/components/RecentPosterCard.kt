@@ -31,20 +31,19 @@ fun RecentPosterCard(song: Song, onClick: () -> Unit) {
         coverFile = CoverCacheManager.getOrFetchCover(context, song.id, song.albumArtUri, song.path)
     }
 
-    Card(
+    com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel(
         modifier = Modifier
-            .width(135.dp)
+            .width(148.dp)
             .clickable { onClick() },
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
+        subtle = true
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(110.dp)
+                    .height(124.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 if (coverFile != null) {
@@ -60,7 +59,7 @@ fun RecentPosterCard(song: Song, onClick: () -> Unit) {
                 } else {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                        color = MaterialTheme.colorScheme.surface
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(

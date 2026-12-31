@@ -1,33 +1,34 @@
 package com.example.comarleyaetheraudio
 
 import android.os.Bundle
+import com.example.comarleyaetheraudio.ui.theme.appBackdropModifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HomeMax
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.ManageSearch
-import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -38,57 +39,69 @@ import com.example.comarleyaetheraudio.data.local.MusicDatabase
 import com.example.comarleyaetheraudio.data.local.util.CoverCacheManager
 import com.example.comarleyaetheraudio.data.local.util.FolderScanner
 import com.example.comarleyaetheraudio.data.player.AudioPlayerHandler
-import com.example.comarleyaetheraudio.data.remote.GitHubUpdateChecker
 import com.example.comarleyaetheraudio.data.repository.AudioRepositoryImpl
 import com.example.comarleyaetheraudio.data.repository.SettingsRepository
+import com.example.comarleyaetheraudio.presentation.components.common.LocalNowPlaying
+import com.example.comarleyaetheraudio.presentation.components.common.NowPlayingInfo
+import com.example.comarleyaetheraudio.presentation.navigation.SoundFlowBottomBar
+import com.example.comarleyaetheraudio.presentation.player.MiniPlayer
 import com.example.comarleyaetheraudio.domain.model.Song
-import com.example.comarleyaetheraudio.presentation.components.dialogs.UpdateAvailableDialog
 import com.example.comarleyaetheraudio.presentation.library.LibraryViewModel
 import com.example.comarleyaetheraudio.presentation.navigation.AppNavigation
 import com.example.comarleyaetheraudio.presentation.navigation.Screen
 import com.example.comarleyaetheraudio.presentation.player.FullPlayerSheet
+import com.example.comarleyaetheraudio.presentation.player.MiniPlayerCard
+import com.example.comarleyaetheraudio.presentation.player.PlaybackStatusBanner
 import com.example.comarleyaetheraudio.ui.theme.ComarleyjesusaetheraudioTheme
-import com.example.comarleyaetheraudio.ui.theme.getThemeColors
+import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
+import com.example.comarleyaetheraudio.ui.theme.platformAppearance
+import com.example.comarleyaetheraudio.presentation.settings.LocalNetworkSettings
 import java.io.File
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var viewModel: LibraryViewModel
 
+    override fun onStart() {
+        super.onStart()
+        if (::viewModel.isInitialized) viewModel.playerHandler.setUiForeground(true)
+    }
+
+    override fun onStop() {
+        if (::viewModel.isInitialized) viewModel.playerHandler.setUiForeground(false)
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val database = MusicDatabase.getDatabase(applicationContext)
-        val scanner = FolderScanner(applicationContext)
-
-        val repository = AudioRepositoryImpl(
-            applicationContext,
-            database.musicDao(),
-            database.playlistDao(),
-            scanner
-        )
-
-        val playerHandler = AudioPlayerHandler(applicationContext)
-        val settingsRepository = SettingsRepository(applicationContext)
-
-        viewModel = LibraryViewModel(repository, playerHandler, settingsRepository)
+        viewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                require(modelClass.isAssignableFrom(LibraryViewModel::class.java))
+                val database = MusicDatabase.getDatabase(applicationContext)
+                val repository = AudioRepositoryImpl(applicationContext, database.musicDao(),
+                    database.playlistDao(), FolderScanner(applicationContext))
+                @Suppress("UNCHECKED_CAST")
+                return LibraryViewModel(repository, AudioPlayerHandler(applicationContext),
+                    SettingsRepository(applicationContext)) as T
+            }
+        })[LibraryViewModel::class.java]
 
         setContent {
-            val isDarkMode by viewModel.isDarkMode.collectAsState()
-            val currentTheme by viewModel.currentTheme.collectAsState()
-            val themeColors = remember(currentTheme, isDarkMode) { getThemeColors(currentTheme, isDarkMode) }
-
-            ComarleyjesusaetheraudioTheme(darkTheme = isDarkMode, appTheme = currentTheme) {
-                MaterialTheme(
-                    colorScheme = MaterialTheme.colorScheme.copy(
-                        primary = themeColors.primary,
-                        primaryContainer = themeColors.primaryContainer,
-                        background = if (isDarkMode) Color(0xFF09090B) else Color(0xFFFAFAFC),
-                        surface = if (isDarkMode) Color(0xFF141417) else Color(0xFFF1F1F5),
-                        surfaceVariant = themeColors.surfaceVariant
-                    )
-                ) {
-                    MainAppStructure(viewModel = viewModel, isDarkMode = isDarkMode)
+            val appearance by viewModel.appearance.collectAsStateWithLifecycle()
+            val network by viewModel.networkSettings.collectAsStateWithLifecycle()
+            // Wait for the first persisted snapshot instead of flashing the default palette.
+            appearance?.takeIf { network != null }?.let { preferences ->
+                val settings = platformAppearance(preferences)
+                SideEffect {
+                    val bars = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT) { settings.isDarkMode }
+                    enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                }
+                CompositionLocalProvider(LocalAppearance provides settings, LocalNetworkSettings provides requireNotNull(network)) {
+                    ComarleyjesusaetheraudioTheme(settings.isDarkMode, settings.theme) {
+                        MainAppStructure(viewModel = viewModel, isDarkMode = settings.isDarkMode)
+                    }
                 }
             }
         }
@@ -102,177 +115,41 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val songs by viewModel.songs.collectAsState()
-    val artistGrouped by viewModel.artistGrouped.collectAsState()
-    val playlists by viewModel.playlists.collectAsState()
-    val folders by viewModel.folders.collectAsState()
-    val favoriteIds by viewModel.favoriteIds.collectAsState()
-    val playerState by viewModel.playerState.collectAsState()
-    val currentTheme by viewModel.currentTheme.collectAsState()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
+    val artistGrouped by viewModel.artistGrouped.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val folders by viewModel.folders.collectAsStateWithLifecycle()
+    val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    val playerState by viewModel.navigationPlayerState.collectAsStateWithLifecycle()
+    val currentTheme = LocalAppearance.current.theme
 
-    var showFullPlayer by remember { mutableStateOf(false) }
-    var updateInfoState by remember { mutableStateOf<GitHubUpdateChecker.UpdateInfo?>(null) }
-
-    LaunchedEffect(Unit) {
-        val info = GitHubUpdateChecker.checkForUpdates()
-        if (info != null && info.hasUpdate) {
-            updateInfoState = info
-        }
-    }
-
-    val navContainerColor = if (isDarkMode) Color(0xFF09090B) else Color(0xFFFAFAFC)
+    var showFullPlayer by rememberSaveable { mutableStateOf(false) }
+    val navContainerColor = if (LocalAppearance.current.glass)
+        MaterialTheme.colorScheme.surface.copy(alpha = .90f) else MaterialTheme.colorScheme.background
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        modifier = Modifier.appBackdropModifier(),
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(navContainerColor)
+                    .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
             ) {
-                if (playerState.currentSong != null && !showFullPlayer) {
-                    val cornerGradient = if (isDarkMode) {
-                        listOf(
-                            Color(0xFF09090B),
-                            Color(0xFF2E1C40),
-                            Color(0xFF221A16)
-                        )
-                    } else {
-                        listOf(
-                            Color(0xFFFAFAFC),
-                            Color(0xFFF3E8FF),
-                            Color(0xFFFFFDE7).copy(alpha = 0.20f)
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(if (isDarkMode) Modifier.shadow(4.dp, RoundedCornerShape(16.dp)) else Modifier)
-                                .clip(RoundedCornerShape(16.dp))
-                                .clickable { showFullPlayer = true },
-                            color = Color.Transparent
-                        ) {
-                            Box(
-                                modifier = Modifier.background(
-                                    Brush.horizontalGradient(colors = cornerGradient)
-                                )
-                            ) {
-                                Column {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        MiniPlayerSongCover(song = playerState.currentSong!!)
-
-                                        Spacer(modifier = Modifier.width(12.dp))
-
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = playerState.currentSong!!.title,
-                                                style = MaterialTheme.typography.bodyLarge.copy(
-                                                    fontWeight = FontWeight.Bold
-                                                ),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = playerState.currentSong!!.artist,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-
-                                        IconButton(onClick = { viewModel.onTogglePlayPause() }) {
-                                            Icon(
-                                                imageVector = if (playerState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                                contentDescription = "Play/Pause",
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-
-                                        IconButton(onClick = { viewModel.playerHandler.playNext() }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.SkipNext,
-                                                contentDescription = "Siguiente",
-                                                tint = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                    }
-
-                                    val progress = if (playerState.duration > 0) {
-                                        (playerState.currentPosition.toFloat() / playerState.duration.toFloat()).coerceIn(0f, 1f)
-                                    } else 0f
-
-                                    LinearProgressIndicator(
-                                        progress = { progress },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(2.5.dp),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                NavigationBar(
-                    containerColor = navContainerColor,
-                    tonalElevation = 8.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    val navItems = listOf(
-                        Pair(Screen.Home, Icons.Outlined.HomeMax),
-                        Pair(Screen.Library, Icons.Outlined.LibraryMusic),
-                        Pair(Screen.Search, Icons.Outlined.ManageSearch),
-                        Pair(Screen.Profile, Icons.Outlined.PersonOutline)
-                    )
-
-                    navItems.forEach { (screen, iconVector) ->
-                        NavigationBarItem(
-                            icon = { Icon(iconVector, contentDescription = screen.title) },
-                            label = {
-                                Text(
-                                    text = screen.title,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            },
-                            selected = currentRoute == screen.route,
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                unselectedIconColor = if (isDarkMode) Color.Gray else Color.DarkGray,
-                                unselectedTextColor = if (isDarkMode) Color.Gray else Color.DarkGray,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                            ),
-                            onClick = {
-                                navController.navigate(screen.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        )
+                if (!showFullPlayer) MiniPlayerHost(viewModel) { showFullPlayer = true }
+                SoundFlowBottomBar(currentRoute) { screen ->
+                    navController.navigate(screen.route) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 }
             }
         }
     ) { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
+        Box(modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues)) {
+            CompositionLocalProvider(LocalNowPlaying provides NowPlayingInfo(playerState.currentSong?.id, playerState.isPlaying)) {
             AppNavigation(
                 navController = navController,
                 viewModel = viewModel,
@@ -285,42 +162,54 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
                 currentTheme = currentTheme,
                 isDarkMode = isDarkMode
             )
+            }
 
             if (showFullPlayer) {
-                val currentSong = playerState.currentSong
-                val isCurrentFavorite = currentSong?.let { favoriteIds.contains(it.id) } ?: false
-
-                FullPlayerSheet(
-                    isDarkMode = isDarkMode,
-                    playerState = playerState,
-                    isFavorite = isCurrentFavorite,
-                    onToggleFavorite = {
-                        currentSong?.let { song -> viewModel.toggleFavorite(song.id) }
-                    },
-                    onDismiss = { showFullPlayer = false },
-                    onTogglePlayPause = { viewModel.onTogglePlayPause() },
-                    onSeekTo = { pos -> viewModel.playerHandler.seekTo(pos) },
-                    onNext = { viewModel.playerHandler.playNext() },
-                    onPrevious = { viewModel.playerHandler.playPrevious() },
-                    onRewind = { viewModel.playerHandler.seekRewind() },
-                    onForward = { viewModel.playerHandler.seekForward() },
-                    onToggleShuffle = { viewModel.playerHandler.toggleShuffle() },
-                    onEditTags = { newTitle, newArtist, newAlbum ->
-                        currentSong?.let { song ->
-                            viewModel.updateSongTags(song, newTitle, newArtist, newAlbum)
-                        }
-                    }
-                )
+                FullPlayerHost(viewModel, isDarkMode, { showFullPlayer = false; navController.navigate(Screen.AudioFx.route) { launchSingleTop = true } }) { showFullPlayer = false }
             }
 
-            updateInfoState?.let { info ->
-                UpdateAvailableDialog(
-                    updateInfo = info,
-                    onDismiss = { updateInfoState = null }
-                )
-            }
+            com.example.comarleyaetheraudio.presentation.updates.VersionNoticesHost(viewModel.versionNotices, LocalNetworkSettings.current.updates)
         }
     }
+}
+
+@Composable
+private fun MiniPlayerHost(viewModel: LibraryViewModel, onExpand: () -> Unit) {
+    val holder = viewModel.playerState.collectAsStateWithLifecycle()
+    val state = holder.value
+    val song = state.currentSong
+    PlaybackStatusBanner(state, viewModel.playerHandler::retryPlayback)
+    if (song != null) MiniPlayer(song, state.isPlaying, progress = {
+        val latest = holder.value
+        if (latest.duration > 0) (latest.currentPosition.toFloat() / latest.duration).coerceIn(0f, 1f) else 0f
+    }, onTogglePlayPause = viewModel::onTogglePlayPause,
+        onNext = viewModel.playerHandler::playNext, onPrevious = viewModel.playerHandler::playPrevious, onOpen = onExpand)
+
+}
+
+@Composable
+private fun FullPlayerHost(viewModel: LibraryViewModel, isDarkMode: Boolean, onFx: () -> Unit, onDismiss: () -> Unit) {
+    val state by viewModel.playerState.collectAsStateWithLifecycle()
+    val timer by viewModel.playerHandler.sleepTimerState.collectAsStateWithLifecycle()
+    val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    val song = state.currentSong
+    val queue by viewModel.playerHandler.queue.collectAsStateWithLifecycle()
+    val library by viewModel.songs.collectAsStateWithLifecycle()
+    FullPlayerSheet(library = library, onOpenFx = onFx, onEditQueue = viewModel.playerHandler::editQueue,
+        onSaveSession = viewModel.playerHandler::saveSession, isDarkMode = isDarkMode, playerState = state,
+        queue = queue, onPlayFromQueue = { viewModel.playerHandler.playSong(it, queue, state.isShuffleEnabled) },
+        currentTimerMinutes = timer.remainingMinutes, sleepTimerState = timer,
+        onStartTimer = viewModel.playerHandler::startSleepTimer,
+        onCancelTimer = viewModel.playerHandler::cancelSleepTimer,
+        isFavorite = song?.id in favorites, onToggleFavorite = { song?.let { viewModel.toggleFavorite(it.id) } },
+        onDismiss = onDismiss, onTogglePlayPause = viewModel::onTogglePlayPause,
+        onSeekTo = viewModel.playerHandler::seekTo, onNext = viewModel.playerHandler::playNext,
+        onPrevious = viewModel.playerHandler::playPrevious, onRewind = { viewModel.playerHandler.seekRewind() },
+        onForward = { viewModel.playerHandler.seekForward() }, onToggleShuffle = viewModel.playerHandler::toggleShuffle,
+        onRetry = viewModel.playerHandler::retryPlayback,
+        onCycleRepeat = viewModel.playerHandler::cycleRepeatMode,
+        inspectAudio = viewModel::inspectAudio,
+        onEditTags = { title, artist, album -> song?.let { viewModel.updateSongTags(it, title, artist, album) } })
 }
 
 @Composable
@@ -348,7 +237,7 @@ private fun MiniPlayerSongCover(song: Song) {
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(cachedCoverFile)
-                    .crossfade(true)
+                    .crossfade(LocalAppearance.current.motionEnabled)
                     .build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
@@ -358,7 +247,7 @@ private fun MiniPlayerSongCover(song: Song) {
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(song.albumArtUri)
-                    .crossfade(true)
+                    .crossfade(LocalAppearance.current.motionEnabled)
                     .build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),

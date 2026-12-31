@@ -1,5 +1,8 @@
 package com.example.comarleyaetheraudio.presentation.playlist
 
+import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
+
+import com.example.comarleyaetheraudio.ui.theme.appBackdropModifier
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,16 +11,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Collections
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +45,13 @@ import com.example.comarleyaetheraudio.domain.model.AudioPlayerState
 import com.example.comarleyaetheraudio.domain.model.Playlist
 import com.example.comarleyaetheraudio.domain.model.Song
 import java.io.File
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.comarleyaetheraudio.data.local.util.PlaylistArt
+import com.example.comarleyaetheraudio.presentation.components.PlaylistCover
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun PlaylistDetailScreen(
@@ -52,7 +64,8 @@ fun PlaylistDetailScreen(
     onAddSongsConfirmed: (List<Long>) -> Unit,
     onPlayAllClick: (Boolean) -> Unit,
     onSongClick: (Song) -> Unit,
-    onRemoveSongClick: (Song) -> Unit
+    onRemoveSongClick: (Song) -> Unit,
+    onPlayContext: ((Song, List<Song>, Boolean) -> Unit)? = null
 ) {
     BackHandler {
         onBackClick()
@@ -62,17 +75,47 @@ fun PlaylistDetailScreen(
     var expandedMenuSongId by remember { mutableStateOf<Long?>(null) }
     var showAddSongsDialog by remember { mutableStateOf(false) }
 
-    // ⚡ Estado de ordenamiento para las canciones de la playlist
-    var sortDescending by remember { mutableStateOf(false) }
-
-    val sortedPlaylistSongs = remember(playlist.songs, sortDescending) {
-        if (sortDescending) playlist.songs.sortedByDescending { it.id }
-        else playlist.songs
+    val scope = rememberCoroutineScope()
+    var coverMessage by remember(playlist.id) { mutableStateOf("") }
+    fun setCover(uri: android.net.Uri?) {
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { PlaylistArt.update(context, playlist.id, uri) }
+            coverMessage = if (ok) "" else "No se pudo leer la imagen. Se conservó la portada."
+        }
+    }
+    val choose = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) setCover(uri)
+    }
+    var query by remember(playlist.id) { mutableStateOf("") }
+    var alphabetic by remember(playlist.id) { mutableStateOf(false) }
+    val sortedPlaylistSongs = remember(playlist.songs, alphabetic, query) {
+        val term = query.trim()
+        val matches = if (term.isEmpty()) playlist.songs else playlist.songs.filter {
+            it.title.contains(term, true) || it.artist.contains(term, true) || it.album.contains(term, true)
+        }
+        if (alphabetic) matches.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }) else matches
+    }
+    fun move(song: Song, delta: Int) {
+        expandedMenuSongId = null
+        val ids = playlist.songs.map { it.id }.toMutableList()
+        val from = ids.indexOf(song.id)
+        if (from >= 0 && from + delta in ids.indices) {
+            ids.add(from + delta, ids.removeAt(from))
+            onAddSongsConfirmed(ids)
+        }
+    }
+    fun playVisible(shuffle: Boolean) {
+        if (onPlayContext == null) onPlayAllClick(shuffle)
+        else if (sortedPlaylistSongs.isNotEmpty()) {
+            val first = if (shuffle) sortedPlaylistSongs.random() else sortedPlaylistSongs.first()
+            onPlayContext(first, sortedPlaylistSongs, shuffle)
+        }
     }
 
-    val backgroundColor = if (isDarkMode) Color(0xFF09090B) else Color(0xFFFAFAFC)
-    val cardBgColor = if (isDarkMode) Color(0xFF141417) else Color(0xFFF1F1F5)
-    val textColor = if (isDarkMode) Color.White else Color(0xFF111111)
+    // This detail is layered on top of the library, so its scrim must end in an opaque color.
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val cardBgColor = MaterialTheme.colorScheme.surface
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     val isShuffleActive = playerState.isShuffleEnabled
 
@@ -81,8 +124,9 @@ fun PlaylistDetailScreen(
             val totalMs = playlist.songs.sumOf { it.duration }
             val hours = totalMs / (1000 * 60 * 60)
             val minutes = (totalMs % (1000 * 60 * 60)) / (1000 * 60)
-            if (hours > 0) "${playlist.songs.size} CANCIONES • ${hours}H ${minutes}M"
-            else "${playlist.songs.size} CANCIONES • ${minutes}M"
+            val count = if (playlist.songs.size == 1) "1 canción" else "${playlist.songs.size} canciones"
+            if (hours > 0) "$count · ${hours} h ${minutes} min"
+            else "$count · %d:%02d".format(minutes, totalMs / 1000 % 60)
         }
     }
 
@@ -90,6 +134,7 @@ fun PlaylistDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundColor)
+            .then(Modifier.appBackdropModifier())
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -99,54 +144,9 @@ fun PlaylistDetailScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(290.dp)
+                        .height(238.dp)
                 ) {
-                    val sampleSongs = remember(playlist.songs) { playlist.songs.take(4) }
-
-                    if (sampleSongs.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 20.dp, vertical = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                        ) {
-                            if (sampleSongs.size == 1) {
-                                HeaderMosaicTile(song = sampleSongs[0], modifier = Modifier.fillMaxSize())
-                            } else {
-                                Column(modifier = Modifier.fillMaxSize()) {
-                                    Row(modifier = Modifier.weight(1f)) {
-                                        HeaderMosaicTile(song = sampleSongs[0], modifier = Modifier.weight(1f).fillMaxHeight())
-                                        if (sampleSongs.size > 1) {
-                                            Spacer(modifier = Modifier.width(2.dp))
-                                            HeaderMosaicTile(song = sampleSongs[1], modifier = Modifier.weight(1f).fillMaxHeight())
-                                        }
-                                    }
-                                    if (sampleSongs.size > 2) {
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Row(modifier = Modifier.weight(1f)) {
-                                            HeaderMosaicTile(song = sampleSongs[2], modifier = Modifier.weight(1f).fillMaxHeight())
-                                            if (sampleSongs.size > 3) {
-                                                Spacer(modifier = Modifier.width(2.dp))
-                                                HeaderMosaicTile(song = sampleSongs[3], modifier = Modifier.weight(1f).fillMaxHeight())
-                                            } else {
-                                                Spacer(modifier = Modifier.weight(1f))
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        AsyncImage(
-                            model = ImageRequest.Builder(context)
-                                .data("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1000&auto=format&fit=crop")
-                                .crossfade(true)
-                                .build(),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
+                    PlaylistCover(playlist, Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp))
 
                     Box(
                         modifier = Modifier
@@ -171,7 +171,7 @@ fun PlaylistDetailScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = playlist.name.uppercase(),
+                        text = playlist.name,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Black,
                             fontSize = 22.sp
@@ -194,7 +194,7 @@ fun PlaylistDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     // ⚡ Botón de ordenamiento en la playlist
-                    TextButton(onClick = { sortDescending = !sortDescending }) {
+                    TextButton(onClick = { alphabetic = !alphabetic }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Sort,
                             contentDescription = null,
@@ -203,7 +203,7 @@ fun PlaylistDetailScreen(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = if (sortDescending) "Más Recientes Primero" else "Orden Original",
+                            text = if (alphabetic) "Título A–Z" else "Orden de la playlist",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -216,46 +216,46 @@ fun PlaylistDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Button(
-                            onClick = { onPlayAllClick(true) },
+                            onClick = { playVisible(true) },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(46.dp),
+                                .heightIn(min = 48.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isShuffleActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.20f) else (if (isDarkMode) Color(0xFF1E1E22) else Color(0xFFE8E8ED)),
+                                containerColor = if (isShuffleActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                 contentColor = if (isShuffleActive) MaterialTheme.colorScheme.primary else textColor
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Icon(
-                                Icons.Default.Shuffle,
+                                SoundFlowIcons.Shuffle,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                                 tint = if (isShuffleActive) MaterialTheme.colorScheme.primary else textColor
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("SHUFFLE", fontWeight = FontWeight.Bold)
+                            Text("Aleatorio", fontWeight = FontWeight.Bold)
                         }
 
                         Button(
-                            onClick = { onPlayAllClick(false) },
+                            onClick = { playVisible(false) },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(46.dp)
+                                .heightIn(min = 48.dp)
                                 .shadow(
                                     elevation = 6.dp,
                                     shape = RoundedCornerShape(12.dp),
-                                    ambientColor = Color(0xFFBB86FC),
-                                    spotColor = Color(0xFFBB86FC)
+                                    ambientColor = MaterialTheme.colorScheme.primary,
+                                    spotColor = MaterialTheme.colorScheme.primary
                                 ),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDarkMode) Color.White else MaterialTheme.colorScheme.primary,
-                                contentColor = if (isDarkMode) Color.Black else Color.White
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(SoundFlowIcons.Play, contentDescription = null, modifier = Modifier.size(20.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("PLAY", fontWeight = FontWeight.Black)
+                            Text("Reproducir", fontWeight = FontWeight.Black)
                         }
                     }
 
@@ -263,18 +263,31 @@ fun PlaylistDetailScreen(
                 }
             }
 
-            // ⚡ Usando la lista ordenada
+            item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    Row {
+                        TextButton({ choose.launch("image/*") }, Modifier.weight(1f)) { Text("Elegir portada") }
+                        TextButton({ setCover(null) }, Modifier.weight(1f)) { Text("Usar mosaico") }
+                    }
+                    if (coverMessage.isNotBlank()) Text(coverMessage, color = MaterialTheme.colorScheme.error)
+                    if (playlist.songs.isEmpty()) Text("Tu playlist está vacía. Pulsa + para añadir música.")
+                    else OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
+                        label = { Text("Buscar en la playlist") }, singleLine = true, shape = MaterialTheme.shapes.large)
+                    if (playlist.songs.isNotEmpty() && sortedPlaylistSongs.isEmpty()) Text("Sin coincidencias")
+                    Spacer(Modifier.height(10.dp))
+                }
+            }
             items(sortedPlaylistSongs, key = { it.id }) { song ->
                 val isCurrentPlaying = playerState.currentSong?.id == song.id
                 val isFavorite = favoriteIds.contains(song.id)
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = if (isCurrentPlaying) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else cardBgColor,
+                    color = if (isCurrentPlaying) MaterialTheme.colorScheme.primaryContainer else cardBgColor,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 6.dp, vertical = 3.dp)
-                        .clickable { onSongClick(song) }
+                        .clickable { if (onPlayContext != null) onPlayContext(song, sortedPlaylistSongs, false) else onSongClick(song) }
                 ) {
                     Row(
                         modifier = Modifier
@@ -290,7 +303,7 @@ fun PlaylistDetailScreen(
                             Text(
                                 text = song.title,
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = if (isCurrentPlaying) MaterialTheme.colorScheme.primary else textColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -305,17 +318,23 @@ fun PlaylistDetailScreen(
                         }
 
                         if (isFavorite) {
-                            Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp).padding(end = 6.dp))
+                            Icon(SoundFlowIcons.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp).padding(end = 6.dp))
                         }
 
                         Box {
                             IconButton(onClick = { expandedMenuSongId = song.id }) {
-                                Icon(Icons.Default.MoreVert, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(SoundFlowIcons.More, contentDescription = "Opciones de ${song.title}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             DropdownMenu(
                                 expanded = expandedMenuSongId == song.id,
                                 onDismissRequest = { expandedMenuSongId = null }
                             ) {
+                                if (!alphabetic && query.isBlank()) {
+                                    if (song != playlist.songs.firstOrNull())
+                                        DropdownMenuItem({ Text("Subir una posición") }, { move(song, -1) })
+                                    if (song != playlist.songs.lastOrNull())
+                                        DropdownMenuItem({ Text("Bajar una posición") }, { move(song, 1) })
+                                }
                                 DropdownMenuItem(
                                     text = { Text("Eliminar de la playlist") },
                                     onClick = {
@@ -342,7 +361,7 @@ fun PlaylistDetailScreen(
                 onClick = onBackClick,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(backgroundColor.copy(alpha = 0.7f))
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = textColor)
             }
@@ -352,18 +371,9 @@ fun PlaylistDetailScreen(
                     onClick = { showAddSongsDialog = true },
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(backgroundColor.copy(alpha = 0.7f))
+                        .background(MaterialTheme.colorScheme.surface)
                 ) {
-                    Icon(Icons.Default.Collections, contentDescription = "Modificar Fotos", tint = MaterialTheme.colorScheme.primary)
-                }
-
-                IconButton(
-                    onClick = { showAddSongsDialog = true },
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(backgroundColor.copy(alpha = 0.7f))
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Añadir más", tint = textColor)
+                    Icon(Icons.Rounded.Add, contentDescription = "Añadir más", tint = textColor)
                 }
             }
         }
@@ -381,34 +391,6 @@ fun PlaylistDetailScreen(
             )
         }
     }
-}
-
-@Composable
-private fun HeaderMosaicTile(
-    song: Song,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    var cachedCoverFile by remember(song.id) { mutableStateOf<File?>(null) }
-
-    LaunchedEffect(song.id) {
-        cachedCoverFile = CoverCacheManager.getOrFetchCover(
-            context = context,
-            songId = song.id,
-            uri = song.albumArtUri,
-            path = song.path
-        )
-    }
-
-    AsyncImage(
-        model = ImageRequest.Builder(context)
-            .data(cachedCoverFile ?: song.albumArtUri)
-            .crossfade(true)
-            .build(),
-        contentDescription = null,
-        modifier = modifier,
-        contentScale = ContentScale.Crop
-    )
 }
 
 @Composable
@@ -439,7 +421,7 @@ private fun PlaylistSongCover(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(cachedCoverFile)
-                    .crossfade(true)
+                    .crossfade(LocalAppearance.current.motionEnabled)
                     .build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
@@ -449,7 +431,7 @@ private fun PlaylistSongCover(
             AsyncImage(
                 model = ImageRequest.Builder(context)
                     .data(song.albumArtUri)
-                    .crossfade(true)
+                    .crossfade(LocalAppearance.current.motionEnabled)
                     .build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
@@ -457,7 +439,7 @@ private fun PlaylistSongCover(
             )
         } else {
             Icon(
-                imageVector = Icons.Default.MusicNote,
+                imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
             )

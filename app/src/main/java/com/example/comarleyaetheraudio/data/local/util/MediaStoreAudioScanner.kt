@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.data.local.util
 
+import androidx.core.net.toUri
 import android.content.ContentUris
 import android.content.Context
 import android.media.MediaMetadataRetriever
@@ -80,16 +81,14 @@ class MediaStoreAudioScanner(private val context: Context) {
 
                 // URI de la carátula del álbum
                 val albumArtUri: Uri = ContentUris.withAppendedId(
-                    Uri.parse("content://media/external/audio/albumart"),
+                    "content://media/external/audio/albumart".toUri(),
                     albumId
                 )
 
-                // Extraemos Bitrate y SampleRate para evaluar calidad Hi-Res
+                // Metadatos del archivo; no certifican la salida ni su resolución.
                 val (bitrate, sampleRate) = extractAudioMetadata(context, contentUri)
 
-                // Criterio Hi-Res: Formato lossless (FLAC/WAV) o Frecuencia de Muestreo > 48kHz o Bitrate > 1411 kbps
-                val isLosslessFormat = mimeType.contains("flac", ignoreCase = true) || mimeType.contains("wav", ignoreCase = true)
-                val isHiResQuality = isLosslessFormat || sampleRate >= 48000 || bitrate > 1411
+                val isHiResQuality = false // Falta profundidad de bits de la fuente.
 
                 songList.add(
                     Song(
@@ -125,7 +124,8 @@ class MediaStoreAudioScanner(private val context: Context) {
         try {
             retriever.setDataSource(context, uri)
             val bitrateStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)
-            val sampleRateStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)
+            val sampleRateStr = if (android.os.Build.VERSION.SDK_INT >= 31)
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_SAMPLERATE) else null
 
             if (!bitrateStr.isNullOrEmpty()) {
                 bitrate = bitrateStr.toInt() / 1000 // Convertir a kbps

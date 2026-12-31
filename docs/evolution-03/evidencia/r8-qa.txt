@@ -1,0 +1,5 @@
+204 entradas del archivo sin firmar con SHA-256 idéntico en la copia de ensayo.
+Adiciones por firma de prueba
+META-INF/ANDROIDD.RSA
+META-INF/ANDROIDD.SF
+META-INF/MANIFEST.MF

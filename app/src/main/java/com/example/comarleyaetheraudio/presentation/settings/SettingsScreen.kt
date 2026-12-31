@@ -1,132 +1,130 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Equalizer
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
+import com.example.comarleyaetheraudio.BuildConfig
+import com.example.comarleyaetheraudio.presentation.components.SettingsActionCard
+import com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import com.example.comarleyaetheraudio.domain.model.NetworkFeature
+import com.example.comarleyaetheraudio.data.remote.GitHubUpdateChecker
+import com.example.comarleyaetheraudio.presentation.components.dialogs.UpdateAvailableDialog
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onNavigateToAudioFx: () -> Unit
+    onNavigateToAudioFx: () -> Unit,
+    onNavigateToAppearance: () -> Unit = {},
+    onBack: () -> Unit = {},
+    onNetworkFeature: (NetworkFeature, Boolean) -> Unit = { _, _ -> },
+    onUpdateViewed: suspend (String) -> Unit = {}
 ) {
-    var showAboutDialog by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(20.dp)
-    ) {
-        Text(
-            text = "Configuración Avanzada",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 20.dp)
-        )
-
-        // SECCIÓN: MOTOR DE AUDIO Y FRECUENCIAS
-        Text(
-            text = "Procesamiento de Audio",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onNavigateToAudioFx() },
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-        ) {
-            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Equalizer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
-                    Text("Panel Ecualizador & DSP", fontWeight = FontWeight.Bold)
-                    Text("Efectos de sonido de baja latencia", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    var showAbout by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var updateInfo by remember { mutableStateOf<GitHubUpdateChecker.UpdateInfo?>(null) }
+    var updateMessage by remember { mutableStateOf<String?>(null) }
+    val network = LocalNetworkSettings.current
+    Column(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor())
+        .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
+            Text("Ajustes", style = MaterialTheme.typography.headlineMedium)
+        }
+        Text("Personalización y reproducción", style = MaterialTheme.typography.titleMedium)
+        SettingsActionCard("Apariencia", "Paletas, modo oscuro y efectos visuales", Icons.Rounded.Palette, onNavigateToAppearance)
+        SettingsActionCard("Ecualizador y perfiles", "Ecualizador, graves y espacialidad", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
+        val sessions = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("session", 0)
+        var restore by remember { mutableStateOf(sessions.getBoolean("auto", false)) }
+        NetworkToggle("Recuperar la cola al abrir", "Recuerda el orden y la posición en este dispositivo. Se recupera en pausa. Al desactivar se borra la copia automática.", restore) { enabled ->
+            restore = enabled
+            scope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                synchronized(sessions) {
+                    val edit = sessions.edit().putBoolean("auto", enabled)
+                    if (!enabled) edit.remove("checkpoint")
+                    edit.apply()
+                }
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // SECCIÓN: RENDIMIENTO Y CACHÉ
-        Text(
-            text = "Rendimiento y Almacenamiento",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-        ) {
-            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Memory, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
-                    Text("Caché en Memoria RAM Activo", fontWeight = FontWeight.Bold)
-                    Text("Asignación dinámica de 500 MB para imágenes a 120 FPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LauncherIconPreference()
+        Text("Privacidad y servicios en línea", style = MaterialTheme.typography.titleMedium)
+        Text("La música se reproduce localmente. Estas consultas opcionales envían el nombre del artista, el título o datos normales de conexión al proveedor indicado. No suben tus archivos de audio.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        NetworkToggle("Imágenes de artistas", "Deezer: nombre del artista. Al desactivar se conserva la caché local.", network.artistImages) {
+            onNetworkFeature(NetworkFeature.ARTIST_IMAGES, it)
+        }
+        NetworkToggle("Buscar letras en línea", "LRCLIB: título y artista. Las letras locales siguen disponibles.", network.lyrics) {
+            onNetworkFeature(NetworkFeature.LYRICS, it)
+        }
+        NetworkToggle("Comprobar actualizaciones", "GitHub: consulta de versiones, sin instalación automática.", network.updates) {
+            onNetworkFeature(NetworkFeature.UPDATES, it)
+        }
+        OutlinedButton(enabled = network.updates && !checking, onClick = {
+            scope.launch {
+                checking = true
+                updateMessage = null
+                try {
+                    val info = GitHubUpdateChecker.checkForUpdates(throwOnError = true)
+                    if (info?.hasUpdate == true) {
+                        onUpdateViewed(info.latestVersionName)
+                        updateInfo = info
+                    }
+                    else updateMessage = "No hay una versión estable más reciente publicada."
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { updateMessage = "No se pudo consultar GitHub. Comprueba tu conexión e inténtalo de nuevo." }
+                finally { checking = false }
+            }
+        }) { Text(if (checking) "Comprobando…" else "Buscar actualización ahora") }
+        updateMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        BackupPanel()
+        Text("Almacenamiento", style = MaterialTheme.typography.titleMedium)
+        SoundFlowPanel(Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Icon(Icons.Rounded.Storage, null, tint = MaterialTheme.colorScheme.primary)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Caché de portadas", style = MaterialTheme.typography.titleSmall)
+                    Text("Miniaturas en disco: límite de 500 MB. Imágenes de artistas: 32 MiB. Memoria de imágenes administrada por Coil.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // SECCIÓN: INFORMACIÓN DE LA APLICACIÓN
-        Text(
-            text = "Sistema",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { showAboutDialog = true },
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-        ) {
-            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(14.dp))
-                Column {
-                    Text("Acerca de SoundFlow", fontWeight = FontWeight.Bold)
-                    Text("Versión 3.0.0 Estabilidad Premium", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
+        Text("Acerca de", style = MaterialTheme.typography.titleMedium)
+        SettingsActionCard("SoundFlow ${BuildConfig.VERSION_NAME}", "Información de la aplicación", Icons.Rounded.Info) { showAbout = true }
     }
+    if (network.updates) updateInfo?.let { info ->
+        UpdateAvailableDialog(info) { updateInfo = null }
+    }
+    if (showAbout) AlertDialog(onDismissRequest = { showAbout = false }, title = { Text("SoundFlow ${BuildConfig.VERSION_NAME}") },
+        icon = { CadenciaMark(Modifier.size(64.dp)) },
+        text = { Text("Música local con Media3. El inspector usa SoundFlow Core y RustFFT para analizar fragmentos en este dispositivo.") },
+        confirmButton = { TextButton({ showAbout = false }) { Text("Entendido") } })
+}
 
-    if (showAboutDialog) {
-        AlertDialog(
-            onDismissRequest = { showAboutDialog = false },
-            title = { Text("SoundFlow v3.0 Staging") },
-            text = {
-                Text("Reproductor de audio nativo optimizado con arquitectura de bajo consumo, caché LRU de 2 niveles y motor gráfico Jetpack Compose.")
-            },
-            confirmButton = {
-                TextButton(onClick = { showAboutDialog = false }) {
-                    Text("Entendido")
-                }
+@Composable
+private fun NetworkToggle(title: String, detail: String, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Card {
+        Row(Modifier.fillMaxWidth().toggleable(enabled, role = Role.Switch, onValueChange = onChange)
+            .padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        )
+            Switch(enabled, onCheckedChange = null)
+        }
     }
 }

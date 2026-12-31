@@ -1,6 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "2.2.0",
-  "apkUrl": "https://github.com/arleyjesus/SoundFlow/releases/download/v2.2.0/app-debug.apk",
-  "changelog": "• Color Dinámico extraído de la carátula (Palette API)\n• Visualizador de espectro audio-reactivo en tiempo real\n• Renderizado optimizado a 120 FPS"
+  "versionCode": 46,
+  "versionName": "4.1.1",
+  "apkUrl": "https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.1/SoundFlow-4.1.1.apk",
+  "changelog": "Candidata de revisión. El actualizador solo consume GitHub Releases publicadas.",
+  "status": "draft"
 }

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoundFlow · Los cuatro estilos en Android</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#11213a;background:linear-gradient(107deg,#f9fbff 20%,#e4effa 65%,#cbe0f3);font:16px/1.45 "Segoe UI",sans-serif}
+body.oscuro{color:#eaf5ff;background:linear-gradient(120deg,#0b1220 30%,#142640 76%,#223958)}
+body.oled{color:#f5f6ff;background:#000}main{width:min(1420px,94%);margin:0 auto;padding:24px 0 40px}header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}header{border-bottom:1px solid #849ebc77;padding-bottom:16px}h1{font-size:clamp(28px,3.6vw,55px);letter-spacing:-.045em;line-height:1.06;margin:.42em 0}h2{font-size:22px;margin:0 0 10px;letter-spacing:-.5px}a{color:inherit;text-underline-offset:4px}.eyebrow{font:600 13px 'Segoe UI',sans-serif;letter-spacing:.12em;text-transform:uppercase}.row{padding:12px 0 0}nav{gap:4px;padding:4px;border:1px solid #95a5c680;border-radius:18px}button{font:600 16px 'Segoe UI',sans-serif;min-width:82px;min-height:48px;background:none;border:none;color:inherit;cursor:pointer;border-radius:14px}button[aria-pressed=true]{background:#102441;color:white}.oscuro button[aria-pressed=true],.oled button[aria-pressed=true]{background:#c8c4ff;color:#0b1636}
+:focus-visible{outline:3px solid #eb8839;outline-offset:4px}section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(15px,2vw,32px);margin-top:24px}img{display:block;width:100%;aspect-ratio:900/1950;border-radius:18px;box-shadow:0 12px 28px #031b3b19;outline:1px solid #93a3bb50}article a{display:block;border-radius:18px}article p{font-size:15px}p{max-width:900px}footer{border-top:1px solid #849ebc77;margin-top:22px;padding-top:12px}
+@media(max-width:850px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:440px){section{grid-template-columns:minmax(0,1fr)}main{width:90%}header{gap:10px}nav{width:100%}button{flex:1}}
+</style>
+<main><header><strong>SoundFlow &nbsp; / &nbsp; 4.1</strong><span class="eyebrow">Android 35 · APK JNI · 44</span><a href="../prototipos/index.html">Explorar los prototipos</a></header>
+<div class="row"><h1>Una pista, cuatro estilos</h1><nav aria-label="Tema de las capturas"><button aria-pressed="true" data-mode="oscuro">Oscuro</button><button aria-pressed="false" data-mode="claro">Claro</button><button aria-pressed="false" data-mode="oled">OLED</button></nav></div>
+<p>«Umbral» de Domo en pausa a los 14 segundos. Elige un tema y abre una captura para ampliarla. Las doce imágenes son del mismo reproductor nativo en el emulador de laboratorio.</p>
+<section><article data-style="flow"><h2>Flow</h2><a href="flow-oscuro.png"><img src="flow-oscuro.png" alt="Flow · oscuro"></a><p>La portada ocupa el primer plano. Los reflejos acompañan al color de la imagen y la onda indica actividad.</p></article>
+<article data-style="hifi"><h2>Hi-Fi</h2><a href="hifi-oscuro.png"><img src="hifi-oscuro.png" alt="Hi-Fi · oscuro"></a><p>El disco circular deja aire entre el título y el transporte. Se retira la onda de actividad.</p></article>
+<article data-style="studio"><h2>Studio</h2><a href="studio-oscuro.png"><img src="studio-oscuro.png" alt="Studio · oscuro"></a><p>La portada se reduce para dar espacio a los datos del archivo. La frecuencia corresponde a la fuente.</p></article>
+<article data-style="original"><h2>Original</h2><a href="original-oscuro.png"><img src="original-oscuro.png" alt="Original · oscuro"></a><p>Conserva la distribución clásica y retira las facetas. Comparte los iconos y los ajustes de accesibilidad de 4.1.</p></article></section>
+<footer><div role="status" id="tone"></div><p>En el APK, abre Perfil → Apariencia para elegir el estilo. En Perfil puedes cambiar el modo oscuro. Activa Negro OLED en Apariencia para apagar los reflejos en modo oscuro. La portada, la pista, la cola y Media3 se comparten entre estilos.</p></footer>
+</main>
+<script>
+const notes={oscuro:'Oscuro · El prisma destaca detrás de la carátula en los tres estilos nuevos.',claro:'Claro · La refracción es tenue y el transporte gana contraste con azul oscuro.',oled:'OLED · Se desactivan las facetas y el fondo personalizado. Se conserva la sombra de la carátula.'}
+function select(mode){
+ document.body.className=mode
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
+ document.querySelectorAll('article').forEach(a=>{const path=a.dataset.style+'-'+mode+'.png',img=a.querySelector('img');img.src=path;img.alt=a.querySelector('h2').textContent+' · '+mode;a.querySelector('a').href=path})
+ document.getElementById('tone').textContent=notes[mode]
+}
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>select(b.dataset.mode)))
+select('oscuro')
+</script></html>

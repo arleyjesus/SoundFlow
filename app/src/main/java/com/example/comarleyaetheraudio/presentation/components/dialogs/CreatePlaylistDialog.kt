@@ -8,8 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.comarleyaetheraudio.ui.theme.ElectricPurple
-import com.example.comarleyaetheraudio.ui.theme.LightLavender
 
 @Composable
 fun CreatePlaylistDialog(
@@ -32,12 +30,12 @@ fun CreatePlaylistDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Nombre de la lista", color = LightLavender) },
+                label = { Text("Nombre de la lista", color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = ElectricPurple,
-                    unfocusedBorderColor = Color.Gray,
-                    focusedLabelColor = ElectricPurple
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary
                 ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -45,20 +43,21 @@ fun CreatePlaylistDialog(
         },
         confirmButton = {
             Button(
+                enabled = name.isNotBlank(),
                 onClick = {
                     if (name.isNotBlank()) {
                         onCreate(name)
                         onDismiss()
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = ElectricPurple)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Crear", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Crear", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar", color = Color.Gray)
+                Text("Cancelar", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     )

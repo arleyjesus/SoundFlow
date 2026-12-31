@@ -1,0 +1,14 @@
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 6289
+WaitTime: 6301
+Complete
+Starting: Intent { cmp=com.example.comarleyaetheraudio/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.example.comarleyaetheraudio/.MainActivity
+TotalTime: 3846
+WaitTime: 3859
+Complete

@@ -1,0 +1,27 @@
+--- a/app/src/main/java/com/example/comarleyaetheraudio/presentation/components/common/EqualizerBars.kt
++++ b/app/src/main/java/com/example/comarleyaetheraudio/presentation/components/common/EqualizerBars.kt
+@@ -47,3 +47,3 @@
+     } else {
+-        listOf(0.45f, 0.8f, 0.6f).map { mutableStateOf(it) }
++        androidx.compose.runtime.remember { listOf(0.45f, 0.8f, 0.6f).map { mutableStateOf(it) } }
+     }
+--- a/app/src/androidTest/java/com/example/comarleyaetheraudio/data/FolderIntegrityTest.kt
++++ b/app/src/androidTest/java/com/example/comarleyaetheraudio/data/FolderIntegrityTest.kt
+@@ -29,3 +29,3 @@
+     @Before
+-    fun setUp() = runBlocking {
++    fun setUp(): Unit = runBlocking {
+         library = RoomTestLibrary()
+--- a/app/src/androidTest/java/com/example/comarleyaetheraudio/presentation/LibrarySongOptionsTest.kt
++++ b/app/src/androidTest/java/com/example/comarleyaetheraudio/presentation/LibrarySongOptionsTest.kt
+@@ -125,3 +125,3 @@
+         compose.onNode(
+-            hasContentDescription("Opciones") and hasAnyAncestor(hasTestTag("library_song_$songId")),
++            hasContentDescription("Opciones de Mismo titulo") and hasAnyAncestor(hasTestTag("library_song_$songId")),
+             useUnmergedTree = true
+--- a/app/src/androidTest/java/com/example/comarleyaetheraudio/presentation/PlaybackControlsTest.kt
++++ b/app/src/androidTest/java/com/example/comarleyaetheraudio/presentation/PlaybackControlsTest.kt
+@@ -69,2 +69,3 @@
+         }
++        compose.mainClock.advanceTimeBy(500L)
+         compose.onNodeWithText("Preparando audio…").assertExists()

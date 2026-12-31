@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoundFlow 4.1.1 · Revisión de entrega</title>
+<link rel="icon" href="../brand/cadencia/soundflow.svg">
+<style>
+:root{color-scheme:dark;--paper:#0c0c14;--ink:#faf8ff;--sub:#c1bfd4;--lilac:#c8acff;--line:#ffffff22;--mint:#8fefd2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.3rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+a{color:var(--lilac);text-decoration:none}
+a:hover{text-decoration:underline}
+button,a{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{width:min(1170px,91%);margin:auto}
+header,.row,nav,.actions,.pills{display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap}
+header{justify-content:space-between;min-height:82px;padding:14px 0}
+.logo{display:flex;align-items:center;font-size:1.48rem;font-weight:700;color:white;letter-spacing:-1px;gap:10px}
+.logo img{width:43px}
+nav{font-size:.94rem;gap:clamp(13px,2.6vw,38px)}
+nav a{color:var(--sub)}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 36%,#253d60 0,transparent 49%),radial-gradient(ellipse at 55% 100%,#352044 0,transparent 50%),linear-gradient(115deg,#13121f,#141428);border-block:1px solid var(--line)}
+.hero:before,.hero:after{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1}
+.hero:before{background:linear-gradient(120deg,transparent 42%,#ad8bf533 57%,transparent 63%,#87ddff36 80%,#fff2);clip-path:polygon(83% 0,100% 93%,42% 84%)}
+.hero:after{background:linear-gradient(166deg,transparent 49.75%,#fddeff60 49.92%,#b4b0ff30 50%,#83f3ff1a 50.5%,transparent 51%),linear-gradient(112deg, transparent 60%,#bfc9ff22 60.1%,transparent 65%);mask-image:linear-gradient(90deg,transparent 25%,black 88%)}
+.intro{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;min-height:550px}
+.copy{padding:54px 0}
+.kicker{font-weight:650;letter-spacing:.145em;text-transform:uppercase;font-size:.75rem;color:var(--lilac)}
+.status{display:flex;align-items:center;gap:10px}
+.status:before{content:"";width:8px;height:8px;background:var(--mint);border-radius:50%;box-shadow:0 0 15px #8fefd280}
+h1,h2,h3,p,figure,dl{margin:0}
+h1,h2,h3{font-weight:650;line-height:1.08;letter-spacing:-.055em}
+h1{font-size:clamp(3.35rem,6.7vw,6.1rem);margin:22px 0}
+h1 span{display:block;background:linear-gradient(92deg,#ae87ff,#ffb3d5 80%);background-clip:text;color:transparent}
+h2{font-size:clamp(2.1rem,4.5vw,3.6rem);margin:9px 0 15px}
+h3{font-size:1.43rem;letter-spacing:-.025em;margin-bottom:12px}
+p{color:var(--sub);max-width:67ch}
+.lead{font-size:clamp(1rem,1.45vw,1.23rem);max-width:46ch}
+.actions{margin-top:28px;gap:12px}
+.actions a,.pills button{display:inline-flex;align-items:center;justify-content:center;border-radius:35px;min-height:46px;padding:10px 21px;border:1px solid #ffffff39;font-size:.94rem;font-weight:600;color:var(--ink)}
+.actions a:hover,.pills button:hover{background:#ffffff16;text-decoration:none}
+.actions a.primary,.pills button[aria-pressed=true]{background:#e5d6ff;color:#20122d}
+.duo{position:relative;height:100%;min-height:510px}
+.duo img{position:absolute;width:clamp(172px,18vw,245px);border-radius:clamp(22px,2.7vw,36px);border:4px solid #292636;outline:1px solid #c4b5e388;box-shadow:0 24px 52px #08051a87;left:46%;top:10%;transform:rotate(7deg)}
+.duo img:last-child{left:8%;top:6%;transform:rotate(-6deg)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stat{padding:30px 12px 32px 0}
+.stat b{display:block;font-weight:600;font-variant-numeric:tabular-nums;font-size:clamp(1.7rem,3.5vw,2.7rem);letter-spacing:-.045em}
+small,figcaption{font-size:.89rem;color:var(--sub)}
+section{padding:62px 0;border-bottom:1px solid var(--line)}
+.pills{gap:9px;margin:24px 0}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,3vw,43px)}
+figure button{display:block;padding:0;width:100%}
+figure img{display:block;border:1px solid #514b62;border-radius:22px;width:100%}
+figure button:hover img{border-color:var(--lilac)}
+figcaption{padding-top:12px}
+figcaption b{color:var(--ink);display:block;font-size:1.05rem}
+#brand img{width:100%;display:block;border-radius:18px;margin-top:26px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(25px,6vw,75px)}
+.check{padding:24px 0;border-top:1px solid var(--line)}
+.check:first-child{padding-top:8px;border:0}
+.check strong{color:var(--mint)}
+dl{padding:24px;border:1px solid var(--line);border-radius:18px;background:#171724}
+dt{font-weight:600;color:var(--ink)}
+dd{margin:7px 0 18px;overflow-wrap:anywhere;color:var(--sub)}
+dd:last-child{margin-bottom:0}
+code{font: .88rem/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.links{display:flex;gap:20px;flex-wrap:wrap;padding:26px 0 0}
+footer{padding:25px 0 45px}
+dialog{padding:0;border:1px solid #524965;background:#141421;border-radius:22px;max-height:98vh;max-width:96vw}
+dialog::backdrop{background:#020108ed}
+dialog img{display:block;max-height:81vh;max-width:94vw;margin:auto}
+dialog div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 18px}
+dialog button{min-height:44px;color:var(--lilac)}
+@media(max-width:900px){.intro{min-height:470px}.duo{min-height:420px}.duo img{left:41%;top:18%}.duo img:last-child{left:0;top:12%}.copy{padding:36px 0}.stats{grid-template-columns:1fr 1fr}.stat{padding:18px 6px}.gallery{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.intro,.split{grid-template-columns:1fr}.duo{min-height:clamp(310px,89vw,396px);margin:auto;width:min(88vw,400px)}.duo img{width:53%;left:44%;top:7%}.duo img:last-child{top:1%;left:5%}nav{gap:16px;font-size:.85rem}.actions a,.pills button{padding:9px 15px}.copy{padding-bottom:25px}section{padding:39px 0}.gallery img{border-radius:15px}h1{font-size:clamp(2.95rem,13vw,5rem)}.status{font-size:.66rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="logo" href="#inicio"><img src="../brand/cadencia/soundflow.svg" alt="">SoundFlow</a><nav aria-label="Entrega"><a href="#recorrido">Recorrido</a><a href="#brand">Cadencia</a><a href="#datos">Migración</a><a href="#archivos">Entrega</a></nav></header>
+<main id="inicio">
+<div class="hero"><div class="wrap intro">
+<div class="copy"><div class="kicker status">Código 46 · Firmada · En revisión</div>
+<h1>SoundFlow <span>4.1.1</span></h1>
+<p class="lead">Cadencia recupera la doble curva de SoundFlow. Elige el icono de inicio, ordena tus playlists y vuelve a la última canción en pausa.</p>
+<div class="actions"><a class="primary" href="#recorrido">Ver la aplicación ↓</a><a href="#archivos">Revisar entrega</a></div></div>
+<div class="duo" aria-hidden="true"><img src="capturas/claro411.webp" alt=""><img src="capturas/flow411.webp" alt=""></div>
+</div></div>
+<div class="wrap">
+<div class="stats"><div class="stat"><b>5,59 MB</b><small>APK universal firmado</small></div><div class="stat"><b>176</b><small>Pruebas JVM aprobadas</small></div><div class="stat"><b>85 + 85</b><small>Instrumentación · API 24 y 35</small></div><div class="stat"><b>4 ABI</b><small>Rust Core · páginas de 16 KiB</small></div></div>
+<section id="recorrido"><div class="kicker">01 / Capturas de Android</div><h2>Una cola, cuatro estilos</h2><p>Explora las capturas de la versión firmada. Pulsa una imagen para ampliarla.</p>
+<div class="pills" id="tabs" role="group" aria-label="Elegir recorrido"></div>
+<div class="gallery" aria-live="polite" id="galeria"></div>
+<noscript>Activa JavaScript para usar la galería o abre <a href="PRUEBAS.md">el informe de pruebas</a>.</noscript>
+</section>
+<section id="brand"><div class="kicker">02 / Identidad aprobada</div><h2>Cadencia</h2>
+<p>Dos oscilaciones a la izquierda. La S, el doble trazo y la salida derecha permanecen intactos. El icono del lanzador se cambia desde Perfil → Ajustes → Icono de la aplicación.</p>
+<a href="../brand/cadencia/definitiva.png"><img src="../brand/cadencia/definitiva.png" alt="Comparación entre la marca histórica, A2 y Cadencia refinada"></a>
+</section>
+<section id="datos" class="split"><div><div class="kicker">03 / Actualización</div><h2>Qué se conservó</h2>
+<p>Las pruebas se realizaron sobre instalaciones existentes en emuladores aislados. Se usaron el APK firmado y pistas sintéticas. El teléfono del propietario permanece intacto.</p>
+<div class="links"><a href="PRUEBAS.md">Informe de pruebas ↗</a><a href="validacion.json">Datos de control ↗</a></div></div>
+<div><div class="check"><h3>4.0.1 y 4.1.0 → 4.1.1</h3><p><strong>Android 35.</strong> En cada catálogo se conservaron seis pistas, dos favoritos, tres vínculos de playlist, historial y acceso a la carpeta. Solo cambió el aviso de versión.</p></div>
+<div class="check"><h3>Tras reiniciar</h3><p>Se mantuvieron el orden manual, el perfil A y un único icono de inicio. La cola volvió en pausa en 00:40. La sesión guardada en 4.1.0 se recuperó en 00:08.</p></div>
+<div class="check"><h3>Android 37 · 16 KiB</h3><p>Desde 4.1.0 se mantuvieron la instalación y el permiso. Rust midió un fragmento de 743 ms. Sin cierres registrados en los cortes de prueba.</p></div></div>
+</section>
+<section class="split" id="archivos"><div><div class="kicker">04 / Distribución</div><h2>Lista para revisión</h2>
+<p>El borrador contiene un solo APK. La última versión estable comprobada sigue siendo 4.0.1. La integración, la etiqueta y la prueba pública del actualizador esperan autorización.</p>
+<div class="actions"><a class="primary" href="validacion.json">Ver controles</a><a href="https://github.com/arleyjesus/SoundFlow/tree/release/4.1.1">Código fuente ↗</a></div>
+<div class="links"><a href="DISTRIBUCION.md">Actualizador y firma</a><a href="INGENIERIA.md">Rust Core</a><a href="ALMACENAMIENTO.md">Almacenamiento</a><a href="CAMBIOS.md">Cambios</a></div>
+</div><dl><dt>SHA-256 del APK</dt><dd><code>104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12</code></dd><dt>Certificado histórico · SHA-256</dt><dd><code>31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b</code></dd><dt>Código de aplicación</dt><dd><a href="https://github.com/arleyjesus/SoundFlow/commit/ac651ef62b6e938d6738928ce6a04b04785d7e34">ac651ef · release/4.1.1 ↗</a></dd></dl></section>
+<footer><small>Lint · 0 errores y 39 advertencias por variante. Quedan pendientes las comprobaciones con ARM físico, Bluetooth, autonomía y TalkBack manual. No se ha publicado esta versión.</small></footer>
+</div></main>
+<dialog id="zoom" aria-labelledby="pie"><img id="full" alt=""><div><b id="pie"></b><button id="close">Cerrar ×</button></div></dialog>
+<script>
+const groups={
+"Reproductor":[["flow411","Flow","Carátula completa"],["hifi411","Hi-Fi","Disco y tipografía"],["studio411","Studio","Ficha de audio"],["original411","Original","Controles clásicos"]],
+"Prisma":[["claro411","Claro","Luz sobre fondo blanco"],["prisma411","Oscuro","Reflejos en azul"],["solido411","Sólido","Transparencias desactivadas"],["oled411","OLED","Negro sin reflejos"]],
+"Iconos":[["ajustes411","Ajustes","Icono de la aplicación"],["iconos411","Cadencia","Opción inicial"],["selectorTrasReinicio411","Cadencia A2","Selección conservada"],["icon200","Accesibilidad","Selector al 200 %"]],
+"Playlists":[["horizonte401","Histórico","Antes de actualizar"],["horizonte411","Mosaico","Tres pistas sin huecos"],["playlist411","Orden manual","Ladera sur pasa al inicio"],["desde410Inicio","Sesión","Lista recuperable"]],
+"Audio":[["eqReinicio411","Perfil A","Ganancias tras reiniciar"],["restaurado411","Sesión","Recuperada en pausa"],["rust411","Rust · API 35","Desde la mitad de la pista"],["inspector37","Rust · API 37","Desde el inicio"]],
+"Actualización":[["upgrade411","Desde 4.0.1","Novedades locales"],["desde410Inicio","Desde 4.1.0","Sesión guardada"],["recuperada45","Recuperar","Tres pistas en pausa"],["reinicio37","API 37","Inicio tras reiniciar"]]
+};
+const $=id=>document.getElementById(id),dlg=$("zoom");
+function show(key){
+ for(const b of $("tabs").children)b.setAttribute("aria-pressed",String(b.textContent===key));
+ $("galeria").replaceChildren();
+ for(const [name,title,note] of groups[key]){
+ const f=document.createElement("figure"),b=document.createElement("button"),img=new Image(),cap=document.createElement("figcaption"),label=document.createElement("b");
+ img.src="capturas/"+name+".webp";img.alt=title+" · "+note;label.textContent=title;cap.append(label,note);
+ b.append(img);b.onclick=()=>{$("full").src=img.src;$("full").alt=img.alt;$("pie").textContent=title;dlg.showModal()};f.append(b,cap);$("galeria").append(f);
+ }}
+for(const k of Object.keys(groups)){const b=document.createElement("button");b.textContent=k;b.onclick=()=>show(k);$("tabs").append(b)}
+$("close").onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});show("Reproductor");
+</script>
+</body></html>

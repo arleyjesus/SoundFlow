@@ -2,6 +2,9 @@
 .gradle/
 build/
 
+# Copias locales de fases y APK validados
+/local-backups/
+
 # Local configuration file (sdk path, etc)
 local.properties
 
@@ -23,12 +26,26 @@ misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
 
+# Private IDE release outputs
+/app/release/
+/app/ensayo-firma-sf03/
+**/adi-registration.properties
+
 # Keystore files
 *.jks
 *.keystore
+/signing.properties
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json
 
+.kotlin/
+
 # Android Profiling
 *.hprof
+
+# Agent assistant files
+.agents/
+skills-lock.json
+SoundFlow-*.txt
+estructura_soundflow.txt

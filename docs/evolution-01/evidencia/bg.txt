@@ -1,0 +1,15 @@
+      state=PlaybackState {state=PLAYING(3), position=15456, buffered position=72933, speed=1.0, updated=503279, actions=7339999, custom actions=[], active item id=5, error=null}
+      state=PlaybackState {state=PLAYING(3), position=18458, buffered position=72933, speed=1.0, updated=506286, actions=7339999, custom actions=[], active item id=5, error=null}
+           TOTAL PSS:   195239            TOTAL RSS:   337104      TOTAL SWAP (KB):        0
+Total frames rendered: 61
+Janky frames: 50 (81.97%)
+Janky frames (legacy): 50 (81.97%)
+50th percentile: 69ms
+90th percentile: 600ms
+95th percentile: 1250ms
+99th percentile: 2100ms
+50th gpu percentile: 25ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+      state=PlaybackState {state=PLAYING(3), position=18458, buffered position=72933, speed=1.0, updated=506286, actions=7339999, custom actions=[], active item id=5, error=null}

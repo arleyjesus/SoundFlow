@@ -19,8 +19,8 @@ import com.example.comarleyaetheraudio.data.local.entity.SongEntity
         PlaylistEntity::class,
         PlaylistSongCrossRef::class
     ],
-    version = 2,
-    exportSchema = false
+    version = 3,
+    exportSchema = true
 )
 abstract class MusicDatabase : RoomDatabase() {
     abstract fun musicDao(): MusicDao
@@ -32,15 +32,32 @@ abstract class MusicDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): MusicDatabase {
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    MusicDatabase::class.java,
-                    "soundflow_database"
-                )
-                    .fallbackToDestructiveMigration()
-                    .build()
-                INSTANCE = instance
-                instance
+                INSTANCE ?: buildDatabase(context).also { INSTANCE = it }
+            }
+        }
+
+        // Una version o identidad incompatible debe conservar los datos y
+        // rechazar la apertura hasta disponer de una migracion verificada.
+        // Los tests usan esta misma configuracion con un nombre aislado.
+        internal fun buildDatabase(
+            context: Context,
+            name: String = "soundflow_database"
+        ): MusicDatabase = Room.databaseBuilder(
+            context.applicationContext,
+            MusicDatabase::class.java,
+            name
+        ).addMigrations(orderMigration).build()
+
+        // v2 had no explicit order. Preserve its insertion sequence in a stable column.
+        private val orderMigration = object : androidx.room.migration.Migration(2, 3) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.query("SELECT identity_hash FROM room_master_table WHERE id=42").use {
+                    check(it.moveToFirst() && it.getString(0) == "8d6f8d1b61feba0557d5222232fd70db") {
+                        "Unknown SoundFlow v2 schema identity"
+                    }
+                }
+                db.execSQL("ALTER TABLE playlist_song_cross_ref ADD COLUMN sortIndex INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE playlist_song_cross_ref SET sortIndex = rowid")
             }
         }
     }
