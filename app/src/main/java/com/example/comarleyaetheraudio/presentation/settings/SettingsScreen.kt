@@ -45,7 +45,7 @@ fun SettingsScreen(
         }
         Text("Haz SoundFlow tuyo", color = MaterialTheme.colorScheme.onSurfaceVariant)
         SettingsActionCard("Apariencia", "Paletas, modo oscuro y efectos visuales", Icons.Rounded.Palette, onNavigateToAppearance)
-        SettingsActionCard("Panel Ecualizador & DSP", "Ecualizador, graves y espacialidad", Icons.Rounded.Equalizer, onNavigateToAudioFx)
+        SettingsActionCard("Panel Ecualizador & DSP", "Ecualizador, graves y espacialidad", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
         Text("Privacidad y servicios en línea", style = MaterialTheme.typography.titleMedium)
         Text("La música se reproduce localmente. Estas consultas opcionales envían el nombre del artista, el título o datos normales de conexión al proveedor indicado. No suben tus archivos de audio.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

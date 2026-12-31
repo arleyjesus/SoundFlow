@@ -19,8 +19,8 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Profile : Screen("profile", "Perfil", SoundFlowIcons.Profile)
 
     // RUTAS SECUNDARIAS
-    object Settings : Screen("settings", "Ajustes", Icons.Rounded.Settings)
-    object AudioFx : Screen("audio_fx", "Ecualizador", Icons.Rounded.Equalizer)
+    object Settings : Screen("settings", "Ajustes", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Settings)
+    object AudioFx : Screen("audio_fx", "Ecualizador", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix)
     object Appearance : Screen("appearance", "Apariencia", Icons.Rounded.Palette)
     object SmartLibrary : Screen("smart_library", "Biblioteca inteligente", SoundFlowIcons.Library)
 }

@@ -147,7 +147,7 @@ fun FoldersScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
-                        imageVector = Icons.Default.FolderOpen,
+                        imageVector = com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder,
                         contentDescription = null,
                         modifier = Modifier.size(56.dp),
                         tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
@@ -186,7 +186,7 @@ fun FoldersScreen(
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = Icons.Default.Folder,
+                                        imageVector = com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                                     )

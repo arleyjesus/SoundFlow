@@ -60,7 +60,7 @@ fun PlayerControls(
         verticalAlignment = Alignment.CenterVertically
     ) {
         ToggleIcon(
-            icon = Icons.Rounded.Shuffle,
+            icon = com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons.Shuffle,
             label = "Aleatorio",
             stateText = if (isShuffleEnabled) "Activado" else "Desactivado",
             selected = isShuffleEnabled,
@@ -95,7 +95,7 @@ fun PlayerControls(
         }
 
         ToggleIcon(
-            icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+            icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else com.example.comarleyaetheraudio.ui.theme.PrismIcons.Repeat,
             label = "Repetir",
             stateText = when (repeatMode) {
                 RepeatMode.OFF -> "Desactivado"
