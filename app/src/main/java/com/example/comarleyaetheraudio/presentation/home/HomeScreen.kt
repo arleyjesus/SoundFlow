@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.home
 
+import com.example.comarleyaetheraudio.presentation.components.AdaptiveSections
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.comarleyaetheraudio.presentation.components.dialogs.CreatePlaylistDialog
 import androidx.activity.compose.BackHandler
@@ -8,9 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import com.example.comarleyaetheraudio.ui.theme.SoundFlowIcons
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
@@ -85,12 +84,8 @@ fun HomeScreen(
         ))
     }
     Box(Modifier.fillMaxSize().background(backgroundBrush)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp)
-        ) {
+        AdaptiveSections(Modifier.fillMaxSize(),
+            PaddingValues(bottom = 24.dp), 0.dp, first = {
             Column(
                 modifier = Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 6.dp)
             ) {
@@ -139,6 +134,7 @@ fun HomeScreen(
                 }
             }
 
+        }, second = {
             if (recentSongs.isNotEmpty()) {
                 Text(
                     text = if (recentSongs.first().addedAtMs > 0) "Recién añadidas" else "Tu música",
@@ -248,7 +244,7 @@ fun HomeScreen(
                     icon = SoundFlowIcons.SmartDJ, subtle = true, onClick = onNavigateToSmartLibrary)
             }
 
-        }
+        })
 
         if (creating) CreatePlaylistDialog(playlists, onDismiss = { creating = false }) {
             onCreatePlaylist(it)

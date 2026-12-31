@@ -1,14 +1,13 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.AdaptiveSections
 import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -50,11 +49,8 @@ fun AppearanceScreen(
             onBackground(uri.toString()); backgroundError = null
         } catch (e: SecurityException) { backgroundError = "No se pudo conservar acceso a esta imagen. Elige otra ubicación." }
     }
-    Column(
-        Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor())
-            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+    AdaptiveSections(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()),
+        PaddingValues(horizontal = 20.dp, vertical = 10.dp), 10.dp, first = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") }
             Text("Apariencia", modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -62,6 +58,7 @@ fun AppearanceScreen(
         Text("Prisma", style = MaterialTheme.typography.headlineSmall)
         AppearanceToggle("Transparencias", "Activa el cristal, la luz y los reflejos de Prisma en toda la aplicación.", settings.transparenciesEnabled, onTransparencies)
         AppearanceToggle("Color de portada", "Adapta los controles a la carátula de la canción.", settings.adaptive, onAdaptive)
+    }, second = {
         Text("Estilo de escucha", style = MaterialTheme.typography.titleMedium)
         StylePicker(previewSong, settings.prisma, onPrisma)
         AppearanceToggle("Negro OLED", "Apaga los reflejos y el fondo personalizado en modo oscuro.", settings.oled, onOled)
@@ -109,7 +106,7 @@ fun AppearanceScreen(
         OutlinedButton(onClick = { showReset = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text("Restablecer apariencia")
         }
-    }
+    })
     if (showReset) SoundFlowDialog(onDismissRequest = { showReset = false },
         title = { Text("Restablecer apariencia") },
         text = { Text("Volver al tema Principal, modo oscuro y efectos visuales activados. Se conserva tu biblioteca, favoritos, playlists y ajustes de audio.") },

@@ -1,11 +1,10 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.AdaptiveSections
 import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -45,8 +44,8 @@ internal fun AudioFxPanel(
             }
         })
     }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AdaptiveSections(Modifier.fillMaxSize().padding(padding),
+            PaddingValues(horizontal = 16.dp, vertical = 8.dp), 8.dp, first = {
             SoundFlowPanel {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row(Modifier.fillMaxWidth().toggleable(value = state.enabled,
@@ -80,6 +79,7 @@ internal fun AudioFxPanel(
                 }
             }
 
+        }, second = {
             EffectSection("Ecualizador", "Balance por frecuencias") {
                 if (state.bands.isEmpty()) Text("Ecualizador no disponible para esta reproducción.")
                 else {
@@ -123,7 +123,7 @@ internal fun AudioFxPanel(
             Text("Los ajustes se recuperan con bandas y efectos compatibles. Restablecer devuelve el sonido a 0 dB y desactiva los efectos.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (onLoadProfile != null) ProfileSlots(state, onLoadProfile)
-        }
+        })
     }
 }
 

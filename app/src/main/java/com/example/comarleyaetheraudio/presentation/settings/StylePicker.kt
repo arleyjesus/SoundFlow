@@ -42,7 +42,8 @@ internal fun StylePicker(song: Song?, selected: PrismaStyle, choose: (PrismaStyl
     })
     val c = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth().selectableGroup()) {
-        val columns = if (maxWidth < 274.dp || (LocalDensity.current.fontScale > 1.5f && maxWidth < 420.dp)) 1 else 2
+        val columns = if (maxWidth >= 610.dp && LocalDensity.current.fontScale <= 1.35f) 4
+            else if (maxWidth < 274.dp || (LocalDensity.current.fontScale > 1.5f && maxWidth < 420.dp)) 1 else 2
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             PrismaStyle.entries.chunked(columns).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

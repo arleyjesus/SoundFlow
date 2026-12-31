@@ -1,8 +1,8 @@
 package com.example.comarleyaetheraudio.presentation.home.components
 
+import com.example.comarleyaetheraudio.presentation.components.LibraryGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -23,31 +23,24 @@ fun FavoritesBottomSheet(
     onRemove: (Song) -> Unit
 ) {
     ModalBottomSheet(
+        sheetMaxWidth = 920.dp,
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxHeight(0.85f)
+        modifier = Modifier.fillMaxHeight(if (com.example.comarleyaetheraudio.presentation.components.wideWindow()) 1f else .85f)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {
-            Text(
-                text = "Favoritos",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(vertical = 12.dp)
-            )
-
-            Text(
-                text = if (favoriteSongs.size == 1) "1 canción" else "${favoriteSongs.size} canciones",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
-
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("Favoritos", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold)
+                Text(if (favoriteSongs.size == 1) "1 canción" else "${favoriteSongs.size} canciones",
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
             if (favoriteSongs.isEmpty()) {
@@ -61,7 +54,7 @@ fun FavoritesBottomSheet(
                     )
                 }
             } else {
-                LazyColumn(
+                LibraryGrid(
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {

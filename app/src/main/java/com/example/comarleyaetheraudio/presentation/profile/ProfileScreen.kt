@@ -1,11 +1,10 @@
 package com.example.comarleyaetheraudio.presentation.profile
 
+import com.example.comarleyaetheraudio.presentation.components.AdaptiveSections
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -41,8 +40,8 @@ fun ProfileScreen(
     onNavigateToAppearance: () -> Unit = onNavigateToSettings
 ) {
     var showFoldersDialog by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor())
-        .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    AdaptiveSections(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()),
+        PaddingValues(20.dp), 14.dp, first = {
         Text("Perfil", style = MaterialTheme.typography.headlineLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
         Text((if (folders.size == 1) "1 carpeta" else "${folders.size} carpetas") + " · ${currentTheme.displayName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         SettingsActionCard("Ajustes", "Actualizaciones, sesiones, copias y privacidad", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Settings, onNavigateToSettings)
@@ -56,12 +55,13 @@ fun ProfileScreen(
                 Switch(isDarkMode, onCheckedChange = null)
             }
         }
+    }, second = {
         Text("Biblioteca y herramientas", style = MaterialTheme.typography.titleMedium)
         SettingsActionCard("Carpetas de Música", "Gestiona las carpetas y sus permisos", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder) { showFoldersDialog = true }
         SettingsActionCard("Ecualizador & DSP", "Ajusta el sonido de tu reproducción", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
         Text("SoundFlow ${BuildConfig.VERSION_NAME} · Música local", style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-    }
+    })
     if (showFoldersDialog) {
         ModalBottomSheet(sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), onDismissRequest = { showFoldersDialog = false }) {
             FoldersScreen(folders, onAddFolder, onRemoveFolder, {}, isUpdatingFolders, folderMessage,

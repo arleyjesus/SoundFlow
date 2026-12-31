@@ -1,5 +1,8 @@
 package com.example.comarleyaetheraudio.presentation.library
 
+import com.example.comarleyaetheraudio.presentation.components.section
+import com.example.comarleyaetheraudio.presentation.components.LibraryGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -8,8 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -185,14 +186,14 @@ fun LibraryScreen(
                         }
                         Column {
                             if (pin) Box(Modifier.padding(horizontal = 12.dp)) { tools() }
-                            LazyColumn(
+                            LibraryGrid(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                if (!pin) item { tools() }
+                                if (!pin) section { tools() }
                                 if (songs.isEmpty()) {
-                                    item(key = "empty_or_loading") {
+                                    section(key = "empty_or_loading") {
                                         if (isLoading) ShimmerTrackList()
                                         else EmptyState(
                                             icon = Icons.Default.LibraryMusic,
@@ -202,7 +203,7 @@ fun LibraryScreen(
                                         )
                                     }
                                 }
-                                if (filtering && sortedSongs.isEmpty()) item {
+                                if (filtering && sortedSongs.isEmpty()) section {
                                     Text("Sin coincidencias. Cambia o limpia los filtros.", Modifier.padding(16.dp))
                                 }
                                 items(sortedSongs, key = { song -> song.id }, contentType = { "track" }) { song ->
@@ -223,7 +224,7 @@ fun LibraryScreen(
                         }
                     }
                     1 -> {
-                        LazyColumn(
+                        LibraryGrid(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -249,8 +250,8 @@ fun LibraryScreen(
                         }
                     }
                     3 -> {
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            if (albums.isEmpty()) item { Text("Aún no hay álbumes", Modifier.padding(20.dp)) }
+                        LibraryGrid(Modifier.fillMaxSize()) {
+                            if (albums.isEmpty()) section { Text("Aún no hay álbumes", Modifier.padding(20.dp)) }
                             items(albums.keys.toList()) { key ->
                                 ListItem(modifier = Modifier.clickable { activeAlbum = key },
                                     leadingContent = {

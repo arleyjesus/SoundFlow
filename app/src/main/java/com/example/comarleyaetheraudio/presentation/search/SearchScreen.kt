@@ -1,11 +1,12 @@
 package com.example.comarleyaetheraudio.presentation.search
 
+import com.example.comarleyaetheraudio.presentation.components.section
+import com.example.comarleyaetheraudio.presentation.components.LibraryGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -189,12 +190,12 @@ fun SearchScreen(
                 }
             }
         } else {
-            LazyColumn(
+            LibraryGrid(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                item { Text(if (filteredSongs.size == 1) "1 canción" else "${filteredSongs.size} canciones", style = MaterialTheme.typography.labelLarge,
+                section { Text(if (filteredSongs.size == 1) "1 canción" else "${filteredSongs.size} canciones", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(12.dp)) }
                 if (category == SearchCategory.ARTISTS || category == SearchCategory.ALBUMS) {
                     items(current.groups) { group ->

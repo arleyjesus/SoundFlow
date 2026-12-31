@@ -1,10 +1,9 @@
 package com.example.comarleyaetheraudio.presentation.settings
 
+import com.example.comarleyaetheraudio.presentation.components.AdaptiveSections
 import com.example.comarleyaetheraudio.presentation.components.dialogs.SoundFlowDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
@@ -38,8 +37,8 @@ fun SettingsScreen(
     var updateInfo by remember { mutableStateOf<GitHubUpdateChecker.UpdateInfo?>(null) }
     var updateMessage by remember { mutableStateOf<String?>(null) }
     val network = LocalNetworkSettings.current
-    Column(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor())
-        .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    AdaptiveSections(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor()),
+        PaddingValues(horizontal = 20.dp, vertical = 10.dp), 10.dp, first = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
             Text("Ajustes", style = MaterialTheme.typography.headlineMedium)
@@ -62,6 +61,7 @@ fun SettingsScreen(
             }
         }
         LauncherIconPreference()
+    }, second = {
         Text("Privacidad y servicios en línea", style = MaterialTheme.typography.titleMedium)
         Text("La música se reproduce localmente. Estas consultas opcionales envían el nombre del artista, el título o datos normales de conexión al proveedor indicado. No suben tus archivos de audio.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -105,7 +105,7 @@ fun SettingsScreen(
         }
         Text("Acerca de", style = MaterialTheme.typography.titleMedium)
         SettingsActionCard("SoundFlow ${BuildConfig.VERSION_NAME}", "Información de la aplicación", Icons.Rounded.Info) { showAbout = true }
-    }
+    })
     if (network.updates) updateInfo?.let { info ->
         UpdateAvailableDialog(info) { updateInfo = null }
     }

@@ -29,7 +29,7 @@ internal fun SoundFlowDialog(
         usePlatformDefaultWidth = false, decorFitsSystemWindows = false
     )) {
         BoxWithConstraints(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding()
-            .padding(12.dp).widthIn(max = 440.dp).fillMaxWidth()) {
+            .padding(12.dp).widthIn(max = if (com.example.comarleyaetheraudio.presentation.components.wideWindow()) 720.dp else 440.dp).fillMaxWidth()) {
             val compact = maxHeight < 196.dp + 70.dp * LocalDensity.current.fontScale
             val scroll = Modifier.verticalScroll(rememberScrollState())
             Surface(shape = MaterialTheme.shapes.extraLarge) {

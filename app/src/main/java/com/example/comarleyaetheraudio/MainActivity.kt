@@ -131,18 +131,27 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
         modifier = Modifier.appBackdropModifier(),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
-            if (!WindowInsets.isImeVisible) Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(navContainerColor)
+            if (!WindowInsets.isImeVisible) {
+                val tabs: @Composable () -> Unit = {
+                    SoundFlowBottomBar(currentRoute) { screen ->
+                        navController.navigate(screen.route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                }
+                val bar = Modifier.fillMaxWidth().background(navContainerColor)
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-            ) {
-                if (!showFullPlayer) MiniPlayerHost(viewModel) { showFullPlayer = true }
-                SoundFlowBottomBar(currentRoute) { screen ->
-                    navController.navigate(screen.route) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                if (com.example.comarleyaetheraudio.presentation.components.wideWindow() && !showFullPlayer && playerState.currentSong != null) {
+                    Row(bar.navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { MiniPlayerHost(viewModel) { showFullPlayer = true } }
+                        Box(Modifier.weight(1.1f)) { tabs() }
+                    }
+                } else {
+                    Column(bar) {
+                        if (!showFullPlayer) MiniPlayerHost(viewModel) { showFullPlayer = true }
+                        tabs()
                     }
                 }
             }
