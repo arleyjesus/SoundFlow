@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.security.KeyStore
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -10,13 +12,39 @@ plugins {
 ksp { arg("room.schemaLocation", file("schemas").absolutePath) }
 
 val soundFlowSigningFile = rootProject.file("signing.properties")
+val official = providers.gradleProperty("sfOfficial").orNull == "true"
 val soundFlowSigning = Properties().apply {
-    if (soundFlowSigningFile.isFile) soundFlowSigningFile.inputStream().use { load(it) }
+    if (official) {
+        check(soundFlowSigningFile.isFile) { "Missing private signing configuration" }
+        soundFlowSigningFile.inputStream().use { load(it) }
+        val store = KeyStore.getInstance(
+            rootProject.file(requireNotNull(getProperty("storeFile"))),
+            requireNotNull(getProperty("storePassword")).toCharArray()
+        )
+        val alias = requireNotNull(getProperty("keyAlias"))
+        check(store.isKeyEntry(alias)) { "Signing entry unavailable" }
+        val fingerprint = MessageDigest.getInstance("SHA-256")
+            .digest(store.getCertificate(alias).encoded).joinToString("") { "%02x".format(it) }
+        check(fingerprint == "31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b") {
+            "Identity differs from SoundFlow 4.0.1"
+        }
+    }
 }
 
 // Opt-in debug variant only. Release never sees the experimental binaries.
 val sfRust = providers.gradleProperty("sfRust").orNull == "true"
+val buildSoundFlowCore by tasks.registering(Exec::class) {
+    val source = rootProject.file("soundflow-core")
+    inputs.files(fileTree(source) { exclude("target/**") })
+    inputs.property("ndk", providers.environmentVariable("ANDROID_NDK_HOME"))
+    outputs.dir(layout.buildDirectory.dir("nativeCore"))
+    commandLine(providers.environmentVariable("SF_PYTHON").orElse("python3").get(),
+        source.resolve("android.py").absolutePath)
+}
+tasks.named("preBuild") { dependsOn(buildSoundFlowCore) }
+
 android {
+    sourceSets.getByName("main").jniLibs.srcDir(file("build/nativeCore"))
     namespace = "com.example.comarleyaetheraudio"
     compileSdk = 37
 
@@ -24,8 +52,8 @@ android {
         applicationId = "com.example.comarleyaetheraudio"
         minSdk = 24
         targetSdk = 35
-        versionCode = 44
-        versionName = "4.1.0-sf02"
+        versionCode = 45
+        versionName = "4.1.0"
         buildConfigField("boolean", "RUST_ENABLED", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -35,7 +63,7 @@ android {
     }
 
     signingConfigs {
-        if (soundFlowSigningFile.isFile) create("soundFlowRelease") {
+        if (official) create("soundFlowRelease") {
             storeFile = rootProject.file(requireNotNull(soundFlowSigning.getProperty("storeFile")))
             storePassword = requireNotNull(soundFlowSigning.getProperty("storePassword"))
             keyAlias = requireNotNull(soundFlowSigning.getProperty("keyAlias"))
@@ -53,11 +81,12 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "RUST_ENABLED", sfRust.toString())
-            if (sfRust) versionNameSuffix = "-jni"
+            versionNameSuffix = if (sfRust) "-pilot" else "-debug"
         }
         release {
-            if (soundFlowSigningFile.isFile) signingConfig = signingConfigs.getByName("soundFlowRelease")
-            isMinifyEnabled = false
+            if (official) signingConfig = signingConfigs.getByName("soundFlowRelease")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -121,8 +150,7 @@ dependencies {
     // Coil
     implementation("io.coil-kt:coil-compose:2.7.0")
 
-    // ID3 Tags
-    implementation("net.jthink:jaudiotagger:3.0.1")
+    // ID3 lyrics are read locally without a file writer.
 
     // Testing
     debugImplementation("androidx.concurrent:concurrent-futures:1.2.0")

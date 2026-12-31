@@ -2,8 +2,6 @@ package com.example.comarleyaetheraudio.data.local.util
 
 import com.example.comarleyaetheraudio.domain.model.LyricLine
 import com.example.comarleyaetheraudio.domain.playback.SyncedLyricsParser
-import org.jaudiotagger.audio.AudioFileIO
-import org.jaudiotagger.tag.FieldKey
 import java.io.File
 import android.content.ContentResolver
 import android.net.Uri
@@ -109,22 +107,8 @@ object LrcParser {
             if (parsed.isNotEmpty()) return parsed
         }
 
-        // 2. Intentar leer etiquetas ID3/USLT incrustadas dentro del propio archivo audio
-        try {
-            val audioFile = AudioFileIO.read(File(songPath))
-            val tag = audioFile.tag
-            if (tag != null) {
-                val embeddedLyrics = tag.getFirst(FieldKey.LYRICS)
-                if (embeddedLyrics.isNotBlank()) {
-                    val parsed = SyncedLyricsParser.parse(embeddedLyrics)
-                    if (parsed.isNotEmpty()) return parsed
-                }
-            }
-        } catch (_: Exception) {
-        }
-
-        // 3. Si no hay letra local ni incrustada, retorna lista vacía (sin textos genéricos de prueba)
-        return emptyList()
+        // Same checked ID3 reader for filesystem and DocumentProvider sources.
+        return readTagLyrics(File(songPath))
     }
 
     private fun java.io.Reader.readTextLimited(): String {

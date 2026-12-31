@@ -29,6 +29,7 @@ fun AudioInspectorDialog(song: Song, inspect: suspend (Song) -> AudioInspection,
                 if (info == null) {
                     Text("Inspeccionando archivo…")
                 } else {
+                    SignalPanel(song)
                     Text("Archivo", style = MaterialTheme.typography.titleSmall)
                     Text("Códec: ${info.codecMime ?: "No disponible"}")
                     Text("Frecuencia: ${info.sampleRateHz?.let { "$it Hz" } ?: "No disponible"}")
