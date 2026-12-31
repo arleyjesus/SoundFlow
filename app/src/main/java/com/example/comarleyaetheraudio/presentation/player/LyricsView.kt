@@ -1,6 +1,7 @@
 package com.example.comarleyaetheraudio.presentation.player
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -20,7 +21,9 @@ import com.example.comarleyaetheraudio.ui.theme.LocalAppearance
 fun LyricsView(
     lyrics: List<LyricLine>,
     currentPositionMs: Long,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    font: Int = 20,
+    onSeek: (Long) -> Unit = {}
 ) {
     if (lyrics.isEmpty()) {
         Box(
@@ -62,13 +65,15 @@ fun LyricsView(
             val isActive = index == activeIndex
             Text(
                 text = line.text,
-                fontSize = if (isActive) 18.sp else 14.sp,
+                fontSize = if (isActive) (font + 3).sp else font.sp,
+                lineHeight = (font + 10).sp,
                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isActive) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp, horizontal = 16.dp)
+                    .then(if (line.timeMs < 0) Modifier else Modifier.clickable(onClickLabel = "Ir a la línea") { onSeek(line.timeMs) })
+                    .heightIn(min = 48.dp).padding(vertical = 10.dp, horizontal = 16.dp)
             )
         }
     }

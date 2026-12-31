@@ -36,7 +36,8 @@ fun AppearanceScreen(
     onReset: () -> Unit = {},
     onBackground: (String?) -> Unit = {},
     onPrisma: (PrismaStyle) -> Unit = {},
-    onOled: (Boolean) -> Unit = {}
+    onOled: (Boolean) -> Unit = {},
+    onAdaptive: (Boolean) -> Unit = {}
 ) {
     var showReset by remember { mutableStateOf(false) }
     var backgroundError by remember { mutableStateOf<String?>(null) }
@@ -56,7 +57,10 @@ fun AppearanceScreen(
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") }
             Text("Apariencia", modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         }
-        Text("Prisma · estilo de escucha", style = MaterialTheme.typography.titleMedium)
+        Text("Prisma", style = MaterialTheme.typography.headlineSmall)
+        AppearanceToggle("Transparencias", "Activa el cristal, la luz y los reflejos de Prisma en toda la aplicación.", settings.transparenciesEnabled, onTransparencies)
+        AppearanceToggle("Color de portada", "Adapta los controles a la carátula de la canción.", settings.adaptive, onAdaptive)
+        Text("Estilo de escucha", style = MaterialTheme.typography.titleMedium)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             PrismaStyle.entries.forEach { option ->
                 val active = settings.prisma == option
@@ -111,7 +115,6 @@ fun AppearanceScreen(
         AppearanceToggle("Modo oscuro", "Desactiva Seguir tema del sistema para elegir el modo manualmente.", settings.isDarkMode, onDarkMode,
             enabled = !settings.followSystemTheme)
         AppearanceToggle("Animaciones", "Navegación, pestañas, carátulas, selección y visualizador. Las letras siguen avanzando sin desplazamiento animado al desactivar.", settings.animationsEnabled, onAnimations)
-        AppearanceToggle("Transparencias", "Degradados de cristal, ambiente de Inicio y fondo del reproductor. Desactiva para usar superficies opacas.", settings.transparenciesEnabled, onTransparencies)
         if (!settings.systemAnimationsEnabled) {
             Text("Android ha desactivado las animaciones. Se conserva tu preferencia para cuando vuelvas a activarlas en el sistema.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

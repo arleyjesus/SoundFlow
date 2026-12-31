@@ -102,6 +102,10 @@ class LibraryViewModel(
         viewModelScope.launch { settingsRepository.setPrisma(style) }
     }
 
+    fun onAdaptive(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setAdaptive(enabled) }
+    }
+
     fun onOled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setOled(enabled) }
     }

@@ -52,31 +52,17 @@ fun HomeScreen(
     artistGrouped: Map<String, List<Song>>,
     onNavigateToSmartLibrary: () -> Unit = {},
     onPlayContext: (Song, List<Song>, Boolean) -> Unit = { song, queue, _ -> onSongClickWithPlaylist(song, queue) },
+    sessionActions: @Composable () -> Unit = {},
     onRenamePlaylist: (Playlist, String) -> Unit = { _, _ -> }
 ) {
     var showPlaylistsSheet by remember { mutableStateOf(false) }
     var selectedArtistName by remember { mutableStateOf<String?>(null) }
     var selectedPlaylistForDetail by remember { mutableStateOf<Playlist?>(null) }
 
-    val greetings = remember {
-        listOf(
-            "¡Hoy es un buen día para escuchar música! 🎵",
-            "Siente el flujo del sonido ✨",
-            "Tu banda sonora de hoy 🎧",
-            "Descubre tu ritmo perfecto 🎶",
-            "Música para cada momento 🚀",
-            "Un paso a la vez, una canción a la vez",
-            "Respira. Tu próxima canción te espera",
-            "Dale ritmo a lo que viene",
-            "Tu música también sabe acompañarte",
-            "Hoy puede empezar con una buena canción",
-            "Encuentra una pausa en tu melodía favorita",
-            "Pequeños momentos, grandes canciones"
-        )
+    val recentSongs = remember(allSongs) {
+        val dated = allSongs.filter { it.addedAtMs > 0 }.sortedByDescending { it.addedAtMs }
+        dated.ifEmpty { allSongs }.take(8)
     }
-    val randomGreeting = remember { greetings.random() }
-
-    val recentSongs = remember(allSongs) { allSongs.take(8) }
 
     val topArtists = remember(artistGrouped) {
         artistGrouped.entries.take(8).map { entry ->
@@ -105,11 +91,10 @@ fun HomeScreen(
                 modifier = Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 12.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (effects.prisma != com.example.comarleyaetheraudio.ui.theme.PrismaStyle.ORIGINAL) {
+
                         Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mark, null,
                             Modifier.size(34.dp), tint = accent)
                         Spacer(Modifier.width(8.dp))
-                    }
                 Text(
                     text = "SoundFlow",
                     style = MaterialTheme.typography.displaySmall.copy(
@@ -121,7 +106,7 @@ fun HomeScreen(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = randomGreeting,
+                    text = "${allSongs.size} canciones  ·  ${artistGrouped.size} artistas",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -130,15 +115,30 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Box(Modifier.padding(horizontal = 20.dp)) {
-                com.example.comarleyaetheraudio.presentation.components.SettingsActionCard(
-                    title = "Smart DJ y biblioteca inteligente", subtitle = "Redescubre tu música local",
-                    icon = SoundFlowIcons.SmartDJ, subtle = true, onClick = onNavigateToSmartLibrary)
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                sessionActions()
+                if (allSongs.isEmpty()) {
+                    com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel {
+                        Text("Tu primera escucha", Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+                        Text("Elige una carpeta de música en Perfil para llenar tu biblioteca.",
+                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp))
+                    }
+                }
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item { FilledTonalButton(onClick = onFavoritesClick) {
+                        Icon(SoundFlowIcons.Favorite, null, Modifier.size(18.dp))
+                        Text("  Favoritos · ${favoriteIds.size}")
+                    } }
+                    item { OutlinedButton(onClick = { showPlaylistsSheet = true }) {
+                        Icon(SoundFlowIcons.Playlist, null, Modifier.size(18.dp))
+                        Text("  Playlists")
+                    } }
+                }
             }
 
             if (recentSongs.isNotEmpty()) {
                 Text(
-                    text = "Tu música",
+                    text = if (recentSongs.first().addedAtMs > 0) "Recién añadidas" else "Tu música",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -151,31 +151,6 @@ fun HomeScreen(
                 ) {
                     items(recentSongs, key = { it.id }) { song ->
                         RecentPosterCard(song = song, onClick = { onPlayContext(song, recentSongs, false) })
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-            }
-
-            if (topArtists.isNotEmpty()) {
-                Text(
-                    text = "Tus artistas",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-                )
-
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(topArtists, key = { it.first }) { artistPair ->
-                        ArtistCircleCard(
-                            artistName = artistPair.first,
-                            sampleSong = artistPair.second,
-                            onClick = { selectedArtistName = artistPair.first }
-                        )
                     }
                 }
 
@@ -215,7 +190,7 @@ fun HomeScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(SoundFlowIcons.Playlist, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text("Crear Playlist", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
@@ -239,36 +214,37 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Text(
-                text = "Colecciones",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-            )
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .clickable { onFavoritesClick() },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+            if (topArtists.isNotEmpty()) {
+                Text(
+                    text = "Tus artistas",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text("Favoritos", fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(if (favoriteIds.size == 1) "1 tema" else "${favoriteIds.size} temas", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    items(topArtists, key = { it.first }) { artistPair ->
+                        ArtistCircleCard(
+                            artistName = artistPair.first,
+                            sampleSong = artistPair.second,
+                            onClick = { selectedArtistName = artistPair.first }
+                        )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
             }
+
+            Box(Modifier.padding(horizontal = 20.dp)) {
+                com.example.comarleyaetheraudio.presentation.components.SettingsActionCard(
+                    title = "Smart DJ y biblioteca inteligente", subtitle = "Redescubre tu música local",
+                    icon = SoundFlowIcons.SmartDJ, subtle = true, onClick = onNavigateToSmartLibrary)
+            }
+
         }
 
         if (showPlaylistsSheet) {

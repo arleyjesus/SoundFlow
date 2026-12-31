@@ -88,6 +88,7 @@ fun AppNavigation(
                 )
             }
             HomeScreen(
+                sessionActions = { com.example.comarleyaetheraudio.presentation.home.SessionActions(viewModel.playerHandler) },
                 onPlayContext = { song, queue, shuffle -> viewModel.playerHandler.playSong(song, queue, shuffle) },
                 onRenamePlaylist = { playlist, name -> viewModel.renamePlaylist(playlist.id, name) },
                 onNavigateToSmartLibrary = { navController.navigate(Screen.SmartLibrary.route) { launchSingleTop = true } },
@@ -215,6 +216,7 @@ fun AppNavigation(
                 onAnimations = viewModel::onToggleAnimations,
                 onTransparencies = viewModel::onToggleTransparencies,
                 onPrisma = viewModel::onPrisma,
+                onAdaptive = viewModel::onAdaptive,
                 onOled = viewModel::onOled,
                 onFollowSystem = viewModel::onFollowSystemTheme,
                 onReset = viewModel::onResetAppearance,

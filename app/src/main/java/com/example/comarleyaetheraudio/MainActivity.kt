@@ -123,7 +123,8 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
     val currentTheme = LocalAppearance.current.theme
 
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
-    val navContainerColor = MaterialTheme.colorScheme.background
+    val navContainerColor = if (LocalAppearance.current.glass)
+        MaterialTheme.colorScheme.surface.copy(alpha = .90f) else MaterialTheme.colorScheme.background
 
     Scaffold(
         modifier = com.example.comarleyaetheraudio.ui.theme.appBackdropModifier(),
@@ -163,7 +164,7 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
             }
 
             if (showFullPlayer) {
-                FullPlayerHost(viewModel, isDarkMode) { showFullPlayer = false }
+                FullPlayerHost(viewModel, isDarkMode, { showFullPlayer = false; navController.navigate(Screen.AudioFx.route) { launchSingleTop = true } }) { showFullPlayer = false }
             }
 
             com.example.comarleyaetheraudio.presentation.updates.VersionNoticesHost(viewModel.versionNotices, LocalNetworkSettings.current.updates)
@@ -186,13 +187,15 @@ private fun MiniPlayerHost(viewModel: LibraryViewModel, onExpand: () -> Unit) {
 }
 
 @Composable
-private fun FullPlayerHost(viewModel: LibraryViewModel, isDarkMode: Boolean, onDismiss: () -> Unit) {
+private fun FullPlayerHost(viewModel: LibraryViewModel, isDarkMode: Boolean, onFx: () -> Unit, onDismiss: () -> Unit) {
     val state by viewModel.playerState.collectAsStateWithLifecycle()
     val timer by viewModel.playerHandler.sleepTimerState.collectAsStateWithLifecycle()
     val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val song = state.currentSong
     val queue by viewModel.playerHandler.queue.collectAsStateWithLifecycle()
-    FullPlayerSheet(isDarkMode = isDarkMode, playerState = state,
+    val library by viewModel.songs.collectAsStateWithLifecycle()
+    FullPlayerSheet(library = library, onOpenFx = onFx, onEditQueue = viewModel.playerHandler::editQueue,
+        onSaveSession = viewModel.playerHandler::saveSession, isDarkMode = isDarkMode, playerState = state,
         queue = queue, onPlayFromQueue = { viewModel.playerHandler.playSong(it, queue, state.isShuffleEnabled) },
         currentTimerMinutes = timer.remainingMinutes, sleepTimerState = timer,
         onStartTimer = viewModel.playerHandler::startSleepTimer,
