@@ -71,13 +71,13 @@ fun PlayerControls(
         )
 
         IconButton(onClick = onPrevious, enabled = enabled, modifier = Modifier.size(Dimens.TouchTarget)) {
-            Icon(PrismIcons.Prev, contentDescription = "Anterior", tint = onSurface, modifier = Modifier.size(36.dp))
+            Icon(PrismIcons.Prev, contentDescription = "Anterior", tint = onSurface, modifier = Modifier.size(31.dp))
         }
 
         FilledIconButton(
             onClick = onTogglePlayPause,
             enabled = enabled,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp, 14.dp, 26.dp, 14.dp),
+            shape = androidx.compose.foundation.shape.CircleShape,
             modifier = Modifier.size(if (com.example.comarleyaetheraudio.ui.theme.windowSizeDp().width.value.toInt() < 350) 58.dp else Dimens.PlayButton),
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = accent, contentColor = onAccent)
         ) {
@@ -91,7 +91,7 @@ fun PlayerControls(
         }
 
         IconButton(onClick = onNext, enabled = enabled, modifier = Modifier.size(Dimens.TouchTarget)) {
-            Icon(PrismIcons.Next, contentDescription = "Siguiente", tint = onSurface, modifier = Modifier.size(36.dp))
+            Icon(PrismIcons.Next, contentDescription = "Siguiente", tint = onSurface, modifier = Modifier.size(31.dp))
         }
 
         ToggleIcon(

@@ -182,7 +182,9 @@ fun FullPlayerSheet(
             if (transparencies && showLyrics) Box(Modifier.fillMaxSize().background(baseBgColor.copy(.66f)))
             val flow = style == PrismaStyle.FLOW
             val height = com.example.comarleyaetheraudio.ui.theme.windowSizeDp().height.value.toInt()
-            val coverSize = (height - 465).coerceIn(154, 382).dp
+            val systemScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val reserved = (if (hifi) 472 else 445) + (100 * (systemScale - 1f).coerceAtLeast(0f)).toInt()
+            val coverSize = (height - reserved).coerceIn(136, 410).dp
             val artwork: @Composable (Modifier) -> Unit = { frame ->
                 Crossfade(bitmap, frame, animationSpec = tween(if (settings.motionEnabled) 220 else 0), label = "arte") { art ->
                     if (art != null) Image(art.asImageBitmap(), "Carátula", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -201,7 +203,7 @@ fun FullPlayerSheet(
                             fontSize = if (studio) 20.sp else if (hifi) 28.sp else 25.sp,
                             lineHeight = if (studio) 24.sp else 31.sp,
                             fontFamily = if (hifi) FontFamily.Serif else FontFamily.SansSerif,
-                            fontWeight = if (hifi) FontWeight.Medium else FontWeight.ExtraBold))
+                            fontWeight = if (hifi) FontWeight.Medium else FontWeight.Bold))
                     Text(song.artist, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyLarge, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -349,7 +351,7 @@ fun FullPlayerSheet(
                         if (hifi) Text(song.album.uppercase(), style = MaterialTheme.typography.labelMedium,
                             letterSpacing = 2.sp, textAlign = TextAlign.Center, maxLines = 2,
                             overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 10.dp))
-                        val shape = if (hifi) CircleShape else if (flow) RoundedCornerShape(40.dp, 14.dp, 40.dp, 14.dp)
+                        val shape = if (hifi) CircleShape else if (flow) RoundedCornerShape(26.dp)
                             else MaterialTheme.shapes.large
                         Box(Modifier.widthIn(max = coverSize).fillMaxWidth(if (flow) .96f else .84f).aspectRatio(1f)
                             .shadow(if (transparencies) 14.dp else 0.dp, shape, spotColor = backdropColor)

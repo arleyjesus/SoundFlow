@@ -43,9 +43,24 @@ fun SettingsScreen(
             IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
             Text("Ajustes", style = MaterialTheme.typography.headlineMedium)
         }
-        Text("Haz SoundFlow tuyo", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Personalización y reproducción", style = MaterialTheme.typography.titleMedium)
         SettingsActionCard("Apariencia", "Paletas, modo oscuro y efectos visuales", Icons.Rounded.Palette, onNavigateToAppearance)
-        SettingsActionCard("Panel Ecualizador & DSP", "Ecualizador, graves y espacialidad", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
+        SettingsActionCard("Ecualizador y perfiles", "Ecualizador, graves y espacialidad", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
+        val sessions = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("session", 0)
+        var restore by remember { mutableStateOf(sessions.getBoolean("auto", false)) }
+        NetworkToggle("Recuperar la cola al abrir", "Recuerda el orden y la posición en este dispositivo. Se recupera en pausa. Al desactivar se borra la copia automática.", restore) { enabled ->
+            restore = enabled
+            scope.launch {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                synchronized(sessions) {
+                    val edit = sessions.edit().putBoolean("auto", enabled)
+                    if (!enabled) edit.remove("checkpoint")
+                    edit.apply()
+                }
+                }
+            }
+        }
+        LauncherIconPreference()
         Text("Privacidad y servicios en línea", style = MaterialTheme.typography.titleMedium)
         Text("La música se reproduce localmente. Estas consultas opcionales envían el nombre del artista, el título o datos normales de conexión al proveedor indicado. No suben tus archivos de audio.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -94,7 +109,8 @@ fun SettingsScreen(
         UpdateAvailableDialog(info) { updateInfo = null }
     }
     if (showAbout) AlertDialog(onDismissRequest = { showAbout = false }, title = { Text("SoundFlow ${BuildConfig.VERSION_NAME}") },
-        text = { Text("Reproductor de música local con Media3, biblioteca Room e interfaz Jetpack Compose.") },
+        icon = { CadenciaMark(Modifier.size(64.dp)) },
+        text = { Text("Música local con Media3. El inspector usa SoundFlow Core y RustFFT para analizar fragmentos en este dispositivo.") },
         confirmButton = { TextButton({ showAbout = false }) { Text("Entendido") } })
 }
 

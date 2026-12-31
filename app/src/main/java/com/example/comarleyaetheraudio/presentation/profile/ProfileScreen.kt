@@ -44,18 +44,8 @@ fun ProfileScreen(
     Column(Modifier.fillMaxSize().background(com.example.comarleyaetheraudio.ui.theme.screenBackgroundColor())
         .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Perfil", style = MaterialTheme.typography.headlineLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
-        Text("Tu espacio en SoundFlow", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SoundFlowPanel(Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(22.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Icon(Icons.Rounded.Headphones, null, Modifier.size(42.dp), tint = MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Tu biblioteca, tu sonido", style = MaterialTheme.typography.titleMedium)
-                    Text("${folders.size} carpetas · ${currentTheme.displayName}", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
+        Text((if (folders.size == 1) "1 carpeta" else "${folders.size} carpetas") + " · ${currentTheme.displayName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SettingsActionCard("Ajustes", "Actualizaciones, sesiones, copias y privacidad", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Settings, onNavigateToSettings)
         Text("Personalización", style = MaterialTheme.typography.titleMedium)
         SettingsActionCard("Apariencia", "Colores, animaciones y superficies de cristal", Icons.Rounded.Palette, onNavigateToAppearance)
         SoundFlowPanel(Modifier.fillMaxWidth()) {
@@ -69,7 +59,6 @@ fun ProfileScreen(
         Text("Biblioteca y herramientas", style = MaterialTheme.typography.titleMedium)
         SettingsActionCard("Carpetas de Música", "Gestiona las carpetas y sus permisos", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder) { showFoldersDialog = true }
         SettingsActionCard("Ecualizador & DSP", "Ajusta el sonido de tu reproducción", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)
-        SettingsActionCard("Ajustes", "Apariencia, almacenamiento e información", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Settings, onNavigateToSettings)
         Text("SoundFlow ${BuildConfig.VERSION_NAME} · Música local", style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
     }

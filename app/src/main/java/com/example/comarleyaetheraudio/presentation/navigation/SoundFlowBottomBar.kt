@@ -31,8 +31,12 @@ fun SoundFlowBottomBar(currentRoute: String?, onNavigate: (Screen) -> Unit) {
                 Column(item.heightIn(min = 56.dp)
                     .selectable(selected = active, role = Role.Tab) { onNavigate(screen) }
                     .padding(horizontal = 5.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.background(if (active) colors.primaryContainer else Color.Transparent,
-                        RoundedCornerShape(18.dp, 7.dp, 18.dp, 7.dp)).padding(horizontal = 15.dp, vertical = 4.dp)) {
+                    val fill = androidx.compose.animation.animateColorAsState(
+                        if (active) colors.primaryContainer else Color.Transparent,
+                        androidx.compose.animation.core.tween(if (com.example.comarleyaetheraudio.ui.theme.LocalAppearance.current.motionEnabled) 160 else 0),
+                        label = "navigation").value
+                    Box(Modifier.background(fill,
+                        RoundedCornerShape(20.dp)).padding(horizontal = 15.dp, vertical = 4.dp)) {
                         Icon(icon, null, tint = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant)
                     }
                     Text(screen.title, style = MaterialTheme.typography.labelMedium, softWrap = false,

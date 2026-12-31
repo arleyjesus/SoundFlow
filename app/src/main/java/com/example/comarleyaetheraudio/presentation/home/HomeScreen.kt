@@ -92,8 +92,7 @@ fun HomeScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
 
-                        Icon(com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mark, null,
-                            Modifier.size(34.dp), tint = accent)
+                        com.example.comarleyaetheraudio.presentation.settings.CadenciaMark(Modifier.size(42.dp))
                         Spacer(Modifier.width(8.dp))
                 Text(
                     text = "SoundFlow",
