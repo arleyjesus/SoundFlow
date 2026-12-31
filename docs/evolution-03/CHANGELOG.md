@@ -1,6 +1,6 @@
 # SoundFlow 4.1.0 · Prisma y música local
 
-Candidata en revisión. Pendiente de firma oficial, ensayo de actualización desde 4.0.1, validación ARM y aprobación visual. Mantener este borrador privado.
+Candidata firmada con actualización comprobada en Android 35. Pendientes la aprobación visual, las pruebas físicas y la revisión de distribución. [Resultados y límites](06-firma-410.md).
 
 - Combina Flow, Hi-Fi, Studio u Original con los reflejos Prisma, fondo OLED y color de portada.
 - Filtra la biblioteca por duración, género, año y frecuencia declarada. Busca dentro de tus playlists y selecciona varias carátulas.
@@ -13,6 +13,6 @@ Android 7 o posterior. Código 45. La disponibilidad de códecs y efectos depend
 
 ## Distribución pendiente
 
-Para actualizar, conservar la aplicación instalada y utilizar únicamente el APK universal de la publicación oficial cuando esté disponible. Nunca desinstalar para resolver una discrepancia de certificado. Este borrador aún no contiene un instalador aprobado.
+Conservar la aplicación instalada y utilizar únicamente el APK universal cuando esté disponible en la publicación oficial. Ante una discrepancia de certificado, detener la instalación y conservar los datos.
 
 [Revisión de cambios](https://github.com/arleyjesus/SoundFlow/pull/2) · [Manual y evidencias](https://github.com/arleyjesus/SoundFlow/tree/evolution/sf03-prisma-experience/docs/evolution-03)

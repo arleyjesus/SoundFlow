@@ -1,6 +1,6 @@
 # SoundFlow 4.1.0 · Evolución 03
 
-**Código 45, Android 7 o superior.** Candidata para revisión funcional y visual. El APK optimizado y el App Bundle se generaron sin firma de distribución. La aplicación oficial instalada debe conservarse.
+**Código 45, Android 7 o superior.** El APK y el AAB ya tienen firma de producción. Se comprobó la actualización en un emulador aislado desde la versión pública 4.0.1. La candidata continúa en borrador. Consultar la [adenda de firma y distribución](06-firma-410.md) para los resultados posteriores al PDF.
 
 [Informe visual en PDF](SoundFlow-Evolution-03.pdf) · [Comparador para abrir localmente](index.html) · [Cambios de versión](CHANGELOG.md)
 
@@ -60,4 +60,4 @@ Se mantiene [PR #1](https://github.com/arleyjesus/SoundFlow/pull/1) hacia evolut
 - [2ee4831](https://github.com/arleyjesus/SoundFlow/commit/2ee4831) estabiliza la prueba de Compose y ajusta recursos y ventanas. Este es el código de aplicación del borrador privado v4.1.0.
 - [9257239](https://github.com/arleyjesus/SoundFlow/commit/9257239) añade la ejecución independiente de Android 7.
 
-El borrador de GitHub no tiene APK adjunto. La publicación queda pendiente de firma correcta, pruebas de actualización oficial, revisión de estabilidad, licencias, dispositivos ARM y aprobación visual. El paquete local contiene Debug y piloto para pruebas y los binarios de distribución sin firmar para inspección.
+El borrador de GitHub contiene un único APK universal de producción, SHA256SUMS.txt y avisos de terceros. El AAB permanece en la entrega privada. El paquete inicial con Debug, piloto y binarios sin firmar queda como referencia de la etapa anterior. Permanecen abiertas las comprobaciones físicas, la aprobación visual y la revisión de distribución.

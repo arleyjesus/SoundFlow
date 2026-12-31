@@ -30,6 +30,8 @@ La distribución espera el certificado SHA-256 **31cbd14903f1fb7fe086efe8650d246
 
 ### Firma privada y validación final
 
+Se usó el asistente de Android Studio **Generate Signed App Bundle or APK** con la variante release y la identidad que ya recordaba el entorno autorizado. Los [resultados de firma y actualización](06-firma-410.md) corresponden a ese procedimiento. La alternativa por Gradle descrita abajo requiere una configuración local válida.
+
 En una máquina de confianza, usar signing.properties excluido de Git con storeFile relativo a la raíz, keyAlias, storePassword y keyPassword. No enviar este archivo ni almacenes de claves a CI. Solo la opción explícita sfOfficial lee la configuración. Gradle comprueba la huella del certificado antes de permitir la firma. Sin esa opción Release queda sin firmar.
 
 ```
@@ -39,7 +41,7 @@ jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.a
 zipalign -c -P 16 4 app/build/outputs/apk/release/app-release.apk
 ```
 
-Volver a comprobar el hash sobre el binario firmado. Probar con una instalación aislada de 4.0.1, sembrar música autorizada, lista y favorito, registrar ID y posición, instalar sin borrar y volver a verificar catálogo y acceso a la carpeta. La consulta automática de producción no puede ver una versión en borrador. Para ensayar antes de publicar, usar pruebas controladas sobre una respuesta de GitHub equivalente. Comprobar rechazo por firma, paquete, versión y hash incorrectos, falta de red, interrupción y denegación del instalador.
+Para repetir el ensayo, calcular las huellas sobre los binarios firmados. Sembrar música de prueba, favoritos, una lista y ajustes en una instalación aislada de 4.0.1. Comparar identificadores, tablas, preferencias y acceso a la carpeta antes y después de actualizar sin desinstalar. El cliente consulta únicamente versiones públicas. Probar en laboratorio el contrato antes de publicar y confirmar el recorrido real tras la aprobación.
 
 **Reversión.** Mantener el borrador sin publicar hasta aprobar los controles. Ante un problema posterior detener la promoción y crear una corrección con un código superior a 45 y el mismo certificado. Evitar desinstalar, bajar de versión o borrar datos. No modificar los activos históricos. Conservar el mapa R8 de cada versión firmada en almacenamiento privado.
 
