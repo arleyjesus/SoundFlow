@@ -1,6 +1,8 @@
 # Cambios en SoundFlow 4.1.1 · código 46
 
-Candidata firmada para revisión. La última publicación comprobada al preparar esta entrega es 4.0.1.
+[SoundFlow para Android](https://github.com/arleyjesus/SoundFlow/releases/tag/v4.1.1) · Actualización sobre la instalación existente.
+
+- La sesión de Media3 admite solo a la aplicación y a los controladores de confianza de Android. La edición de la cola y los efectos quedan reservados a SoundFlow.
 
 - Cadencia es la marca principal. Se puede conservar el icono anterior desde Perfil → Ajustes.
 - Prisma incorpora superficies con luz y bordes más sutiles. Se conservan los cuatro estilos del reproductor y el modo sólido.

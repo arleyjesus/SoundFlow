@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/arleyjesus/SoundFlow/releases/latest"><img alt="Última versión publicada" src="https://img.shields.io/github/v/release/arleyjesus/SoundFlow?label=estable&amp;color=8649dc"></a>
-  <a href="https://github.com/arleyjesus/SoundFlow/actions/workflows/evolution.yml"><img alt="Calidad en la rama 4.1.1" src="https://github.com/arleyjesus/SoundFlow/actions/workflows/evolution.yml/badge.svg?branch=release%2F4.1.1"></a>
+  <a href="https://github.com/arleyjesus/SoundFlow/actions/workflows/evolution.yml"><img alt="Calidad en main" src="https://github.com/arleyjesus/SoundFlow/actions/workflows/evolution.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-574594"></a>
 </p>
 
@@ -10,7 +10,7 @@ Elige carpetas del teléfono, organiza tus canciones y vuelve al punto donde dej
 
 **[Descargar la última versión estable](https://github.com/arleyjesus/SoundFlow/releases/latest)** · [Cambios de 4.1.1](docs/4.1.1/CAMBIOS.md) · [Validación y guía técnica](docs/4.1.1/README.md)
 
-Las imágenes corresponden a la candidata 4.1.1, código 46. El enlace de descarga siempre lleva a la última versión publicada.
+Las capturas muestran SoundFlow 4.1.1, código 46. [APK universal](https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.1/SoundFlow-4.1.1.apk) · [Huellas SHA-256](https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.1/SHA256SUMS.txt)
 
 ## Cuatro formas de escuchar
 
@@ -51,7 +51,7 @@ En **Perfil → Apariencia** elige **Flow** para destacar la portada, **Hi-Fi** 
 ## Instalar o actualizar
 
 1. Para instalar, descarga el APK universal de [GitHub Releases](https://github.com/arleyjesus/SoundFlow/releases/latest). Comprueba su SHA-256 con el archivo de la publicación si está disponible.
-2. Si ya usas SoundFlow, abre **Perfil → Ajustes → Buscar actualización ahora**. En clientes antiguos sin ese acceso, abre el APK oficial sobre la instalación existente.
+2. Si ya usas SoundFlow, abre **Perfil → Ajustes → Buscar actualización ahora**. Si ya utilizas una candidata con el mismo código 46 o tu versión carece de esa opción, abre el APK oficial sobre la instalación existente.
 3. Revisa los permisos y confirma la actualización en Android. **Conserva la instalación anterior.** Si Android informa un conflicto de firma, detente y comprueba el origen. Desinstalar elimina datos privados.
 4. Para la primera escucha, añade una carpeta con música desde Perfil. El acceso a archivos externos depende de los permisos concedidos.
 

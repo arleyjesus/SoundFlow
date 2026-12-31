@@ -1,14 +1,14 @@
 {
-  "commitAplicacion": "ac651ef62b6e938d6738928ce6a04b04785d7e34",
+  "commitAplicacion": "1184f568a06f3561f3e9d342a4371923f2786927",
   "release": {
     "paquete": "com.example.comarleyaetheraudio",
     "codigo": 46,
     "version": "4.1.1",
     "certificadoSHA256": "31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b",
-    "sha256": "104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12",
+    "sha256": "a120e76aa857e0b5a8e93b2144963e8c1246a52241f05c250ce1f03692f85977",
     "bytes": 5588704,
     "dex": {
-      "classes.dex": "424a9d90185b06996df3235cec66dfcb1227e44240ed969ff4e2136e30c75ee9"
+      "classes.dex": "6868e2f13ae96addf69388eeca90572823a23e031f856d5a654ad2d1ffb48f85"
     },
     "core": {
       "arm64-v8a": "7451d2bc60baeefd9d3135f1799d061e71cd04f954a1afbd2eaf8727273c3423",
@@ -22,8 +22,17 @@
     "codigo": 46,
     "version": "4.1.1",
     "certificadoSHA256": "31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b",
-    "sha256": "330b3cc26b95036f60d4fb4a39554c8f293c17a1ecf38d65e94c3a6c0a27616d",
-    "bytes": 8453769
+    "sha256": "6658cda336d4d86ab2df1bcfa1d0336e4a821fee836e87256696474502054513",
+    "bytes": 8454888,
+    "dex": {
+      "classes.dex": "6868e2f13ae96addf69388eeca90572823a23e031f856d5a654ad2d1ffb48f85"
+    },
+    "core": {
+      "arm64-v8a": "7451d2bc60baeefd9d3135f1799d061e71cd04f954a1afbd2eaf8727273c3423",
+      "armeabi-v7a": "1ec4803919a666a822216eb7eeb74cfedef19aef55152f6e65abd62b2a32185e",
+      "x86": "89b6188f247fd83117be90632e01ee2336e4d325e5fb9d99174447d484c9d3f1",
+      "x86_64": "ee74ae29865e59d67b777e6444c5a79af052daf5d4637abf398b5359a8a10b0f"
+    }
   },
   "coincidencia": [
     "DEX Release APK y AAB",
@@ -38,149 +47,13 @@
   },
   "ci": {
     "24": {
-      "aprobadas": 85,
-      "url": "https://github.com/arleyjesus/SoundFlow/actions/runs/53001816448"
+      "aprobadas": 88,
+      "url": "https://github.com/arleyjesus/SoundFlow/actions/runs/53041743529"
     },
     "35": {
-      "aprobadas": 85,
-      "url": "https://github.com/arleyjesus/SoundFlow/actions/runs/53001816451"
+      "aprobadas": 88,
+      "url": "https://github.com/arleyjesus/SoundFlow/actions/runs/53041743576"
     }
-  },
-  "migraciones": [
-    {
-      "api": 35,
-      "desde": 42,
-      "hasta": 46,
-      "uidYPrimeraInstalacion": true,
-      "integridad": {
-        "integrity_check": "ok"
-      },
-      "tablasSinCambios": {
-        "songs": 6,
-        "favorite_songs": 2,
-        "playlists": 1,
-        "folders": 1
-      },
-      "ordenAntes": [
-        {
-          "playlistId": 1,
-          "songId": 6
-        },
-        {
-          "playlistId": 1,
-          "songId": 4
-        },
-        {
-          "playlistId": 1,
-          "songId": 3
-        }
-      ],
-      "ordenDespues": [
-        {
-          "playlistId": 1,
-          "songId": 6
-        },
-        {
-          "playlistId": 1,
-          "songId": 4
-        },
-        {
-          "playlistId": 1,
-          "songId": 3
-        }
-      ],
-      "vinculos": true,
-      "permisoSAF": true,
-      "historialIdentico": true,
-      "ajustesModificados": [
-        "notice_installed_version_code"
-      ]
-    },
-    {
-      "api": 35,
-      "desde": 45,
-      "hasta": 46,
-      "uidYPrimeraInstalacion": true,
-      "integridad": {
-        "integrity_check": "ok"
-      },
-      "tablasSinCambios": {
-        "songs": 6,
-        "favorite_songs": 2,
-        "playlists": 1,
-        "folders": 1
-      },
-      "ordenAntes": [
-        {
-          "playlistId": 1,
-          "songId": 6
-        },
-        {
-          "playlistId": 1,
-          "songId": 5
-        },
-        {
-          "playlistId": 1,
-          "songId": 3
-        }
-      ],
-      "ordenDespues": [
-        {
-          "playlistId": 1,
-          "songId": 6
-        },
-        {
-          "playlistId": 1,
-          "songId": 5
-        },
-        {
-          "playlistId": 1,
-          "songId": 3
-        }
-      ],
-      "vinculos": true,
-      "permisoSAF": true,
-      "historialIdentico": true,
-      "ajustesModificados": [
-        "notice_installed_version_code"
-      ]
-    }
-  ],
-  "ordenTrasMover": [
-    {
-      "playlistId": 1,
-      "songId": 4
-    },
-    {
-      "playlistId": 1,
-      "songId": 6
-    },
-    {
-      "playlistId": 1,
-      "songId": 3
-    }
-  ],
-  "ordenTrasReiniciar": [
-    {
-      "playlistId": 1,
-      "songId": 4
-    },
-    {
-      "playlistId": 1,
-      "songId": 6
-    },
-    {
-      "playlistId": 1,
-      "songId": 3
-    }
-  ],
-  "android37": {
-    "pagina": 16384,
-    "version": "4.1.1",
-    "codigo": 46,
-    "permisoSAF": true,
-    "eventosBloqueoOCierre": 0,
-    "cambiosInesperados": []
   },
   "actualizador": [
     {
@@ -239,7 +112,7 @@
     },
     {
       "cliente": "4.0.1",
-      "sha256": "104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12",
+      "sha256": "a120e76aa857e0b5a8e93b2144963e8c1246a52241f05c250ce1f03692f85977",
       "casos": [
         "desconectado sin residuo",
         "404 sin residuo",
@@ -261,5 +134,165 @@
       "origen": "HTTP y clases Android simulados en JVM",
       "lecturaAPK": "aapt2 y ApkVerifier con binarios reales"
     }
-  ]
+  ],
+  "ndk": "30.0.16248370",
+  "debugSHA256": "fca5aee1ba6d0830b6e08b7557d31a5d33642540301f502ee980788498ff5413",
+  "referenciaPrevia": {
+    "commit": "ac651ef62b6e938d6738928ce6a04b04785d7e34",
+    "apk": "104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12",
+    "migraciones": [
+      {
+        "api": 35,
+        "desde": 42,
+        "hasta": 46,
+        "uidYPrimeraInstalacion": true,
+        "integridad": {
+          "integrity_check": "ok"
+        },
+        "tablasSinCambios": {
+          "songs": 6,
+          "favorite_songs": 2,
+          "playlists": 1,
+          "folders": 1
+        },
+        "ordenAntes": [
+          {
+            "playlistId": 1,
+            "songId": 6
+          },
+          {
+            "playlistId": 1,
+            "songId": 4
+          },
+          {
+            "playlistId": 1,
+            "songId": 3
+          }
+        ],
+        "ordenDespues": [
+          {
+            "playlistId": 1,
+            "songId": 6
+          },
+          {
+            "playlistId": 1,
+            "songId": 4
+          },
+          {
+            "playlistId": 1,
+            "songId": 3
+          }
+        ],
+        "vinculos": true,
+        "permisoSAF": true,
+        "historialIdentico": true,
+        "ajustesModificados": [
+          "notice_installed_version_code"
+        ]
+      },
+      {
+        "api": 35,
+        "desde": 45,
+        "hasta": 46,
+        "uidYPrimeraInstalacion": true,
+        "integridad": {
+          "integrity_check": "ok"
+        },
+        "tablasSinCambios": {
+          "songs": 6,
+          "favorite_songs": 2,
+          "playlists": 1,
+          "folders": 1
+        },
+        "ordenAntes": [
+          {
+            "playlistId": 1,
+            "songId": 6
+          },
+          {
+            "playlistId": 1,
+            "songId": 5
+          },
+          {
+            "playlistId": 1,
+            "songId": 3
+          }
+        ],
+        "ordenDespues": [
+          {
+            "playlistId": 1,
+            "songId": 6
+          },
+          {
+            "playlistId": 1,
+            "songId": 5
+          },
+          {
+            "playlistId": 1,
+            "songId": 3
+          }
+        ],
+        "vinculos": true,
+        "permisoSAF": true,
+        "historialIdentico": true,
+        "ajustesModificados": [
+          "notice_installed_version_code"
+        ]
+      }
+    ],
+    "ordenTrasMover": [
+      {
+        "playlistId": 1,
+        "songId": 4
+      },
+      {
+        "playlistId": 1,
+        "songId": 6
+      },
+      {
+        "playlistId": 1,
+        "songId": 3
+      }
+    ],
+    "ordenTrasReiniciar": [
+      {
+        "playlistId": 1,
+        "songId": 4
+      },
+      {
+        "playlistId": 1,
+        "songId": 6
+      },
+      {
+        "playlistId": 1,
+        "songId": 3
+      }
+    ],
+    "android37": {
+      "pagina": 16384,
+      "version": "4.1.1",
+      "codigo": 46,
+      "permisoSAF": true,
+      "eventosBloqueoOCierre": 0,
+      "cambiosInesperados": []
+    }
+  },
+  "ensayoFirmado45a46": {
+    "api": 35,
+    "uidYFecha": true,
+    "pistas": 6,
+    "favoritos": 1,
+    "SAF": true,
+    "integridad": "ok",
+    "sesionPausadaMs": 10557,
+    "PSS_KiB": 85411,
+    "eventosANRoCaida": 0,
+    "enSegundoPlano": [
+      "pausa",
+      "reproducir",
+      "siguiente",
+      "anterior",
+      "pausa"
+    ]
+  }
 }

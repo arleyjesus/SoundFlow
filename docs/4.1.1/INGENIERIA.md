@@ -2,7 +2,7 @@
 
 ## Entorno de referencia
 
-Gradle Wrapper 9.7.0, AGP 9.3.1, Kotlin 2.2.10, JDK 21 para Gradle, bytecode Java 17, plataforma Android 37, herramientas 36.0.0, mínimo 24 y objetivo 35. Room 2.7.2. En el equipo de firma se usó NDK r30 (30.0.16248370). CI prepara Java 17 y 21, Rust 1.101.0 y selecciona el NDK instalado de mayor versión en el runner. Se debe registrar la revisión de NDK para comparar binarios entre máquinas. La igualdad verificada de DEX y bibliotecas en esta entrega no garantiza reconstrucciones bit a bit en otro entorno.
+Gradle Wrapper 9.7.0, AGP 9.3.1, Kotlin 2.2.10, JDK 21 para Gradle, bytecode Java 17, plataforma Android 37, herramientas 36.0.0, mínimo 24 y objetivo 35. Room 2.7.2. En el equipo de firma se usó NDK r30 (30.0.16248370). CI prepara Java 17 y 21, Rust 1.101.0 y la revisión exacta de [ndk.version](../../soundflow-core/ndk.version). Gradle lee Pkg.Revision de source.properties y rechaza otra versión. La igualdad verificada de DEX y bibliotecas en esta entrega no garantiza reconstrucciones bit a bit en otro entorno.
 
 1. Instalar SDK, NDK, JDK, Python 3 y Rust mediante los proveedores oficiales. Configurar el SDK en Android Studio. Declarar ANDROID_NDK_HOME y, si hace falta, CARGO_HOME, RUSTUP_HOME y SF_PYTHON en el entorno o local.properties privado. El entorno tiene prioridad. En Windows usar barras compatibles con archivos Properties.
 2. Desde la raíz del proyecto ejecutar los comandos siguientes. En Windows usar gradlew.bat en lugar de ./gradlew. El código de CI está en [el flujo principal](../../.github/workflows/evolution.yml) y [la regresión Android 7](../../.github/workflows/legacy-android.yml).
@@ -30,6 +30,12 @@ Para instrumentar, usar un emulador desechable como en CI. Debug comparte el ide
 - Media3 conserva la reproducción. Para la inspección solicitada por el usuario Android abre la URI local y decodifica un fragmento PCM16 al inicio o desde la mitad. Pasa hasta 16 ventanas del primer canal. La hora efectiva depende del decodificador. La aplicación muestra el tramo real.
 - El [núcleo](../../soundflow-core/src/lib.rs) usa RustFFT 6.4.1, ventanas Hann de 2.048 muestras y 32 bandas logarítmicas. Devuelve pico, RMS, frecuencia dominante y magnitudes. La frontera JNI valida entradas y longitud de los arreglos. Los cálculos permanecen separados de la salida de audio. [Diseño y límites del puente](../evolution-03/03-rust-core.md).
 - Las cuatro ABI son arm64-v8a, armeabi-v7a, x86 y x86_64. Se mantiene compatibilidad con teléfonos de 32 y 64 bits y con emuladores. Se comprobaron símbolos y alineación en los archivos y ejecución real en emuladores x86. Sin nueva medición ARM física.
+
+## Control de la sesión
+
+Android necesita descubrir el servicio de Media3 para los controles del sistema. El aviso ExportedService sigue visible. [SoundFlowMediaService](../../app/src/main/java/com/example/comarleyaetheraudio/data/player/SoundFlowMediaService.kt) aplica la decisión en onConnect. Solo el mismo UID recibe los comandos de edición de la cola y efectos. Se comprueba el UID también al atender el comando de efectos. Los demás controladores necesitan la confianza de Android y carecen de CHANGE_MEDIA_ITEMS y SET_MEDIA_ITEM. Los clientes externos sin confianza se rechazan. Una aplicación de control sin autorización del sistema puede dejar de conectarse.
+
+[SessionAccessTest](../../app/src/androidTest/java/com/example/comarleyaetheraudio/data/SessionAccessTest.kt) comprueba la política de comandos para los tres tipos de conexión. La prueba de reproducción emplea el APK Release y teclas multimedia del emulador. El emparejamiento y la salida por Bluetooth requieren equipo real.
 
 ## Datos durables
 

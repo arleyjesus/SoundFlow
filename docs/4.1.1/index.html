@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SoundFlow 4.1.1 · Revisión de entrega</title>
+<title>SoundFlow 4.1.1 · Cadencia para Android</title>
 <link rel="icon" href="../brand/cadencia/soundflow.svg">
 <style>
 :root{color-scheme:dark;--paper:#0c0c14;--ink:#faf8ff;--sub:#c1bfd4;--lilac:#c8acff;--line:#ffffff22;--mint:#8fefd2}
@@ -84,14 +84,14 @@ dialog button{min-height:44px;color:var(--lilac)}
 <header class="wrap"><a class="logo" href="#inicio"><img src="../brand/cadencia/soundflow.svg" alt="">SoundFlow</a><nav aria-label="Entrega"><a href="#recorrido">Recorrido</a><a href="#brand">Cadencia</a><a href="#datos">Migración</a><a href="#archivos">Entrega</a></nav></header>
 <main id="inicio">
 <div class="hero"><div class="wrap intro">
-<div class="copy"><div class="kicker status">Código 46 · Firmada · En revisión</div>
+<div class="copy"><div class="kicker status">Código 46 · Firma histórica</div>
 <h1>SoundFlow <span>4.1.1</span></h1>
 <p class="lead">Cadencia recupera la doble curva de SoundFlow. Elige el icono de inicio, ordena tus playlists y vuelve a la última canción en pausa.</p>
 <div class="actions"><a class="primary" href="#recorrido">Ver la aplicación ↓</a><a href="#archivos">Revisar entrega</a></div></div>
 <div class="duo" aria-hidden="true"><img src="capturas/claro411.webp" alt=""><img src="capturas/flow411.webp" alt=""></div>
 </div></div>
 <div class="wrap">
-<div class="stats"><div class="stat"><b>5,59 MB</b><small>APK universal firmado</small></div><div class="stat"><b>176</b><small>Pruebas JVM aprobadas</small></div><div class="stat"><b>85 + 85</b><small>Instrumentación · API 24 y 35</small></div><div class="stat"><b>4 ABI</b><small>Rust Core · páginas de 16 KiB</small></div></div>
+<div class="stats"><div class="stat"><b>5,59 MB</b><small>APK universal firmado</small></div><div class="stat"><b>176</b><small>Pruebas JVM aprobadas</small></div><div class="stat"><b>88 + 88</b><small>Instrumentación · API 24 y 35</small></div><div class="stat"><b>4 ABI</b><small>Rust Core · páginas de 16 KiB</small></div></div>
 <section id="recorrido"><div class="kicker">01 / Capturas de Android</div><h2>Una cola, cuatro estilos</h2><p>Explora las capturas de la versión firmada. Pulsa una imagen para ampliarla.</p>
 <div class="pills" id="tabs" role="group" aria-label="Elegir recorrido"></div>
 <div class="gallery" aria-live="polite" id="galeria"></div>
@@ -102,18 +102,18 @@ dialog button{min-height:44px;color:var(--lilac)}
 <a href="../brand/cadencia/definitiva.png"><img src="../brand/cadencia/definitiva.png" alt="Comparación entre la marca histórica, A2 y Cadencia refinada"></a>
 </section>
 <section id="datos" class="split"><div><div class="kicker">03 / Actualización</div><h2>Qué se conservó</h2>
-<p>Las pruebas se realizaron sobre instalaciones existentes en emuladores aislados. Se usaron el APK firmado y pistas sintéticas. El teléfono del propietario permanece intacto.</p>
+<p>El APK final recuperó seis pistas de 4.1.0 en pausa en 00:10. Los resultados de la derecha corresponden al recorrido de la candidata anterior con la misma interfaz y migración. Se utilizaron catálogos sintéticos en emuladores.</p>
 <div class="links"><a href="PRUEBAS.md">Informe de pruebas ↗</a><a href="validacion.json">Datos de control ↗</a></div></div>
 <div><div class="check"><h3>4.0.1 y 4.1.0 → 4.1.1</h3><p><strong>Android 35.</strong> En cada catálogo se conservaron seis pistas, dos favoritos, tres vínculos de playlist, historial y acceso a la carpeta. Solo cambió el aviso de versión.</p></div>
 <div class="check"><h3>Tras reiniciar</h3><p>Se mantuvieron el orden manual, el perfil A y un único icono de inicio. La cola volvió en pausa en 00:40. La sesión guardada en 4.1.0 se recuperó en 00:08.</p></div>
 <div class="check"><h3>Android 37 · 16 KiB</h3><p>Desde 4.1.0 se mantuvieron la instalación y el permiso. Rust midió un fragmento de 743 ms. Sin cierres registrados en los cortes de prueba.</p></div></div>
 </section>
-<section class="split" id="archivos"><div><div class="kicker">04 / Distribución</div><h2>Lista para revisión</h2>
-<p>El borrador contiene un solo APK. La última versión estable comprobada sigue siendo 4.0.1. La integración, la etiqueta y la prueba pública del actualizador esperan autorización.</p>
-<div class="actions"><a class="primary" href="validacion.json">Ver controles</a><a href="https://github.com/arleyjesus/SoundFlow/tree/release/4.1.1">Código fuente ↗</a></div>
+<section class="split" id="archivos"><div><div class="kicker">04 / Distribución</div><h2>Actualiza desde Ajustes</h2>
+<p>En Perfil → Ajustes, pulsa «Buscar actualización ahora». Si ya tienes una candidata 4.1.1, instala el APK definitivo sobre ella. Conserva los datos de la aplicación.</p>
+<div class="actions"><a class="primary" href="validacion.json">Ver controles</a><a href="https://github.com/arleyjesus/SoundFlow/tree/v4.1.1">Código fuente ↗</a><a href="https://github.com/arleyjesus/SoundFlow/releases/tag/v4.1.1">GitHub Releases ↗</a></div>
 <div class="links"><a href="DISTRIBUCION.md">Actualizador y firma</a><a href="INGENIERIA.md">Rust Core</a><a href="ALMACENAMIENTO.md">Almacenamiento</a><a href="CAMBIOS.md">Cambios</a></div>
-</div><dl><dt>SHA-256 del APK</dt><dd><code>104ae8515abc52028bdf89b4f4cf50ef6bd16159179fe143c74d087b0ae3bd12</code></dd><dt>Certificado histórico · SHA-256</dt><dd><code>31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b</code></dd><dt>Código de aplicación</dt><dd><a href="https://github.com/arleyjesus/SoundFlow/commit/ac651ef62b6e938d6738928ce6a04b04785d7e34">ac651ef · release/4.1.1 ↗</a></dd></dl></section>
-<footer><small>Lint · 0 errores y 39 advertencias por variante. Quedan pendientes las comprobaciones con ARM físico, Bluetooth, autonomía y TalkBack manual. No se ha publicado esta versión.</small></footer>
+</div><dl><dt>SHA-256 del APK</dt><dd><code>a120e76aa857e0b5a8e93b2144963e8c1246a52241f05c250ce1f03692f85977</code></dd><dt>Certificado histórico · SHA-256</dt><dd><code>31cbd14903f1fb7fe086efe8650d2465fbf7cfb6b9ffeaeef7adf01e1d91419b</code></dd><dt>Código de aplicación</dt><dd><a href="https://github.com/arleyjesus/SoundFlow/commit/1184f568a06f3561f3e9d342a4371923f2786927">1184f56 · Android ↗</a></dd></dl></section>
+<footer><small>Lint · 0 errores y 39 advertencias por variante. Quedan pendientes las comprobaciones con ARM físico, Bluetooth, autonomía y TalkBack manual. Las capturas y las pruebas de migración previas se identifican en el informe de pruebas.</small></footer>
 </div></main>
 <dialog id="zoom" aria-labelledby="pie"><img id="full" alt=""><div><b id="pie"></b><button id="close">Cerrar ×</button></div></dialog>
 <script>
