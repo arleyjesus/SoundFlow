@@ -73,6 +73,7 @@ class AudioPlayerHandler(private val context: Context) {
     private var pendingSkip: Job? = null
     private var targetIndex = -1
     private var burstStarted = 0L
+    private var lastSkipAt = 0L
     private var transitionJob: Job? = null
     private var transitionVolume: Float? = null
     private var transitionGeneration = 0L
@@ -441,12 +442,12 @@ class AudioPlayerHandler(private val context: Context) {
     }
 
     fun togglePlayPause() {
-        cancelTransition()
+        cancelFade()
         if (_playerState.value.errorMessage != null) {
             retryPlayback()
             return
         }
-        player?.let { if (it.isPlaying) it.pause() else it.play() }
+        player?.let { if (it.playWhenReady && it.playbackState != Player.STATE_ENDED) it.pause() else it.play() }
     }
 
     fun seekTo(positionMs: Long) {
@@ -504,23 +505,30 @@ class AudioPlayerHandler(private val context: Context) {
         val p = player ?: return
         if (released || p.mediaItemCount == 0) return
         val timeline = p.currentTimeline
-        val from = if (targetIndex in 0 until timeline.windowCount) targetIndex else p.currentMediaItemIndex
+        val now = android.os.SystemClock.uptimeMillis()
+        // A controller can still report the pre-seek index during a decoder transition.
+        // Chain taps from the logical destination until the burst settles.
+        val chaining = pendingSkip != null || now - lastSkipAt < 450
+        val from = if (chaining && targetIndex in 0 until timeline.windowCount)
+            targetIndex else p.currentMediaItemIndex
         if (from !in 0 until timeline.windowCount) return
         val repeat = if (p.repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else p.repeatMode
         val index = if (forward) timeline.getNextWindowIndex(from, repeat, p.shuffleModeEnabled)
             else timeline.getPreviousWindowIndex(from, repeat, p.shuffleModeEnabled)
         if (index < 0) return
-        val now = android.os.SystemClock.uptimeMillis()
         if (pendingSkip == null) burstStarted = now
-        cancelTransition()
+        pendingSkip?.cancel()
+        cancelFade()
+        lastSkipAt = now
         targetIndex = index
         val expected = p.getMediaItemAt(index).mediaId
         pendingSkip = scope.launch {
-            delay(minOf(100L, (250L - (now - burstStarted)).coerceAtLeast(1)))
+            delay(minOf(150L, (360L - (now - burstStarted)).coerceAtLeast(1)))
             pendingSkip = null
-            targetIndex = -1
-            if (player !== p || index >= p.mediaItemCount || p.getMediaItemAt(index).mediaId != expected)
+            if (player !== p || index >= p.mediaItemCount || p.getMediaItemAt(index).mediaId != expected) {
+                targetIndex = -1
                 return@launch
+            }
             p.seekTo(index, 0L)
             if (p.playbackState == Player.STATE_IDLE || p.playerError != null) p.prepare()
         }
@@ -530,6 +538,10 @@ class AudioPlayerHandler(private val context: Context) {
         pendingSkip?.cancel()
         pendingSkip = null
         targetIndex = -1
+        cancelFade()
+    }
+
+    private fun cancelFade() {
         transitionGeneration++
         transitionJob?.cancel()
         transitionJob = null
