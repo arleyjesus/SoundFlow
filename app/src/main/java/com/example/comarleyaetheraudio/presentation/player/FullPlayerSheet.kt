@@ -1,5 +1,6 @@
 package com.example.comarleyaetheraudio.presentation.player
 
+import kotlinx.coroutines.isActive
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyColumn
@@ -104,12 +105,13 @@ fun FullPlayerSheet(
     var fetchedLyrics by remember(song, onlineLyrics) { mutableStateOf<List<LyricLine>?>(null) }
     val resolver = androidx.compose.ui.platform.LocalContext.current.contentResolver
     var localError by remember(song) { mutableStateOf<String?>(null) }
-    var isLoadingLyrics by remember { mutableStateOf(false) }
+    var isLoadingLyrics by remember(song, onlineLyrics, attempt) { mutableStateOf(false) }
 
     LaunchedEffect(showLyrics, song, onlineLyrics, attempt) {
         if (showLyrics && fetchedLyrics == null) {
             isLoadingLyrics = true
             try {
+                kotlinx.coroutines.delay(160)
                 val result = withContext(Dispatchers.IO) { LrcParser.load(resolver, song) }
                 localError = result.error
                 val localLyrics = result.lines
@@ -123,13 +125,14 @@ fun FullPlayerSheet(
             } catch (_: Exception) {
                 fetchedLyrics = emptyList()
             } finally {
-                isLoadingLyrics = false
+                if (kotlinx.coroutines.currentCoroutineContext().isActive) isLoadingLyrics = false
             }
         }
     }
 
     val artworkData = playerState.artworkData
     val bitmapState = produceState<Bitmap?>(null, artworkData) {
+        value = null
         value = withContext(Dispatchers.Default) {
             artworkData?.let { bytes ->
                 ArtworkDecoder.decode(bytes, 1024)
@@ -280,7 +283,7 @@ fun FullPlayerSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(if (compact) 0.dp else 8.dp))
+                Spacer(modifier = Modifier.height(if (compact) 0.dp else 4.dp))
 
                 PlaybackStatusBanner(playerState, onRetry)
 
@@ -339,7 +342,7 @@ fun FullPlayerSheet(
                                 if (onOpenFx != null) IconButton(onClick = onOpenFx) { Icon(PrismIcons.Mix, "Ecualizador") }
                             }
                         }
-                        val here = queue.indexOfFirst { it.id == song.id }
+                        val here = remember(queue, song.id) { queue.indexOfFirst { it.id == song.id } }
                         if (here >= 0 && !playerState.isShuffleEnabled && here < queue.lastIndex &&
                             playerState.repeatMode != com.example.comarleyaetheraudio.domain.model.RepeatMode.ONE) {
                             TextButton(onClick = { showQueue = true }, modifier = Modifier.fillMaxWidth()) {
@@ -363,7 +366,7 @@ fun FullPlayerSheet(
                             }
                             artwork(Modifier.fillMaxSize(if (hifi) .78f else 1f).clip(shape))
                         }
-                        Spacer(Modifier.height(if (compact) 8.dp else 20.dp))
+                        Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
                         titleBlock()
                     }
                     Spacer(Modifier.height(8.dp))

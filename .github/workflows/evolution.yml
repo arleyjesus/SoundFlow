@@ -150,4 +150,4 @@ jobs:
           adb -e shell am instrument -w com.example.comarleyaetheraudio.test/androidx.test.runner.AndroidJUnitRunner | tee result.log
           count=$(sed -nE 's/^OK \(([0-9]+) tests?\).*/\1/p' result.log)
           [[ "$count" =~ ^[1-9][0-9]*$ ]]
-          test "$count" -ge 92
+          test "$count" -ge 97

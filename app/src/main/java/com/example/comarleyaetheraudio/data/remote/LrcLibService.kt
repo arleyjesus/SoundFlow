@@ -13,7 +13,8 @@ import kotlin.coroutines.coroutineContext
 
 object LrcLibService {
     private val reader = BoundedHttpReader()
-    suspend fun fetchSyncedLyrics(trackName: String, artistName: String): List<LyricLine>? {
+    suspend fun fetchSyncedLyrics(trackName: String, artistName: String,
+        transport: BoundedHttpReader = reader): List<LyricLine>? {
         return withContext(Dispatchers.IO) {
             try {
                 coroutineContext.ensureActive()
@@ -22,9 +23,12 @@ object LrcLibService {
                 val urlString = "https://lrclib.net/api/get?artist_name=$encodedArtist&track_name=$encodedTrack"
 
                 val taskContext = coroutineContext
-                val bytes = reader.read(URL(urlString), 256 * 1024) { taskContext.ensureActive() }
+                val bytes = transport.read(URL(urlString), 256 * 1024) { taskContext.ensureActive() }
                 val json = JSONObject(String(bytes, Charsets.UTF_8))
-                SyncedLyricsParser.parse(json.optString("syncedLyrics", "")).takeIf { it.isNotEmpty() }
+                val synced = SyncedLyricsParser.parse(json.optString("syncedLyrics", ""))
+                if (synced.isNotEmpty()) synced else if (json.isNull("plainLyrics")) null else
+                    json.optString("plainLyrics").lineSequence().filter(String::isNotBlank)
+                        .take(8192).map { LyricLine(-1, it) }.toList().takeIf { it.isNotEmpty() }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
