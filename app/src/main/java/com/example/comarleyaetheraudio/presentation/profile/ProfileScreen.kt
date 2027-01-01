@@ -56,6 +56,13 @@ fun ProfileScreen(
             }
         }
     }, second = {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        if (context.getSharedPreferences("videos", 0).getBoolean("show", false)) {
+            SettingsActionCard("SoundFlow Video", "Vídeos locales y playlists", Icons.Rounded.Movie) {
+                context.startActivity(android.content.Intent(context,
+                    com.example.comarleyaetheraudio.presentation.video.VideoActivity::class.java))
+            }
+        }
         Text("Biblioteca y herramientas", style = MaterialTheme.typography.titleMedium)
         SettingsActionCard("Carpetas de Música", "Gestiona las carpetas y sus permisos", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Folder) { showFoldersDialog = true }
         SettingsActionCard("Ecualizador & DSP", "Ajusta el sonido de tu reproducción", com.example.comarleyaetheraudio.ui.theme.PrismIcons.Mix, onNavigateToAudioFx)

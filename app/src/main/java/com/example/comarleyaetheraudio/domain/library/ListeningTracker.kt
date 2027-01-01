@@ -7,7 +7,16 @@ class ListeningTracker {
     private var previousTime = 0L
     private var played = 0L
     private var credited = false
-    fun reset() { id = null; previousPosition = null; played = 0; credited = false }
+    private var reported = 0L
+
+    /** Return only real, credited playback. The threshold covers the first interval. */
+    fun takeTime(flush: Boolean = false): Long {
+        val delta = played - reported
+        if (!credited || (!flush && delta < 15000L)) return 0
+        reported = played
+        return delta
+    }
+    fun reset() { id = null; previousPosition = null; played = 0; credited = false; reported = 0 }
     fun sample(songId: Long?, position: Long, duration: Long, playing: Boolean, now: Long): Long? {
         if (id != songId) { reset(); id = songId }
         val previous = previousPosition

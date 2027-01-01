@@ -1,0 +1,320 @@
+{
+  "clean48Lab": {
+    "version": "versionCode=48 minSdk=24 targetSdk=35",
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+    "events": [],
+    "gfx": "Total frames rendered: 101\nJanky frames: 53 (52.48%)\n95th percentile: 150ms",
+    "secuencia": "Giros con arranque limpio",
+    "steps": [
+      {
+        "orientation": 1,
+        "elapsed": 1.547,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.547,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.562,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.562,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.547,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.578,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.547,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.562,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      }
+    ]
+  },
+  "clean48Listas": {
+    "version": "versionCode=48 minSdk=24 targetSdk=35",
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+    "events": [],
+    "gfx": "Total frames rendered: 512\nJanky frames: 66 (12.89%)\n95th percentile: 38ms",
+    "secuencia": "Giros con arranque limpio",
+    "steps": [
+      {
+        "orientation": 1,
+        "elapsed": 1.641,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.625,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.656,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.672,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.656,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.625,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.641,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.641,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      }
+    ]
+  },
+  "clean49Lab": {
+    "version": "versionCode=49 minSdk=24 targetSdk=35",
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+    "events": [],
+    "gfx": "Total frames rendered: 90\nJanky frames: 62 (68.89%)\n95th percentile: 150ms",
+    "secuencia": "Giros con arranque limpio",
+    "steps": [
+      {
+        "orientation": 1,
+        "elapsed": 1.562,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.579,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.547,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.547,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.547,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.546,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.562,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.563,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      }
+    ]
+  },
+  "clean49Listas": {
+    "version": "versionCode=49 minSdk=24 targetSdk=35",
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+    "events": [],
+    "gfx": "Total frames rendered: 488\nJanky frames: 68 (13.93%)\n95th percentile: 48ms",
+    "secuencia": "Giros con arranque limpio",
+    "steps": [
+      {
+        "orientation": 1,
+        "elapsed": 1.625,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.625,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.64,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.641,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.641,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.64,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 1.64,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 2.641,
+        "correctDimensions": true,
+        "focoSoundFlow": true
+      }
+    ]
+  },
+  "host49Lab": {
+    "version": "versionCode=49 minSdk=24 targetSdk=35",
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+    "events": [],
+    "gfx": "Total frames rendered: 22\nJanky frames: 22 (100.00%)\n95th percentile: 1700ms",
+    "secuencia": "Interrumpida en Ajustes. Excluida de Audio Lab.",
+    "steps": [
+      {
+        "orientation": 1,
+        "elapsed": 1.703,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 1.672,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      }
+    ]
+  },
+  "host49Listas": {
+    "version": "versionCode=49 minSdk=24 targetSdk=35",
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 3050 Laptop GPU/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 621.47)",
+    "events": [],
+    "gfx": "Total frames rendered: 79\nJanky frames: 76 (96.20%)\n95th percentile: 1700ms",
+    "secuencia": "Sesión prolongada",
+    "steps": [
+      {
+        "orientation": 1,
+        "elapsed": 2.859,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 2.312,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 2.813,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 3.203,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 3.531,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 3.703,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 3.672,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 3.25,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 1,
+        "elapsed": 2.171,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      },
+      {
+        "orientation": 0,
+        "elapsed": 2.188,
+        "correctDimensions": null,
+        "focoSoundFlow": true
+      }
+    ]
+  }
+}

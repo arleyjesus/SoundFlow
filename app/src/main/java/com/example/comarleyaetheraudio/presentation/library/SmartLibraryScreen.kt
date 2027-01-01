@@ -30,6 +30,37 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
     listeningCounts: Map<Long, Int> = emptyMap(), listeningEnabled: Boolean = false,
     onListeningEnabled: (Boolean) -> Unit = {}, onClearHistory: () -> Unit = {},
     onPlayContext: (Song, List<Song>) -> Unit = { song, _ -> onPlaySong(song) }) {
+    var page by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    androidx.activity.compose.BackHandler(page != 0) { page = 0 }
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
+            Text("Biblioteca inteligente", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        }
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val pages = listOf("Sesión", "Explorar", "Archivos", "M3U", "Insights")
+            items(pages.size) { i ->
+                FilterChip(page == i, { page = i }, label = { Text(pages[i]) })
+            }
+        }
+        if (page == 4) {
+            Insights(songs, listeningCounts, listeningEnabled, onListeningEnabled, onClearHistory)
+            return@Column
+        }
+        if (page != 0) {
+            key(page) { Discover(page, songs, favorites, listeningCounts, onPlayContext) }
+            return@Column
+        }
+        SessionPanel(songs, favorites, seedId, onPlaySession, onPlaySong, listeningCounts,
+            listeningEnabled, onListeningEnabled, onClearHistory, onPlayContext)
+    }
+}
+
+@Composable
+private fun SessionPanel(songs: List<Song>, favorites: List<Long>, seedId: Long?,
+    onPlaySession: (List<Song>) -> Unit, onPlaySong: (Song) -> Unit, listeningCounts: Map<Long, Int>,
+    listeningEnabled: Boolean, onListeningEnabled: (Boolean) -> Unit, onClearHistory: () -> Unit,
+    onPlayContext: (Song, List<Song>) -> Unit) {
     var excluded by remember { mutableStateOf(emptySet<Long>()) }
     var style by remember { mutableStateOf(SessionStyle.VARIETY) }
     var result by remember(songs, favorites, seedId, style, excluded) { mutableStateOf<SmartResult?>(null) }
@@ -48,12 +79,6 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
             compareByDescending<Map.Entry<Long, Int>> { it.value }.thenBy { it.key }).take(10)
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver") }
-                Text("Biblioteca inteligente", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-            }
-        }
         item { SoundFlowPanel {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(SoundFlowIcons.SmartDJ, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
@@ -135,7 +160,7 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
         }
     }
     if (confirmClear) SoundFlowDialog(onDismissRequest = { confirmClear = false }, title = { Text("Borrar historial") },
-        text = { Text("Se borra el ranking de escuchas de este dispositivo. Tu música, favoritos y playlists se conservan.") },
+        text = { Text("Se borran los rankings, las fechas de escucha y el tiempo acumulado de este dispositivo. Tu música, favoritos y playlists se conservan.") },
         confirmButton = { TextButton(onClick = { onClearHistory(); confirmClear = false }) { Text("Borrar") } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancelar") } })
 }

@@ -1,0 +1,2004 @@
+{
+  "ac48A": {
+    "segundosAndroid": 6.21,
+    "cpuUnNucleoPct": 86.0,
+    "pssMiB": 139.9,
+    "tardios": 142,
+    "total": 413,
+    "tardiosPct": 34.38,
+    "p95ms": 93,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      14838,
+      65,
+      0,
+      2872
+    ],
+    "lentosUI": 100,
+    "subidasBitmap": 4,
+    "dibujoLento": 84
+  },
+  "ac48B": {
+    "segundosAndroid": 6.98,
+    "cpuUnNucleoPct": 78.8,
+    "pssMiB": 106.5,
+    "tardios": 186,
+    "total": 516,
+    "tardiosPct": 36.05,
+    "p95ms": 85,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5874,
+      0,
+      0,
+      2980
+    ],
+    "lentosUI": 149,
+    "subidasBitmap": 9,
+    "dibujoLento": 79
+  },
+  "ac48C": {
+    "segundosAndroid": 6.95,
+    "cpuUnNucleoPct": 82.9,
+    "pssMiB": 133.6,
+    "tardios": 171,
+    "total": 489,
+    "tardiosPct": 34.97,
+    "p95ms": 85,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5993,
+      0,
+      0,
+      2825
+    ],
+    "lentosUI": 135,
+    "subidasBitmap": 7,
+    "dibujoLento": 96
+  },
+  "ac48P": {
+    "segundosAndroid": 20.1,
+    "cpuUnNucleoPct": 84.0,
+    "pssMiB": 111.3,
+    "tardios": 439,
+    "total": 1442,
+    "tardiosPct": 30.44,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5838,
+      0,
+      0,
+      2821
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.3,
+    "periodoP95Ms": 220,
+    "lentosUI": 321,
+    "subidasBitmap": 26,
+    "dibujoLento": 213
+  },
+  "ac48S": {
+    "segundosAndroid": 4.79,
+    "cpuUnNucleoPct": 77.9,
+    "pssMiB": 114.2,
+    "tardios": 5,
+    "total": 281,
+    "tardiosPct": 1.78,
+    "p95ms": 29,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "lentosUI": 0,
+    "subidasBitmap": 0,
+    "dibujoLento": 5
+  },
+  "ac49A": {
+    "segundosAndroid": 5.44,
+    "cpuUnNucleoPct": 80.3,
+    "pssMiB": 95.4,
+    "tardios": 131,
+    "total": 385,
+    "tardiosPct": 34.03,
+    "p95ms": 77,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      14908,
+      0,
+      0,
+      2839
+    ],
+    "lentosUI": 109,
+    "subidasBitmap": 11,
+    "dibujoLento": 59
+  },
+  "ac49B": {
+    "segundosAndroid": 6.65,
+    "cpuUnNucleoPct": 78.8,
+    "pssMiB": 105.3,
+    "tardios": 152,
+    "total": 490,
+    "tardiosPct": 31.02,
+    "p95ms": 85,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5842,
+      0,
+      0,
+      2910
+    ],
+    "lentosUI": 125,
+    "subidasBitmap": 10,
+    "dibujoLento": 73
+  },
+  "ac49C": {
+    "segundosAndroid": 6.52,
+    "cpuUnNucleoPct": 80.4,
+    "pssMiB": 125.7,
+    "tardios": 165,
+    "total": 490,
+    "tardiosPct": 33.67,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5914,
+      0,
+      0,
+      2886
+    ],
+    "lentosUI": 131,
+    "subidasBitmap": 9,
+    "dibujoLento": 87
+  },
+  "ac49P": {
+    "segundosAndroid": 20.1,
+    "cpuUnNucleoPct": 85.3,
+    "pssMiB": 93.2,
+    "tardios": 445,
+    "total": 1388,
+    "tardiosPct": 32.06,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5880,
+      0,
+      0,
+      2933
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.3,
+    "periodoP95Ms": 220,
+    "lentosUI": 330,
+    "subidasBitmap": 20,
+    "dibujoLento": 243
+  },
+  "ac49S": {
+    "segundosAndroid": 4.91,
+    "cpuUnNucleoPct": 90.8,
+    "pssMiB": 110.9,
+    "tardios": 4,
+    "total": 293,
+    "tardiosPct": 1.37,
+    "p95ms": 32,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "lentosUI": 0,
+    "subidasBitmap": 0,
+    "dibujoLento": 3
+  },
+  "acBat48A": {
+    "segundosAndroid": 7.63,
+    "cpuUnNucleoPct": 84.3,
+    "pssMiB": 101.3,
+    "tardios": 211,
+    "total": 418,
+    "tardiosPct": 50.48,
+    "p95ms": 150,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      25919,
+      0,
+      0,
+      2866
+    ],
+    "red": false,
+    "libreMiB": 200,
+    "indexadorPct1CPU": 0.6,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 310.7,
+    "lentosUI": 146,
+    "subidasBitmap": 16,
+    "dibujoLento": 154
+  },
+  "acBat48B": {
+    "segundosAndroid": 11.16,
+    "cpuUnNucleoPct": 74.6,
+    "pssMiB": 86.2,
+    "tardios": 302,
+    "total": 541,
+    "tardiosPct": 55.82,
+    "p95ms": 121,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5869,
+      24,
+      0,
+      2809
+    ],
+    "red": false,
+    "libreMiB": 188,
+    "indexadorPct1CPU": 17.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 305.0,
+    "lentosUI": 212,
+    "subidasBitmap": 23,
+    "dibujoLento": 238
+  },
+  "acBat48C": {
+    "segundosAndroid": 10.28,
+    "cpuUnNucleoPct": 71.2,
+    "pssMiB": 101.8,
+    "tardios": 294,
+    "total": 473,
+    "tardiosPct": 62.16,
+    "p95ms": 133,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5799,
+      34,
+      0,
+      2902
+    ],
+    "red": false,
+    "libreMiB": 164,
+    "indexadorPct1CPU": 0.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 293.8,
+    "lentosUI": 202,
+    "subidasBitmap": 13,
+    "dibujoLento": 228
+  },
+  "acBat48Idle": {
+    "segundosAndroid": 5.15,
+    "cpuUnNucleoPct": 60.6,
+    "pssMiB": 100.2,
+    "tardios": 22,
+    "total": 325,
+    "tardiosPct": 6.77,
+    "p95ms": 32,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11918,
+      14920,
+      19901,
+      22904
+    ],
+    "red": false,
+    "libreMiB": 398,
+    "indexadorPct1CPU": 26.7,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 233.4,
+    "lentosUI": 12,
+    "subidasBitmap": 0,
+    "dibujoLento": 11
+  },
+  "acBat48N": {
+    "segundosAndroid": 12.56,
+    "cpuUnNucleoPct": 70.1,
+    "pssMiB": 143.7,
+    "tardios": 114,
+    "total": 642,
+    "tardiosPct": 17.76,
+    "p95ms": 53,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11759,
+      22817,
+      25829,
+      28848
+    ],
+    "red": false,
+    "libreMiB": 305,
+    "indexadorPct1CPU": 10.3,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 193.8,
+    "lentosUI": 52,
+    "subidasBitmap": 2,
+    "dibujoLento": 105
+  },
+  "acBat48P": {
+    "segundosAndroid": 20.17,
+    "cpuUnNucleoPct": 72.0,
+    "pssMiB": 107.9,
+    "tardios": 554,
+    "total": 953,
+    "tardiosPct": 58.13,
+    "p95ms": 133,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5933,
+      0,
+      0,
+      2862
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.51,
+    "periodoP95Ms": 240,
+    "red": false,
+    "libreMiB": 183,
+    "indexadorPct1CPU": 11.3,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 297.0,
+    "lentosUI": 373,
+    "subidasBitmap": 25,
+    "dibujoLento": 448
+  },
+  "acBat48Q": {
+    "segundosAndroid": 20.13,
+    "cpuUnNucleoPct": 71.6,
+    "pssMiB": 115.1,
+    "tardios": 522,
+    "total": 941,
+    "tardiosPct": 55.47,
+    "p95ms": 150,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5878,
+      0,
+      0,
+      2897
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.51,
+    "periodoP95Ms": 250,
+    "red": false,
+    "libreMiB": 253,
+    "indexadorPct1CPU": 11.9,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 311.8,
+    "lentosUI": 346,
+    "subidasBitmap": 35,
+    "dibujoLento": 417
+  },
+  "acBat48S": {
+    "segundosAndroid": 5.25,
+    "cpuUnNucleoPct": 71.8,
+    "pssMiB": 108.8,
+    "tardios": 51,
+    "total": 264,
+    "tardiosPct": 19.32,
+    "p95ms": 48,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": false,
+    "libreMiB": 317,
+    "indexadorPct1CPU": 0.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 166.3,
+    "lentosUI": 29,
+    "subidasBitmap": 1,
+    "dibujoLento": 45
+  },
+  "acEq49S": {
+    "segundosAndroid": 5.02,
+    "cpuUnNucleoPct": 88.2,
+    "pssMiB": 121.6,
+    "tardios": 16,
+    "total": 268,
+    "tardiosPct": 5.97,
+    "p95ms": 34,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": false,
+    "libreMiB": 2194,
+    "indexadorPct1CPU": 0.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 190.2,
+    "lentosUI": 5,
+    "subidasBitmap": 1,
+    "dibujoLento": 13
+  },
+  "acEq49S2": {
+    "segundosAndroid": 5.01,
+    "cpuUnNucleoPct": 75.0,
+    "pssMiB": 117.3,
+    "tardios": 9,
+    "total": 294,
+    "tardiosPct": 3.06,
+    "p95ms": 32,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": false,
+    "libreMiB": 2174,
+    "indexadorPct1CPU": 13.7,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 181.9,
+    "lentosUI": 1,
+    "subidasBitmap": 0,
+    "dibujoLento": 7
+  },
+  "acFinalA": {
+    "segundosAndroid": 8.22,
+    "cpuUnNucleoPct": 93.3,
+    "pssMiB": 98.5,
+    "tardios": 281,
+    "total": 496,
+    "tardiosPct": 56.65,
+    "p95ms": 133,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11992,
+      0,
+      0,
+      2914
+    ],
+    "lentosUI": 225,
+    "subidasBitmap": 27,
+    "dibujoLento": 186
+  },
+  "acFinalB": {
+    "segundosAndroid": 9.5,
+    "cpuUnNucleoPct": 86.6,
+    "pssMiB": 118.3,
+    "tardios": 350,
+    "total": 619,
+    "tardiosPct": 56.54,
+    "p95ms": 113,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5921,
+      0,
+      0,
+      3000
+    ],
+    "lentosUI": 264,
+    "subidasBitmap": 29,
+    "dibujoLento": 259
+  },
+  "acFinalC": {
+    "segundosAndroid": 9.33,
+    "cpuUnNucleoPct": 85.6,
+    "pssMiB": 112.6,
+    "tardios": 347,
+    "total": 584,
+    "tardiosPct": 59.42,
+    "p95ms": 129,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      6000,
+      0,
+      0,
+      2901
+    ],
+    "lentosUI": 250,
+    "subidasBitmap": 14,
+    "dibujoLento": 248
+  },
+  "acFinalP": {
+    "segundosAndroid": 20.15,
+    "cpuUnNucleoPct": 86.5,
+    "pssMiB": 87.8,
+    "tardios": 717,
+    "total": 1388,
+    "tardiosPct": 51.66,
+    "p95ms": 97,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5910,
+      0,
+      0,
+      2939
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.3,
+    "periodoP95Ms": 240,
+    "lentosUI": 557,
+    "subidasBitmap": 37,
+    "dibujoLento": 465
+  },
+  "acPar48A": {
+    "segundosAndroid": 6.67,
+    "cpuUnNucleoPct": 88.0,
+    "pssMiB": 126.8,
+    "tardios": 154,
+    "total": 415,
+    "tardiosPct": 37.11,
+    "p95ms": 105,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11950,
+      0,
+      0,
+      2969
+    ],
+    "red": true,
+    "libreMiB": 2064,
+    "indexadorPct1CPU": 18.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 298.2,
+    "lentosUI": 118,
+    "subidasBitmap": 9,
+    "dibujoLento": 95
+  },
+  "acPar48B": {
+    "segundosAndroid": 7.1,
+    "cpuUnNucleoPct": 79.4,
+    "pssMiB": 106.1,
+    "tardios": 188,
+    "total": 515,
+    "tardiosPct": 36.5,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5968,
+      0,
+      0,
+      2890
+    ],
+    "red": true,
+    "libreMiB": 2046,
+    "indexadorPct1CPU": 3.3,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 278.6,
+    "lentosUI": 146,
+    "subidasBitmap": 9,
+    "dibujoLento": 90
+  },
+  "acPar48C": {
+    "segundosAndroid": 6.75,
+    "cpuUnNucleoPct": 76.0,
+    "pssMiB": 102.4,
+    "tardios": 159,
+    "total": 510,
+    "tardiosPct": 31.18,
+    "p95ms": 85,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5892,
+      0,
+      0,
+      3021
+    ],
+    "red": true,
+    "libreMiB": 2001,
+    "indexadorPct1CPU": 10.9,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 283.7,
+    "lentosUI": 134,
+    "subidasBitmap": 9,
+    "dibujoLento": 70
+  },
+  "acPar48N": {
+    "segundosAndroid": 12.16,
+    "cpuUnNucleoPct": 55.4,
+    "pssMiB": 122.7,
+    "tardios": 83,
+    "total": 663,
+    "tardiosPct": 12.52,
+    "p95ms": 46,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8967,
+      20940,
+      23953,
+      26956
+    ],
+    "red": true,
+    "libreMiB": 1944,
+    "indexadorPct1CPU": 12.5,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 190.6,
+    "lentosUI": 26,
+    "subidasBitmap": 1,
+    "dibujoLento": 80
+  },
+  "acPar48P": {
+    "segundosAndroid": 20.09,
+    "cpuUnNucleoPct": 82.8,
+    "pssMiB": 97.2,
+    "tardios": 416,
+    "total": 1453,
+    "tardiosPct": 28.63,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      6026,
+      0,
+      0,
+      2895
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.4,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 1954,
+    "indexadorPct1CPU": 7.3,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 328.4,
+    "lentosUI": 335,
+    "subidasBitmap": 22,
+    "dibujoLento": 191
+  },
+  "acPar48Q": {
+    "segundosAndroid": 20.11,
+    "cpuUnNucleoPct": 84.1,
+    "pssMiB": 124.8,
+    "tardios": 427,
+    "total": 1445,
+    "tardiosPct": 29.55,
+    "p95ms": 77,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5904,
+      0,
+      0,
+      2935
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 210,
+    "red": true,
+    "libreMiB": 1908,
+    "indexadorPct1CPU": 17.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 325.6,
+    "lentosUI": 331,
+    "subidasBitmap": 20,
+    "dibujoLento": 217
+  },
+  "acPar49A": {
+    "segundosAndroid": 7.27,
+    "cpuUnNucleoPct": 75.8,
+    "pssMiB": 101.3,
+    "tardios": 269,
+    "total": 457,
+    "tardiosPct": 58.86,
+    "p95ms": 113,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11976,
+      0,
+      0,
+      2861
+    ],
+    "red": true,
+    "libreMiB": 1875,
+    "indexadorPct1CPU": 33.8,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 283.3,
+    "lentosUI": 194,
+    "subidasBitmap": 18,
+    "dibujoLento": 173
+  },
+  "acPar49B": {
+    "segundosAndroid": 8.01,
+    "cpuUnNucleoPct": 70.5,
+    "pssMiB": 100.0,
+    "tardios": 293,
+    "total": 573,
+    "tardiosPct": 51.13,
+    "p95ms": 97,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5872,
+      0,
+      0,
+      2938
+    ],
+    "red": true,
+    "libreMiB": 1868,
+    "indexadorPct1CPU": 0.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 284.0,
+    "lentosUI": 220,
+    "subidasBitmap": 22,
+    "dibujoLento": 183
+  },
+  "acPar49C": {
+    "segundosAndroid": 8.42,
+    "cpuUnNucleoPct": 73.0,
+    "pssMiB": 127.7,
+    "tardios": 301,
+    "total": 549,
+    "tardiosPct": 54.83,
+    "p95ms": 121,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5942,
+      0,
+      0,
+      2885
+    ],
+    "red": true,
+    "libreMiB": 1866,
+    "indexadorPct1CPU": 30.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 270.6,
+    "lentosUI": 217,
+    "subidasBitmap": 20,
+    "dibujoLento": 186
+  },
+  "acPar49N": {
+    "segundosAndroid": 12.21,
+    "cpuUnNucleoPct": 56.5,
+    "pssMiB": 122.8,
+    "tardios": 86,
+    "total": 653,
+    "tardiosPct": 13.17,
+    "p95ms": 46,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8916,
+      22809,
+      22809,
+      25825
+    ],
+    "red": true,
+    "libreMiB": 1867,
+    "indexadorPct1CPU": 17.1,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 156.5,
+    "lentosUI": 28,
+    "subidasBitmap": 0,
+    "dibujoLento": 77
+  },
+  "acPar49P": {
+    "segundosAndroid": 20.14,
+    "cpuUnNucleoPct": 72.8,
+    "pssMiB": 107.3,
+    "tardios": 674,
+    "total": 1422,
+    "tardiosPct": 47.4,
+    "p95ms": 101,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5893,
+      0,
+      0,
+      2898
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.4,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 1853,
+    "indexadorPct1CPU": 30.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 286.4,
+    "lentosUI": 516,
+    "subidasBitmap": 39,
+    "dibujoLento": 391
+  },
+  "acPar49Q": {
+    "segundosAndroid": 20.13,
+    "cpuUnNucleoPct": 72.0,
+    "pssMiB": 100.2,
+    "tardios": 657,
+    "total": 1522,
+    "tardiosPct": 43.17,
+    "p95ms": 89,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5900,
+      0,
+      0,
+      2892
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.3,
+    "periodoP95Ms": 230,
+    "red": true,
+    "libreMiB": 1847,
+    "indexadorPct1CPU": 14.3,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 293.3,
+    "lentosUI": 494,
+    "subidasBitmap": 29,
+    "dibujoLento": 402
+  },
+  "acParFixA": {
+    "segundosAndroid": 8.87,
+    "cpuUnNucleoPct": 76.4,
+    "pssMiB": 91.8,
+    "tardios": 329,
+    "total": 481,
+    "tardiosPct": 68.4,
+    "p95ms": 121,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11894,
+      0,
+      0,
+      2897
+    ],
+    "red": false,
+    "libreMiB": 2056,
+    "indexadorPct1CPU": 17.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 262.7,
+    "lentosUI": 242,
+    "subidasBitmap": 24,
+    "dibujoLento": 238
+  },
+  "acParFixB": {
+    "segundosAndroid": 10.08,
+    "cpuUnNucleoPct": 76.1,
+    "pssMiB": 107.7,
+    "tardios": 398,
+    "total": 635,
+    "tardiosPct": 62.68,
+    "p95ms": 101,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5909,
+      0,
+      0,
+      2979
+    ],
+    "red": false,
+    "libreMiB": 2047,
+    "indexadorPct1CPU": 23.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 294.5,
+    "lentosUI": 312,
+    "subidasBitmap": 20,
+    "dibujoLento": 273
+  },
+  "acParFixC": {
+    "segundosAndroid": 9.68,
+    "cpuUnNucleoPct": 76.8,
+    "pssMiB": 77.3,
+    "tardios": 368,
+    "total": 609,
+    "tardiosPct": 60.43,
+    "p95ms": 113,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5981,
+      0,
+      0,
+      2878
+    ],
+    "red": false,
+    "libreMiB": 2030,
+    "indexadorPct1CPU": 0.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 288.8,
+    "lentosUI": 277,
+    "subidasBitmap": 33,
+    "dibujoLento": 246
+  },
+  "acParFixN": {
+    "segundosAndroid": 12.64,
+    "cpuUnNucleoPct": 66.8,
+    "pssMiB": 101.0,
+    "tardios": 132,
+    "total": 609,
+    "tardiosPct": 21.67,
+    "p95ms": 53,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      14926,
+      26951,
+      29962,
+      32969
+    ],
+    "red": false,
+    "libreMiB": 1886,
+    "indexadorPct1CPU": 18.1,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 166.8,
+    "lentosUI": 63,
+    "subidasBitmap": 2,
+    "dibujoLento": 113
+  },
+  "acParFixP": {
+    "segundosAndroid": 20.16,
+    "cpuUnNucleoPct": 75.3,
+    "pssMiB": 89.0,
+    "tardios": 735,
+    "total": 1255,
+    "tardiosPct": 58.57,
+    "p95ms": 105,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5875,
+      0,
+      0,
+      2898
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 250,
+    "red": false,
+    "libreMiB": 1994,
+    "indexadorPct1CPU": 15.6,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 292.4,
+    "lentosUI": 561,
+    "subidasBitmap": 44,
+    "dibujoLento": 474
+  },
+  "acParFixQ": {
+    "segundosAndroid": 20.16,
+    "cpuUnNucleoPct": 75.8,
+    "pssMiB": 85.7,
+    "tardios": 765,
+    "total": 1273,
+    "tardiosPct": 60.09,
+    "p95ms": 105,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5900,
+      0,
+      0,
+      2887
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 250,
+    "red": false,
+    "libreMiB": 1933,
+    "indexadorPct1CPU": 13.8,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 288.6,
+    "lentosUI": 602,
+    "subidasBitmap": 46,
+    "dibujoLento": 501
+  },
+  "acPipA": {
+    "segundosAndroid": 6.22,
+    "cpuUnNucleoPct": 66.9,
+    "pssMiB": 102.0,
+    "tardios": 80,
+    "total": 285,
+    "tardiosPct": 28.07,
+    "p95ms": 85,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      19856,
+      0,
+      0,
+      2922
+    ],
+    "red": true,
+    "libreMiB": 403,
+    "indexadorPct1CPU": 0.5,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 218.6,
+    "lentosUI": 47,
+    "subidasBitmap": 6,
+    "dibujoLento": 72
+  },
+  "acPipB": {
+    "segundosAndroid": 8.39,
+    "cpuUnNucleoPct": 62.6,
+    "pssMiB": 102.3,
+    "tardios": 115,
+    "total": 374,
+    "tardiosPct": 30.75,
+    "p95ms": 77,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5933,
+      0,
+      11,
+      3040
+    ],
+    "red": true,
+    "libreMiB": 399,
+    "indexadorPct1CPU": 13.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 243.5,
+    "lentosUI": 74,
+    "subidasBitmap": 9,
+    "dibujoLento": 104
+  },
+  "acPipC": {
+    "segundosAndroid": 5.85,
+    "cpuUnNucleoPct": 65.0,
+    "pssMiB": 88.2,
+    "tardios": 33,
+    "total": 320,
+    "tardiosPct": 10.31,
+    "p95ms": 48,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      6050,
+      0,
+      0,
+      2893
+    ],
+    "red": true,
+    "libreMiB": 396,
+    "indexadorPct1CPU": 0.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 210.6,
+    "lentosUI": 17,
+    "subidasBitmap": 0,
+    "dibujoLento": 28
+  },
+  "acPipIdle": {
+    "segundosAndroid": 5.11,
+    "cpuUnNucleoPct": 14.1,
+    "pssMiB": 98.9,
+    "tardios": 10,
+    "total": 10,
+    "tardiosPct": 100.0,
+    "p95ms": 46,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8922,
+      11927,
+      14931,
+      19856
+    ],
+    "red": true,
+    "libreMiB": 398,
+    "indexadorPct1CPU": 0.1,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 63.1,
+    "lentosUI": 8,
+    "subidasBitmap": 0,
+    "dibujoLento": 6
+  },
+  "acPipN": {
+    "segundosAndroid": 12.09,
+    "cpuUnNucleoPct": 72.2,
+    "pssMiB": 133.9,
+    "tardios": 39,
+    "total": 674,
+    "tardiosPct": 5.79,
+    "p95ms": 38,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8851,
+      22798,
+      22798,
+      25799
+    ],
+    "red": true,
+    "libreMiB": 438,
+    "indexadorPct1CPU": 112.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 195.1,
+    "lentosUI": 18,
+    "subidasBitmap": 1,
+    "dibujoLento": 36
+  },
+  "acPipP": {
+    "segundosAndroid": 20.11,
+    "cpuUnNucleoPct": 63.7,
+    "pssMiB": 80.4,
+    "tardios": 71,
+    "total": 1143,
+    "tardiosPct": 6.21,
+    "p95ms": 48,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5898,
+      0,
+      0,
+      2869
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 346,
+    "indexadorPct1CPU": 11.6,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 271.7,
+    "lentosUI": 35,
+    "subidasBitmap": 6,
+    "dibujoLento": 60
+  },
+  "acPipQ": {
+    "segundosAndroid": 20.1,
+    "cpuUnNucleoPct": 62.6,
+    "pssMiB": 81.7,
+    "tardios": 57,
+    "total": 1158,
+    "tardiosPct": 4.92,
+    "p95ms": 48,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5869,
+      0,
+      0,
+      2842
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.3,
+    "periodoP95Ms": 210,
+    "red": true,
+    "libreMiB": 342,
+    "indexadorPct1CPU": 20.6,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 266.7,
+    "lentosUI": 20,
+    "subidasBitmap": 2,
+    "dibujoLento": 45
+  },
+  "acRed48A": {
+    "segundosAndroid": 5.49,
+    "cpuUnNucleoPct": 82.3,
+    "pssMiB": 134.0,
+    "tardios": 138,
+    "total": 408,
+    "tardiosPct": 33.82,
+    "p95ms": 73,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      22815,
+      0,
+      0,
+      2844
+    ],
+    "red": true,
+    "libreMiB": 3124,
+    "indexadorPct1CPU": 0.3,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 285.5,
+    "lentosUI": 103,
+    "subidasBitmap": 6,
+    "dibujoLento": 69
+  },
+  "acRed48B": {
+    "segundosAndroid": 7.04,
+    "cpuUnNucleoPct": 79.3,
+    "pssMiB": 108.1,
+    "tardios": 184,
+    "total": 550,
+    "tardiosPct": 33.45,
+    "p95ms": 65,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5846,
+      0,
+      0,
+      2868
+    ],
+    "red": true,
+    "libreMiB": 3109,
+    "indexadorPct1CPU": 12.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 279.5,
+    "lentosUI": 147,
+    "subidasBitmap": 8,
+    "dibujoLento": 95
+  },
+  "acRed48C": {
+    "segundosAndroid": 6.99,
+    "cpuUnNucleoPct": 80.4,
+    "pssMiB": 112.1,
+    "tardios": 159,
+    "total": 519,
+    "tardiosPct": 30.64,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5869,
+      0,
+      0,
+      2885
+    ],
+    "red": true,
+    "libreMiB": 3192,
+    "indexadorPct1CPU": 0.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 281.2,
+    "lentosUI": 132,
+    "subidasBitmap": 6,
+    "dibujoLento": 71
+  },
+  "acRed48Idle": {
+    "segundosAndroid": 5.1,
+    "cpuUnNucleoPct": 42.4,
+    "pssMiB": 103.8,
+    "tardios": 17,
+    "total": 326,
+    "tardiosPct": 5.21,
+    "p95ms": 30,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      11967,
+      14977,
+      14977,
+      19810
+    ],
+    "red": true,
+    "libreMiB": 3174,
+    "indexadorPct1CPU": 20.7,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 184.8,
+    "lentosUI": 6,
+    "subidasBitmap": 1,
+    "dibujoLento": 7
+  },
+  "acRed48N": {
+    "segundosAndroid": 11.97,
+    "cpuUnNucleoPct": 55.4,
+    "pssMiB": 125.1,
+    "tardios": 15,
+    "total": 709,
+    "tardiosPct": 2.12,
+    "p95ms": 31,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8853,
+      19768,
+      22776,
+      25784
+    ],
+    "red": true,
+    "libreMiB": 2971,
+    "indexadorPct1CPU": 20.9,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 196.1,
+    "lentosUI": 3,
+    "subidasBitmap": 0,
+    "dibujoLento": 14
+  },
+  "acRed48P": {
+    "segundosAndroid": 20.11,
+    "cpuUnNucleoPct": 84.0,
+    "pssMiB": 102.4,
+    "tardios": 474,
+    "total": 1448,
+    "tardiosPct": 32.73,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5880,
+      0,
+      35,
+      3056
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 3110,
+    "indexadorPct1CPU": 8.8,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 316.5,
+    "lentosUI": 356,
+    "subidasBitmap": 21,
+    "dibujoLento": 229
+  },
+  "acRed48Q": {
+    "segundosAndroid": 20.13,
+    "cpuUnNucleoPct": 81.7,
+    "pssMiB": 111.6,
+    "tardios": 435,
+    "total": 1435,
+    "tardiosPct": 30.31,
+    "p95ms": 81,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      6068,
+      0,
+      0,
+      2837
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 2967,
+    "indexadorPct1CPU": 8.6,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 317.0,
+    "lentosUI": 334,
+    "subidasBitmap": 4,
+    "dibujoLento": 215
+  },
+  "acRed48S": {
+    "segundosAndroid": 4.99,
+    "cpuUnNucleoPct": 81.6,
+    "pssMiB": 104.4,
+    "tardios": 12,
+    "total": 288,
+    "tardiosPct": 4.17,
+    "p95ms": 32,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": false,
+    "libreMiB": 2335,
+    "indexadorPct1CPU": 0.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 180.7,
+    "lentosUI": 2,
+    "subidasBitmap": 1,
+    "dibujoLento": 10
+  },
+  "acRed48S2": {
+    "segundosAndroid": 4.98,
+    "cpuUnNucleoPct": 76.5,
+    "pssMiB": 112.6,
+    "tardios": 6,
+    "total": 294,
+    "tardiosPct": 2.04,
+    "p95ms": 32,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": false,
+    "libreMiB": 2386,
+    "indexadorPct1CPU": 18.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 179.3,
+    "lentosUI": 0,
+    "subidasBitmap": 0,
+    "dibujoLento": 5
+  },
+  "acTestIdle": {
+    "segundosAndroid": 5.11,
+    "cpuUnNucleoPct": 54.2,
+    "pssMiB": 101.4,
+    "tardios": 13,
+    "total": 326,
+    "tardiosPct": 3.99,
+    "p95ms": 32,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8813,
+      14814,
+      14814,
+      19832
+    ],
+    "red": false,
+    "libreMiB": 1622,
+    "indexadorPct1CPU": 0.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 244.3,
+    "lentosUI": 12,
+    "subidasBitmap": 0,
+    "dibujoLento": 5
+  },
+  "acTestIdleProf": {
+    "segundosAndroid": 5.08,
+    "cpuUnNucleoPct": 22.0,
+    "pssMiB": 111.2,
+    "tardios": 10,
+    "total": 10,
+    "tardiosPct": 100.0,
+    "p95ms": 20,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      28877,
+      34891,
+      34891,
+      40894
+    ],
+    "red": false,
+    "libreMiB": 1572,
+    "indexadorPct1CPU": 27.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 88.1,
+    "lentosUI": 0,
+    "subidasBitmap": 0,
+    "dibujoLento": 6
+  },
+  "acTestProf": {
+    "segundosAndroid": 7.1,
+    "cpuUnNucleoPct": 73.5,
+    "pssMiB": 123.7,
+    "tardios": 65,
+    "total": 362,
+    "tardiosPct": 17.96,
+    "p95ms": 77,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      40894,
+      0,
+      0,
+      2858
+    ],
+    "red": false,
+    "libreMiB": 1485,
+    "indexadorPct1CPU": 0.1,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 246.7,
+    "lentosUI": 40,
+    "subidasBitmap": 2,
+    "dibujoLento": 59
+  },
+  "acVA": {
+    "segundosAndroid": 4.3,
+    "cpuUnNucleoPct": 65.8,
+    "pssMiB": 104.2,
+    "tardios": 19,
+    "total": 242,
+    "tardiosPct": 7.85,
+    "p95ms": 48,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      34863,
+      0,
+      0,
+      2874
+    ],
+    "red": true,
+    "libreMiB": 2334,
+    "indexadorPct1CPU": 0.5,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 221.5,
+    "lentosUI": 6,
+    "subidasBitmap": 0,
+    "dibujoLento": 17
+  },
+  "acVB": {
+    "segundosAndroid": 4.71,
+    "cpuUnNucleoPct": 59.4,
+    "pssMiB": 95.2,
+    "tardios": 16,
+    "total": 268,
+    "tardiosPct": 5.97,
+    "p95ms": 44,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8880,
+      0,
+      0,
+      2846
+    ],
+    "red": true,
+    "libreMiB": 2320,
+    "indexadorPct1CPU": 19.8,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 194.7,
+    "lentosUI": 6,
+    "subidasBitmap": 3,
+    "dibujoLento": 15
+  },
+  "acVC": {
+    "segundosAndroid": 4.74,
+    "cpuUnNucleoPct": 60.8,
+    "pssMiB": 85.3,
+    "tardios": 14,
+    "total": 271,
+    "tardiosPct": 5.17,
+    "p95ms": 48,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      5850,
+      0,
+      0,
+      2951
+    ],
+    "red": true,
+    "libreMiB": 2317,
+    "indexadorPct1CPU": 0.2,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 210.7,
+    "lentosUI": 8,
+    "subidasBitmap": 1,
+    "dibujoLento": 11
+  },
+  "acVIdle": {
+    "segundosAndroid": 5.07,
+    "cpuUnNucleoPct": 14.0,
+    "pssMiB": 95.1,
+    "tardios": 11,
+    "total": 11,
+    "tardiosPct": 100.0,
+    "p95ms": 18,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      14898,
+      22845,
+      25846,
+      28851
+    ],
+    "red": true,
+    "libreMiB": 2365,
+    "indexadorPct1CPU": 19.9,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 61.4,
+    "lentosUI": 0,
+    "subidasBitmap": 0,
+    "dibujoLento": 11
+  },
+  "acVN": {
+    "segundosAndroid": 11.99,
+    "cpuUnNucleoPct": 65.0,
+    "pssMiB": 123.9,
+    "tardios": 35,
+    "total": 672,
+    "tardiosPct": 5.21,
+    "p95ms": 38,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      14945,
+      25802,
+      28804,
+      31819
+    ],
+    "red": true,
+    "libreMiB": 2255,
+    "indexadorPct1CPU": 10.9,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 191.6,
+    "lentosUI": 16,
+    "subidasBitmap": 0,
+    "dibujoLento": 33
+  },
+  "acVP": {
+    "segundosAndroid": 20.09,
+    "cpuUnNucleoPct": 58.8,
+    "pssMiB": 82.5,
+    "tardios": 42,
+    "total": 1169,
+    "tardiosPct": 3.59,
+    "p95ms": 44,
+    "títulos": [
+      "Espiral",
+      "Ladera sur",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8956,
+      0,
+      0,
+      2864
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.3,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 2320,
+    "indexadorPct1CPU": 8.1,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 264.4,
+    "lentosUI": 22,
+    "subidasBitmap": 1,
+    "dibujoLento": 29
+  },
+  "acVQ": {
+    "segundosAndroid": 20.12,
+    "cpuUnNucleoPct": 60.9,
+    "pssMiB": 86.3,
+    "tardios": 49,
+    "total": 1161,
+    "tardiosPct": 4.22,
+    "p95ms": 48,
+    "títulos": [
+      "Espiral",
+      "Espiral",
+      "Espiral",
+      "Espiral"
+    ],
+    "posiciones": [
+      8874,
+      0,
+      0,
+      2870
+    ],
+    "toques": 100,
+    "periodoMedioMs": 200.2,
+    "periodoP95Ms": 220,
+    "red": true,
+    "libreMiB": 2329,
+    "indexadorPct1CPU": 21.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 276.1,
+    "lentosUI": 28,
+    "subidasBitmap": 1,
+    "dibujoLento": 40
+  },
+  "acVS": {
+    "segundosAndroid": 5.03,
+    "cpuUnNucleoPct": 81.3,
+    "pssMiB": 110.2,
+    "tardios": 26,
+    "total": 275,
+    "tardiosPct": 9.45,
+    "p95ms": 42,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": true,
+    "libreMiB": 2255,
+    "indexadorPct1CPU": 0.0,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 207.1,
+    "lentosUI": 11,
+    "subidasBitmap": 1,
+    "dibujoLento": 25
+  },
+  "acVS2": {
+    "segundosAndroid": 5.07,
+    "cpuUnNucleoPct": 77.7,
+    "pssMiB": 109.9,
+    "tardios": 48,
+    "total": 256,
+    "tardiosPct": 18.75,
+    "p95ms": 48,
+    "títulos": [],
+    "posiciones": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "red": true,
+    "libreMiB": 2258,
+    "indexadorPct1CPU": 18.4,
+    "compatPct1CPU": 0.0,
+    "qemuPct1CPU": 195.2,
+    "lentosUI": 25,
+    "subidasBitmap": 0,
+    "dibujoLento": 47
+  }
+}

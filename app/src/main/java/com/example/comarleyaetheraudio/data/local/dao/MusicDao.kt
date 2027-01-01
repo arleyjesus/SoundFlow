@@ -122,6 +122,9 @@ interface MusicDao {
         newAlbum: String
     )
 
+    @Query("UPDATE songs SET addedAtMs=:date WHERE id=:id AND (addedAtMs IS NULL OR addedAtMs<=0 OR addedAtMs>:date)")
+    suspend fun retainFirstAddition(id: Long, date: Long)
+
     // FAVORITOS PERSISTENTES
 
     @Query("SELECT songId FROM favorite_songs ORDER BY songId")

@@ -10,6 +10,36 @@ import java.io.File
 import java.nio.file.Files
 
 class ListeningPreferencesTest {
+    @Test fun creditedTimeHonorsOptOutAndClear() = runBlocking {
+        withStore { settings ->
+            settings.recordActivity(1, 30000, 0)
+            assertTrue(settings.activity.first().isEmpty())
+            settings.setListeningEnabled(true)
+            settings.recordActivity(1, 30000, 0)
+            settings.recordActivity(null, 1300, 0)
+            val days = settings.activity.first()
+            assertEquals(31300L, days.values.sumOf { it.ms })
+            assertEquals(1, days.values.sumOf { it.plays })
+            val last = settings.lastHeard.first()
+            settings.mergeHistory(mapOf(1L to 1), last, days)
+            assertEquals(days, settings.activity.first())
+            settings.clearListeningCounts()
+            settings.recordActivity(null, 1000, 0)
+            assertTrue(settings.activity.first().isEmpty())
+            assertTrue(settings.lastHeard.first().isEmpty())
+            assertTrue(settings.listeningCounts.first().isEmpty())
+        }
+    }
+    @Test fun noDoubleCountingOnSkipOrSeek() {
+        val meter = com.example.comarleyaetheraudio.domain.library.ListeningTracker()
+        for (n in 0..5) meter.sample(n.toLong(), 90000, 100000, true, 1000L * n)
+        assertEquals(0L, meter.takeTime(true))
+        for (i in 0..31) meter.sample(6L, i * 1000L, 100000, true, 1000L * (i + 6))
+        assertEquals(31000L, meter.takeTime(true))
+        meter.sample(6L, 70000, 100000, true, 38000L)
+        assertEquals(0L, meter.takeTime(true))
+    }
+
     @Test fun counterWritesDoNotRestartEnabledObservation() = runBlocking {
         withStore { repository ->
             val changes = kotlinx.coroutines.channels.Channel<Boolean>(kotlinx.coroutines.channels.Channel.UNLIMITED)

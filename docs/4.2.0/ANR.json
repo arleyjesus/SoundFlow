@@ -1,0 +1,108 @@
+[
+  {
+    "pid": 9015,
+    "sha256TrazaLocal": "cfcd8f4c15c672d1cae080a6a6133cbac1d28e81c119e1175056ca387fd8d887",
+    "main": [
+      "native: #00 pc 00081f56  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)",
+      "native: #01 pc 0005f07a  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex+154)",
+      "native: #02 pc 0006c8a2  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+50)",
+      "native: #03 pc 00259f2d  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::drawFrame+365)",
+      "at android.graphics.HardwareRenderer.nSyncAndDrawFrame(Native method)",
+      "at android.graphics.HardwareRenderer.syncAndDrawFrame(HardwareRenderer.java:486)",
+      "at android.view.ThreadedRenderer.draw(ThreadedRenderer.java:816)",
+      "at android.view.ViewRootImpl.draw(ViewRootImpl.java:5659)",
+      "at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:5312)",
+      "at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:4303)",
+      "at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:2917)",
+      "at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:10324)",
+      "at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1406)",
+      "at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1415)"
+    ],
+    "RenderThread": [
+      "native: #00 pc 000cd477  /apex/com.android.runtime/lib64/bionic/libc.so (read+7)",
+      "native: #01 pc 000e9e6f  /vendor/lib64/libOpenglSystemCommon.so (qemu_pipe_read+15)",
+      "native: #02 pc 000e8a8e  /vendor/lib64/libOpenglSystemCommon.so (QemuPipeStream::commitBufferAndReadFully+366)",
+      "native: #03 pc 0000c0f3  /vendor/lib64/lib_renderControl_enc.so ((anonymous namespace)::rcCreateSyncKHR_enc+371)",
+      "native: #04 pc 00015356  /vendor/lib64/egl/libEGL_emulation.so (createNativeSync+134)",
+      "native: #05 pc 0000f29f  /vendor/lib64/egl/libEGL_emulation.so (egl_window_surface_t::swapBuffers+511)",
+      "native: #06 pc 0001454a  /vendor/lib64/egl/libEGL_emulation.so (eglSwapBuffers+506)",
+      "native: #07 pc 000270ad  /system/lib64/libEGL.so (android::eglSwapBuffersWithDamageKHRImpl+1037)",
+      "native: #08 pc 00022631  /system/lib64/libEGL.so (eglSwapBuffersWithDamageKHR+49)",
+      "native: #09 pc 002ad1e6  /system/lib64/libhwui.so (android::uirenderer::renderthread::EglManager::swapBuffers+102)",
+      "native: #10 pc 002a9474  /system/lib64/libhwui.so (android::uirenderer::skiapipeline::SkiaOpenGLPipeline::swapBuffers+116)",
+      "native: #11 pc 0025724f  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::draw+1823)",
+      "native: #12 pc 0025a8dc  /system/lib64/libhwui.so (std::__1::__function::__func<android::uirenderer::renderthread::DrawFrameTask::postAndWait::$_0, std::__1::allocator<android::uirenderer::renderthread::DrawFrameTask::postAndWait::$_0>, void >::operator +1548)",
+      "native: #13 pc 0026653e  /system/lib64/libhwui.so (android::uirenderer::WorkQueue::process+686)"
+    ]
+  },
+  {
+    "pid": 10834,
+    "sha256TrazaLocal": "6ca8c7eccb93f393d02a266362c022cad558142083ed35a2519af4d52105eb09",
+    "main": [
+      "native: #00 pc 00081f56  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)",
+      "native: #01 pc 0005f07a  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex+154)",
+      "native: #02 pc 0006c8a2  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+50)",
+      "native: #03 pc 000acf6e  /system/lib64/libc++.so (std::__1::condition_variable::wait+14)",
+      "native: #04 pc 000ad6da  /system/lib64/libc++.so (std::__1::__assoc_sub_state::copy+74)",
+      "native: #05 pc 000ad935  /system/lib64/libc++.so (std::__1::future<void>::get+21)",
+      "native: #06 pc 0025c70d  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderProxy::setStopped+397)",
+      "at android.graphics.HardwareRenderer.nSetStopped(Native method)",
+      "at android.graphics.HardwareRenderer.setStopped(HardwareRenderer.java:527)",
+      "at android.view.ViewRootImpl.draw(ViewRootImpl.java:5629)",
+      "at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:5312)",
+      "at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:4303)",
+      "at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:2917)",
+      "at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:10324)"
+    ],
+    "RenderThread": [
+      "native: #00 pc 000cd477  /apex/com.android.runtime/lib64/bionic/libc.so (read+7)",
+      "native: #01 pc 000e9e6f  /vendor/lib64/libOpenglSystemCommon.so (qemu_pipe_read+15)",
+      "native: #02 pc 000e8a8e  /vendor/lib64/libOpenglSystemCommon.so (QemuPipeStream::commitBufferAndReadFully+366)",
+      "native: #03 pc 0000a256  /vendor/lib64/lib_renderControl_enc.so ((anonymous namespace)::rcCreateWindowSurface_enc+310)",
+      "native: #04 pc 0000ee8b  /vendor/lib64/egl/libEGL_emulation.so (egl_window_surface_t::init+587)",
+      "native: #05 pc 0000ef8a  /vendor/lib64/egl/libEGL_emulation.so (egl_window_surface_t::create+58)",
+      "native: #06 pc 000106ad  /vendor/lib64/egl/libEGL_emulation.so (eglCreateWindowSurface+637)",
+      "native: #07 pc 00023e0a  /system/lib64/libEGL.so (void* android::eglCreateWindowSurfaceTmpl<int, void* >+266)",
+      "native: #08 pc 00023ccd  /system/lib64/libEGL.so (android::eglCreateWindowSurfaceImpl+77)",
+      "native: #09 pc 002accc1  /system/lib64/libhwui.so (android::uirenderer::renderthread::EglManager::createSurface+1025)",
+      "native: #10 pc 002a9642  /system/lib64/libhwui.so (android::uirenderer::skiapipeline::SkiaOpenGLPipeline::setSurface+178)",
+      "native: #11 pc 00256100  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::setupPipelineSurface+64)",
+      "native: #12 pc 00255d9a  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::setSurface+186)",
+      "native: #13 pc 002621d8  /system/lib64/libhwui.so (std::__1::__function::__func<android::uirenderer::renderthread::RenderProxy::setSurface::$_0, std::__1::allocator<android::uirenderer::renderthread::RenderProxy::setSurface::$_0>, void >::operator +24)"
+    ]
+  },
+  {
+    "pid": 14034,
+    "sha256TrazaLocal": "a75dc04b761da4e24cb34590982f1e4680861701d16ec4cf3998a8d08b665cd1",
+    "main": [
+      "native: #00 pc 00081f56  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)",
+      "native: #01 pc 0005f07a  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex+154)",
+      "native: #02 pc 0006c8a2  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+50)",
+      "native: #03 pc 000acf6e  /system/lib64/libc++.so (std::__1::condition_variable::wait+14)",
+      "native: #04 pc 000ad6da  /system/lib64/libc++.so (std::__1::__assoc_sub_state::copy+74)",
+      "native: #05 pc 000ad935  /system/lib64/libc++.so (std::__1::future<void>::get+21)",
+      "native: #06 pc 0025c70d  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderProxy::setStopped+397)",
+      "at android.graphics.HardwareRenderer.nSetStopped(Native method)",
+      "at android.graphics.HardwareRenderer.setStopped(HardwareRenderer.java:527)",
+      "at android.view.ViewRootImpl.performDraw(ViewRootImpl.java:5351)",
+      "at android.view.ViewRootImpl.performTraversals(ViewRootImpl.java:4303)",
+      "at android.view.ViewRootImpl.doTraversal(ViewRootImpl.java:2917)",
+      "at android.view.ViewRootImpl$TraversalRunnable.run(ViewRootImpl.java:10324)",
+      "at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1406)"
+    ],
+    "RenderThread": [
+      "native: #00 pc 00081f56  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22)",
+      "native: #01 pc 0047fd6b  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks+107)",
+      "native: #02 pc 006a1dc7  /apex/com.android.art/lib64/libart.so (art::JNI<false>::CallVoidMethodV+567)",
+      "native: #03 pc 0020c314  /system/lib64/libhwui.so (_JNIEnv::CallVoidMethod+164)",
+      "native: #04 pc 0020c993  /system/lib64/libhwui.so (android::FrameCommitWrapper::onFrameCommit+115)",
+      "native: #05 pc 002574bd  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::draw+2445)",
+      "native: #06 pc 0025a8dc  /system/lib64/libhwui.so (std::__1::__function::__func<android::uirenderer::renderthread::DrawFrameTask::postAndWait::$_0, std::__1::allocator<android::uirenderer::renderthread::DrawFrameTask::postAndWait::$_0>, void >::operator +1548)",
+      "native: #07 pc 0026653e  /system/lib64/libhwui.so (android::uirenderer::WorkQueue::process+686)",
+      "native: #08 pc 002b43db  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderThread::threadLoop+475)",
+      "native: #09 pc 00016936  /system/lib64/libutils.so (android::Thread::_threadLoop+166)",
+      "native: #10 pc 0006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start+58)",
+      "native: #11 pc 00060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56)"
+    ]
+  }
+]

@@ -6,11 +6,41 @@
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-574594"></a>
 </p>
 
-Elige carpetas del teléfono, organiza tus canciones y vuelve al punto donde dejaste de escuchar. SoundFlow reproduce archivos locales en Android 7 o posterior. La biblioteca y el historial opcional se guardan en el dispositivo.
+# SoundFlow 4.2.0
 
-**[Descargar la última versión estable](https://github.com/arleyjesus/SoundFlow/releases/latest)** · [Cambios de 4.1.3](docs/4.1.3/CAMBIOS.md) · [Validación y guía técnica](docs/4.1.3/README.md)
+Tu música y tus vídeos locales en Android. Elige tus carpetas, crea listas que se actualizan solas y retoma cada reproducción donde la dejaste. La biblioteca y el historial opcional permanecen en el dispositivo.
 
-**SoundFlow 4.1.3 · código 48** [APK universal](https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.3/SoundFlow-4.1.3.apk) · [Huellas SHA-256](https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.3/SHA256SUMS.txt)
+**[Descargar el APK universal](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/SoundFlow-4.2.0.apk)** · [Verificar SHA-256](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/SHA256SUMS.txt) · [Notas de versión](https://github.com/arleyjesus/SoundFlow/releases/tag/v4.2.0)
+
+Android 7 o posterior · Código 49 · ARM y x86 de 32 y 64 bits
+
+<p align="center">
+<img src="docs/4.2.0/capturas/inicio.webp" width="23%" alt="Inicio OLED con favoritos, álbumes y playlists">
+<img src="docs/4.2.0/capturas/sesion.webp" width="23%" alt="Smart DJ ofrece una sesión a partir del catálogo">
+<img src="docs/4.2.0/capturas/colecciones.webp" width="23%" alt="Explorar colecciones automáticas en el tema OLED">
+<img src="docs/4.2.0/capturas/insights.webp" width="23%" alt="Tiempo de escucha y actividad semanal en Insights">
+</p>
+
+## De una canción a una colección
+
+En **Inicio → Smart DJ y biblioteca inteligente**, prepara una sesión de escucha o combina género, artista, año, favoritos y frecuencia. Guarda la regla para que la selección cambie al añadir música.
+
+- En **Archivos**, comprueba duplicados exactos, carátulas y accesos perdidos. Edita el artista o el álbum de varias canciones en tu catálogo.
+- En **M3U**, intercambia listas locales en UTF-8. En **Insights**, activa el historial para ver qué escuchas y cuánto tiempo dedicas a tus artistas. Puedes pausarlo o borrarlo.
+- En **Perfil → Ajustes → Copia de colecciones**, exporta tus colecciones y revisa las coincidencias antes de restaurarlas. El formato cifrado requiere Android 8 o posterior. En Android 7 se conserva la copia local sin cifrar. Traslada los archivos musicales por separado.
+
+## SoundFlow Video
+
+Activa **SoundFlow Video** en **Perfil → Ajustes**. Abre tus vídeos desde Perfil y agrúpalos en playlists. El reproductor recuerda la posición, la velocidad, la pista de audio y los subtítulos de cada vídeo. Puedes continuar en una ventana flotante en dispositivos compatibles.
+
+<p align="center">
+<img src="docs/4.2.0/capturas/vidactiva.webp" width="23%" alt="Controles de velocidad, brillo y volumen de vídeo">
+<img src="docs/4.2.0/capturas/vidmkv.webp" width="23%" alt="Vídeo MKV con subtítulos de prueba">
+<img src="docs/4.2.0/capturas/finpip.webp" width="23%" alt="Vídeo en ventana flotante en Perfil">
+<img src="docs/4.2.0/capturas/vidrecupera.webp" width="23%" alt="Selección recuperada al volver a abrir el vídeo">
+</p>
+
+Las imágenes de Inicio, biblioteca inteligente y vídeo se capturaron en SoundFlow 4.2.0 con archivos sintéticos de prueba.
 
 ## Cuatro formas de escuchar
 
@@ -66,19 +96,28 @@ La biblioteca abre el catálogo guardado mientras recupera fechas en segundo pla
 
 **Perfil → Ajustes** permite cambiar el icono de inicio y recuperar la cola en pausa. Audio Lab guarda dos perfiles de efectos para dispositivos compatibles. En el reproductor, abre **Información del archivo** para medir pico, RMS y frecuencia dominante de un fragmento. La medición describe el archivo decodificado. La ruta al DAC y la calidad audible requieren otras pruebas.
 
-Las capturas de los reproductores, Inicio oscuro y Biblioteca son de 4.1.3. Las demás vistas ilustran las funciones de 4.1.2.
+Las secciones de estilos, biblioteca y audio también muestran vistas de las versiones 4.1.3 y 4.1.2.
 
 ## Instalar o actualizar
 
-1. Para instalar, descarga el APK universal de [GitHub Releases](https://github.com/arleyjesus/SoundFlow/releases/latest). Comprueba su SHA-256 con el archivo de la publicación si está disponible.
+1. Para instalar, descarga el APK universal de [GitHub Releases](https://github.com/arleyjesus/SoundFlow/releases/latest). Compara su SHA-256 con el archivo de huellas publicado junto al APK.
 2. Si ya usas SoundFlow, abre **Perfil → Ajustes → Buscar actualización ahora**. Si tu versión carece de esa opción, abre el APK oficial sobre la instalación existente.
 3. Revisa los permisos y confirma la actualización en Android. **Conserva la instalación anterior.** Si Android informa un conflicto de firma, detente y comprueba el origen. Desinstalar elimina datos privados.
 4. Para la primera escucha, añade una carpeta con música desde Perfil. El acceso a archivos externos depende de los permisos concedidos.
+
+Si ya instalaste la candidata aprobada con código 49, tienes el mismo APK. No necesitas instalarla otra vez.
+
+<details>
+<summary>SHA-256 del APK oficial de 4.2.0</summary>
+
+`71ac25a9297786764f5ad11bf0adaa69270f406474018cb2b26924160c6788db`
+
+</details>
 
 ## Desarrollo
 
 Kotlin y Jetpack Compose controlan la interfaz. Media3 mantiene la reproducción, Room el catálogo y DataStore las preferencias. El inspector usa **SoundFlow Core** en Rust para calcular la FFT. Las cuatro ABI se incluyen en cada compilación normal.
 
-[Compilar y firmar](docs/4.1.2/README.md#compilación-y-distribución) · [Prisma y Cadencia](docs/brand/README.md) · [Actualizaciones](docs/4.1.1/DISTRIBUCION.md) · [Pruebas](docs/4.1.3/PRUEBAS.md) · [Historial](docs/4.1.3/CAMBIOS.md)
+[Compilar y firmar](docs/4.1.2/README.md#compilación-y-distribución) · [Prisma y Cadencia](docs/brand/README.md) · [Actualizaciones](docs/4.1.1/DISTRIBUCION.md) · [Pruebas y rendimiento](docs/4.2.0/ESTABILIZACION.md) · [Arquitectura](docs/4.2.0/ARQUITECTURA.md) · [Cambios de 4.2.0](docs/4.2.0/CAMBIOS.md) · [Versión anterior](docs/4.1.3/CAMBIOS.md)
 
-Código bajo [licencia MIT](LICENSE). Consulta los [avisos de terceros](docs/4.1.3/AVISOS-4.1.3.txt) y las [licencias de las bibliotecas Rust](docs/evolution-03/avisos).
+Código bajo [licencia MIT](LICENSE). Consulta los [avisos de terceros](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/AVISOS-4.2.0.txt) y las [licencias de las bibliotecas Rust](docs/evolution-03/avisos).

@@ -30,9 +30,9 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         },
         text = {
             Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("1", "Abre tu biblioteca sin esperar a que se lean todas las fechas.")
-                ChangelogItem("2", "Ordena por incorporación o por modificación del archivo.")
-                ChangelogItem("3", "Cambia de pista con menos esperas entre carátulas y letras.")
+                ChangelogItem("1", "Crea listas con reglas, revisa duplicados e importa M3U desde Biblioteca inteligente.")
+                ChangelogItem("2", "Consulta tus escuchas en Insights y lleva tu biblioteca a otro dispositivo con una copia cifrada.")
+                ChangelogItem("3", "Activa SoundFlow Video en Ajustes para reproducir vídeos locales con subtítulos.")
             }
         },
         confirmButton = {

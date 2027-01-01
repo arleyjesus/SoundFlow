@@ -39,6 +39,12 @@
         </provider>
 
         <activity
+            android:name=".presentation.video.VideoActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:supportsPictureInPicture="true"
+            android:exported="false" />
+
+        <activity
             android:name="com.example.comarleyaetheraudio.MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize"

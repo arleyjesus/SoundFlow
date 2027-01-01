@@ -106,4 +106,10 @@ jobs:
           adb -e shell am instrument -w com.example.comarleyaetheraudio.test/androidx.test.runner.AndroidJUnitRunner | tee result.log
           count=$(sed -nE 's/^OK \(([0-9]+) tests?\).*/\1/p' result.log)
           [[ "$count" =~ ^[1-9][0-9]*$ ]]
-          test "$count" -ge 100
+          test "$count" -ge 112
+          # A watchdog event can outlive a passing assertion. Inspect only the
+          # disposable emulator's event buffer and log counts, never a dump.
+          adb -e logcat -b events -d -v brief -s am_anr:I am_crash:I > "$RUNNER_TEMP/watchdog.log"
+          incidents=$(awk '/com[.]example[.]comarleyaetheraudio/ {n++} END {print n+0}' "$RUNNER_TEMP/watchdog.log")
+          echo "API 24 · $count tests · $incidents application ANRs or crashes" >> "$GITHUB_STEP_SUMMARY"
+          test "$incidents" -eq 0

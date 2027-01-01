@@ -190,6 +190,18 @@ class AudioPlayerHandler(private val context: Context) {
         maybeResume()
     }
 
+    // A decoder destination can be briefly current while more skip taps are
+    // already queued. Do not publish a transient bitmap, rewrite the timeline
+    // or start an adaptive-colour animation for such a destination.
+    private suspend fun awaitSettledCover() {
+        while (true) {
+            val remaining = com.example.comarleyaetheraudio.domain.playback.coverWaitMs(
+                pendingSkip != null, android.os.SystemClock.uptimeMillis() - lastSkipAt)
+            if (remaining == 0L) return
+            delay(remaining)
+        }
+    }
+
     private fun refreshPlayerState() {
         val p = player ?: return
         val songId = p.currentMediaItem?.mediaId?.toLongOrNull()
@@ -208,13 +220,18 @@ class AudioPlayerHandler(private val context: Context) {
             if (song != null) artworkJob = scope.launch {
                 // No codec work, queue rewrites or full-timeline scans for intermediate skips.
                 delay(220)
+                awaitSettledCover()
                 val bytes = covers.get(song.contentUri) ?: withContext(Dispatchers.IO) {
                     coverReader.withLock { extractArtworkBytes(song.contentUri) }
                 }
+                // Input can resume during the provider read on IO.
+                awaitSettledCover()
                 if (player === p && key == artworkKey && p.currentMediaItem?.mediaId == song.id.toString()) {
                     if (bytes != null) covers.put(song.contentUri, bytes)
                     _playerState.update { it.copy(artworkData = bytes) }
                     val old = publishedCoverIndex
+                    if (old == p.currentMediaItemIndex && bytes != null &&
+                        p.currentMediaItem?.mediaMetadata?.artworkData?.contentEquals(bytes) == true) return@launch
                     if (old in 0 until p.mediaItemCount && old != p.currentMediaItemIndex) {
                         val item = p.getMediaItemAt(old)
                         if (item.mediaMetadata.artworkData != null) {
@@ -319,7 +336,7 @@ class AudioPlayerHandler(private val context: Context) {
             return
         }
 
-        val mediaItems = currentPlaylist.map(::mediaItem)
+        val mediaItems = currentPlaylist.map(MediaCatalog::playable)
 
         val startIndex = request.startIndex
 
@@ -339,19 +356,6 @@ class AudioPlayerHandler(private val context: Context) {
         }
     }
 
-    private fun mediaItem(s: Song) = MediaItem.Builder()
-                .setMediaId(s.id.toString())
-                .setUri(s.contentUri)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(s.title)
-                        .setArtist(s.artist)
-                        .setAlbumTitle(s.album)
-                        .setArtworkUri(s.albumArtUri?.takeUnless { it == s.contentUri })
-                        .build()
-                )
-                .build()
-
     /** Single-item edits keep the current Media3 item, position and play intent. */
     fun editQueue(before: List<Song>, after: List<Song>): Boolean {
         val p = player ?: return false
@@ -365,7 +369,7 @@ class AudioPlayerHandler(private val context: Context) {
             before.size == after.size + 1 && before.toMutableList().apply { removeAt(i) } == after ->
                 { { p.removeMediaItem(i) } }
             after.size == before.size + 1 && after.toMutableList().apply { removeAt(i) } == before ->
-                { { p.addMediaItem(i, mediaItem(after[i])) } }
+                { { p.addMediaItem(i, MediaCatalog.playable(after[i])) } }
             before.size == after.size && i < before.size -> {
                 val j = before.indexOfFirst { it.id == after[i].id }
                 val k = after.indexOfFirst { it.id == before[i].id }
@@ -432,7 +436,7 @@ class AudioPlayerHandler(private val context: Context) {
         queueState.value = tracks
         artworkKey = null
         publishedCoverIndex = -1
-        p.setMediaItems(tracks.map(::mediaItem), index,
+        p.setMediaItems(tracks.map(MediaCatalog::playable), index,
             if (duration > 0) snapshot.position.coerceAtMost(duration - 1) else snapshot.position)
         p.shuffleModeEnabled = snapshot.shuffle
         p.repeatMode = snapshot.repeat.toExoRepeatMode()
@@ -451,6 +455,7 @@ class AudioPlayerHandler(private val context: Context) {
     }
 
     fun seekTo(positionMs: Long) {
+        if (pendingSkip != null) cancelTransition()
         val target = boundedPlaybackPosition(positionMs, _playerState.value.duration)
         player?.seekTo(target)
         _playerState.update { it.copy(currentPosition = target) }
@@ -523,7 +528,7 @@ class AudioPlayerHandler(private val context: Context) {
         targetIndex = index
         val expected = p.getMediaItemAt(index).mediaId
         pendingSkip = scope.launch {
-            delay(minOf(150L, (360L - (now - burstStarted)).coerceAtLeast(1)))
+            delay(com.example.comarleyaetheraudio.domain.playback.skipDelayMs(chaining, now - burstStarted))
             pendingSkip = null
             if (player !== p || index >= p.mediaItemCount || p.getMediaItemAt(index).mediaId != expected) {
                 targetIndex = -1
