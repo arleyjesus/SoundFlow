@@ -147,7 +147,7 @@ internal fun Discover(page: Int, songs: List<Song>, favorites: List<Long>, count
                     items(r.noArtwork) { s -> SongItem(s, onClick = { play(s, r.noArtwork) }) }
                 }
             }
-            3 -> item { Exchange(songs, db, tools, job == null, ::run) }
+            3 -> item(key = "exchange") { Exchange(songs, db, tools, job == null, ::run) }
         }
     }
     edit?.let { selected ->

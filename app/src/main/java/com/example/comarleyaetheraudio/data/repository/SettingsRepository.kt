@@ -14,12 +14,53 @@ import com.example.comarleyaetheraudio.domain.model.NetworkSettings
 import com.example.comarleyaetheraudio.domain.model.NetworkFeature
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import com.example.comarleyaetheraudio.domain.library.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings_prefs")
 private val Context.listeningStore: DataStore<Preferences> by preferencesDataStore(name = "listening_private")
 
 class SettingsRepository(private val store: DataStore<Preferences>, private val historyStore: DataStore<Preferences> = store) {
+    private val activityKey = stringPreferencesKey("activity")
+    internal val activity = historyStore.data.map { decodeActivity(it[activityKey]) }.distinctUntilChanged()
+    private val flags get() = listOf(adaptiveKey, oledKey, IS_DARK_MODE_KEY, ANIMATIONS_KEY, TRANSPARENCIES_KEY, FOLLOW_SYSTEM_KEY)
+    private val values get() = listOf(styleKey, SELECTED_THEME_KEY, LIBRARY_ORDER_KEY)
+    internal suspend fun appearanceMap(): Map<String, String> {
+        val prefs = store.data.first()
+        return (flags.mapNotNull { k -> prefs[k]?.let { k.name to it.toString() } } +
+            values.mapNotNull { k -> prefs[k]?.let { k.name to it } }).toMap()
+    }
+    internal fun validateAppearance(data: Map<String, String>) {
+        require(data.keys.all { name -> (flags + values).any { it.name == name } })
+        flags.forEach { data[it.name]?.toBooleanStrict() }
+        data[styleKey.name]?.let { PrismaStyle.valueOf(it) }
+        data[SELECTED_THEME_KEY.name]?.let { AppTheme.valueOf(it) }
+        data[LIBRARY_ORDER_KEY.name]?.let { LibraryOrder.valueOf(it) }
+    }
+    internal suspend fun restoreAppearance(data: Map<String, String>) {
+        validateAppearance(data)
+        store.edit { prefs ->
+            flags.forEach { key -> data[key.name]?.let { prefs[key] = it.toBooleanStrict() } ?: prefs.remove(key) }
+            values.forEach { key -> data[key.name]?.let { prefs[key] = it } ?: prefs.remove(key) }
+        }
+    }
+    internal suspend fun mergeHistory(counts: Map<Long, Int>, times: Map<Long, Long>, days: Map<Int, Day>) {
+        historyStore.edit { prefs ->
+            val merged = decodeListeningCounts(prefs[LISTENING_COUNTS]).toMutableMap()
+            val last = decodeHeard(prefs[heard]).toMutableMap()
+            counts.forEach { (id, n) -> merged[id] = maxOf(n, merged[id] ?: 0) }
+            times.forEach { (id, t) -> last[id] = maxOf(t, last[id] ?: 0L) }
+            prefs[LISTENING_COUNTS] = encodeListeningCounts(merged)
+            prefs[heard] = last.entries.sortedByDescending { it.value }.take(50000).joinToString(";") { "${it.key}:${it.value}" }
+            val activity = decodeActivity(prefs[activityKey]).toMutableMap()
+            days.forEach { (day, entry) ->
+                val old = activity[day] ?: Day()
+                activity[day] = Day(maxOf(entry.plays, old.plays), maxOf(entry.ms, old.ms))
+            }
+            prefs[activityKey] = encodeActivity(activity)
+        }
+    }
     val versionNotices = VersionNoticeStore(store)
     constructor(context: Context) : this(context.applicationContext.dataStore, context.applicationContext.listeningStore)
 
@@ -50,7 +91,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         com.example.comarleyaetheraudio.domain.library.decodeListeningCounts(it[LISTENING_COUNTS])
     }
     suspend fun setListeningEnabled(enabled: Boolean) { historyStore.edit { it[LISTENING_ENABLED] = enabled } }
-    suspend fun clearListeningCounts() { historyStore.edit { it.remove(LISTENING_COUNTS); it.remove(heard) } }
+    suspend fun clearListeningCounts() { historyStore.edit { it.remove(LISTENING_COUNTS); it.remove(heard); it.remove(activityKey) } }
     suspend fun recordListening(id: Long) { historyStore.edit {
         if (it[LISTENING_ENABLED] != true) return@edit
         it[heard] = (decodeHeard(it[heard]) + (id to System.currentTimeMillis())).entries
