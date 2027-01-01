@@ -60,9 +60,9 @@ fun PlaylistCover(playlist: Playlist, modifier: Modifier = Modifier) {
 @Composable
 private fun PlaylistTile(song: Song?, modifier: Modifier) {
     val context = LocalContext.current
-    var file by remember(song?.id, song?.albumArtUri) { mutableStateOf<File?>(null) }
-    LaunchedEffect(song?.id, song?.albumArtUri, song?.path) {
-        file = song?.let { CoverCacheManager.getOrFetchCover(context, it.id, it.albumArtUri, it.path) }
+    var file by remember(song?.id, song?.modifiedAtMs, song?.size, song?.albumArtUri) { mutableStateOf<File?>(null) }
+    LaunchedEffect(song?.id, song?.modifiedAtMs, song?.size, song?.albumArtUri, song?.path) {
+        file = song?.let { CoverCacheManager.cover(context, it) }
     }
     Box(modifier, contentAlignment = androidx.compose.ui.Alignment.Center) {
         if (file != null) AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

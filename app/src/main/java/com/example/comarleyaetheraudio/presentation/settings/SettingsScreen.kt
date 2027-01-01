@@ -22,6 +22,8 @@ import com.example.comarleyaetheraudio.data.remote.GitHubUpdateChecker
 import com.example.comarleyaetheraudio.presentation.components.dialogs.UpdateAvailableDialog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
+import com.example.comarleyaetheraudio.data.local.util.CoverCacheManager
 
 @Composable
 fun SettingsScreen(
@@ -104,8 +106,23 @@ fun SettingsScreen(
                 Icon(Icons.Rounded.Storage, null, tint = MaterialTheme.colorScheme.primary)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Caché de portadas", style = MaterialTheme.typography.titleSmall)
-                    Text("Miniaturas en disco: límite de 500 MB. Imágenes de artistas: 32 MiB. Memoria de imágenes administrada por Coil.",
+                    val context = LocalContext.current.applicationContext
+                    var usage by remember { mutableStateOf<CoverCacheManager.Usage?>(null) }
+                    var clearing by remember { mutableStateOf(false) }
+                    LaunchedEffect(context, clearing) {
+                        if (clearing) CoverCacheManager.clearThumbnails(context)
+                        usage = CoverCacheManager.usage(context)
+                        clearing = false
+                    }
+                    fun space(bytes: Long) = android.text.format.Formatter.formatShortFileSize(context, bytes)
+                    Text(usage?.let {
+                        "Miniaturas · ${space(it.covers)}\nArtistas · ${space(it.artists)}\nCaché total · ${space(it.total)}"
+                    } ?: "Calculando espacio…", style = MaterialTheme.typography.bodyMedium)
+                    Text("Límite automático de miniaturas de hasta 128 MiB. Al limpiarlas se conservan tu música, listas y copias.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = { clearing = true }, enabled = !clearing && (usage?.covers ?: 0L) > 0L) {
+                        Text(if (clearing) "Limpiando…" else "Limpiar miniaturas")
+                    }
                 }
             }
         }

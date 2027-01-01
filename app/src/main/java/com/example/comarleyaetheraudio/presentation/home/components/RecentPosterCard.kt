@@ -25,10 +25,10 @@ import java.io.File
 @Composable
 fun RecentPosterCard(song: Song, onClick: () -> Unit) {
     val context = LocalContext.current
-    var coverFile by remember(song.id) { mutableStateOf<File?>(null) }
+    var coverFile by remember(song.id, song.albumArtUri, song.size, song.modifiedAtMs) { mutableStateOf<File?>(null) }
 
-    LaunchedEffect(song.id) {
-        coverFile = CoverCacheManager.getOrFetchCover(context, song.id, song.albumArtUri, song.path)
+    LaunchedEffect(song.id, song.albumArtUri, song.size, song.modifiedAtMs) {
+        coverFile = CoverCacheManager.cover(context, song)
     }
 
     com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel(

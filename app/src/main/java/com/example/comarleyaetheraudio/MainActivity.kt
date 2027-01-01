@@ -231,15 +231,10 @@ private fun FullPlayerHost(viewModel: LibraryViewModel, isDarkMode: Boolean, onF
 @Composable
 private fun MiniPlayerSongCover(song: Song) {
     val context = LocalContext.current
-    var cachedCoverFile by remember(song.id) { mutableStateOf<File?>(null) }
+    var cachedCoverFile by remember(song.id, song.albumArtUri, song.size, song.modifiedAtMs) { mutableStateOf<File?>(null) }
 
-    LaunchedEffect(song.id) {
-        cachedCoverFile = CoverCacheManager.getOrFetchCover(
-            context = context,
-            songId = song.id,
-            uri = song.albumArtUri,
-            path = song.path
-        )
+    LaunchedEffect(song.id, song.albumArtUri, song.size, song.modifiedAtMs) {
+        cachedCoverFile = CoverCacheManager.cover(context, song)
     }
 
     Box(
