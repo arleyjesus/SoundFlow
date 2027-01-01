@@ -14,8 +14,8 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /** Clear payload only exists inside SFE1. Source indices are local to this archive. */
-internal class PortableBackup(context: Context, private val db: MusicDatabase) {
-    private val settings = SettingsRepository(context)
+internal class PortableBackup(context: Context, private val db: MusicDatabase,
+    private val settings: SettingsRepository = SettingsRepository(context)) {
     private val library = LibraryTools(context, db)
     private val profiles = context.getSharedPreferences("audio_profiles", 0)
     private val music = db.musicDao()
@@ -153,15 +153,28 @@ internal class PortableBackup(context: Context, private val db: MusicDatabase) {
     }
 
     suspend fun restore(plan: Plan, useSettings: Boolean, useHistory: Boolean, useTags: Boolean) {
-        // Content providers are mutable. Check again outside the Room write transaction.
-        plan.matches.forEach { (i, song) ->
-            require(library.fingerprint(Uri.parse(song.contentUri)) == plan.tracks[i].hash)
+        // A new document or a changed, previously unrelated file can turn a unique
+        // preview into an ambiguous match. Re-check outside the Room write lock.
+        if (useSettings) {
+            settings.validateAppearance(plan.styles)
+            require((library.rules.all.keys + plan.rules.keys).size <= 100)
         }
+        val snapshot = music.getAllSongsSnapshot().associateBy { it.id }
+        val expected = plan.matches.map { (i, song) -> plan.tracks[i].hash to song }.toMap()
+        require(expected.size == plan.matches.size)
+        val seen = mutableSetOf<String>()
+        if (expected.isNotEmpty()) for (song in snapshot.values) {
+            currentCoroutineContext().ensureActive()
+            val hash = library.fingerprint(Uri.parse(song.contentUri)) ?: continue
+            val target = expected[hash] ?: continue
+            require(target == song && seen.add(hash))
+        }
+        require(seen.size == expected.size)
         require(plan.matches.isNotEmpty() || plan.tracks.isEmpty() || useSettings)
         db.withTransaction {
             val local = music.getAllSongsSnapshot().associateBy { it.id }
+            require(local == snapshot)
             plan.matches.forEach { (index, s) ->
-                require(local[s.id] == s)
                 val track = plan.tracks[index]
                 if (track.favorite) music.insertFavorite(FavoriteSongEntity(s.id))
                 if (useTags) music.updateSongTags(s.id, track.title, track.artist, track.album)
@@ -190,8 +203,7 @@ internal class PortableBackup(context: Context, private val db: MusicDatabase) {
                 }, plan.days)
             }
             if (useSettings) {
-                val available = library.rules.all.keys
-                require((available + plan.rules.keys).size <= 100)
+                require((library.rules.all.keys + plan.rules.keys).size <= 100)
                 settings.restoreAppearance(plan.styles)
                 check(profiles.edit().apply { plan.audio.forEach { (key, value) -> putString(key, value) } }.commit())
                 check(library.rules.edit().apply { plan.rules.forEach { (key, value) -> putString(key, value) } }.commit())

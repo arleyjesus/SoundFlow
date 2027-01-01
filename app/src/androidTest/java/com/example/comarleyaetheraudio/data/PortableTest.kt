@@ -37,6 +37,7 @@ class PortableTest {
         val phrase = java.util.UUID.randomUUID().toString()
         val sealed = CollectionEnvelope.seal(bytes, phrase)
         val verified = CollectionEnvelope.open(sealed, phrase)
+        assertTrue(runCatching { CollectionEnvelope.open(sealed, phrase.reversed()) }.isFailure)
         assertArrayEquals(bytes, verified)
         assertTrue(PortableBackup.isPortable(verified))
         sealed[sealed.lastIndex] = (sealed.last().toInt() xor 1).toByte()
@@ -85,5 +86,80 @@ class PortableTest {
         assertTrue(runCatching { copy.restore(plan, false, false, true) }.isFailure)
         assertTrue(db.playlistDao().getAllPlaylists().first().isEmpty())
         assertFalse(db.musicDao().isFavorite(12))
+    }
+
+    @Test fun newDuplicateAfterPreviewStopsImport() = runBlocking {
+        val db = target.database
+        db.musicDao().insertSongs(listOf(track(12, "b"), track(13, "other")))
+        val other = files.last()
+        val copy = PortableBackup(context, db)
+        val plan = copy.preview(export())
+        other.writeText("b")
+        assertTrue(runCatching { copy.restore(plan, false, false, true) }.isFailure)
+        assertTrue(db.playlistDao().getAllPlaylists().first().isEmpty())
+        assertFalse(db.musicDao().isFavorite(12))
+    }
+
+    @Test fun interruptedPreviewLeavesExistingPlaylistAlone() = runBlocking {
+        val db = target.database
+        db.musicDao().insertSongs(listOf(track(12, "b"), track(13, "a")))
+        val list = db.playlistDao().insertPlaylist(PlaylistEntity(name = "Local"))
+        db.playlistDao().setPlaylistSongs(list, listOf(13))
+        val bytes = export()
+        val failure = runCatching {
+            PortableBackup(context, db).preview(bytes) { _, _ -> throw kotlinx.coroutines.CancellationException() }
+        }.exceptionOrNull()
+        assertTrue(failure is kotlinx.coroutines.CancellationException)
+        assertEquals(listOf(13L), db.playlistDao().getSongIdsForPlaylist(list))
+        assertFalse(db.musicDao().isFavorite(12))
+    }
+
+    @Test fun retryAfterProfileCommitFailureIsIdempotent() = runBlocking {
+        val db = target.database
+        db.musicDao().insertSongs(listOf(track(12, "b"), track(13, "a")))
+        val work = kotlinx.coroutines.SupervisorJob()
+        val file = File(context.cacheDir, "restore-${java.util.UUID.randomUUID()}.preferences_pb")
+        files.add(file)
+        val store = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+            scope = kotlinx.coroutines.CoroutineScope(work + kotlinx.coroutines.Dispatchers.IO)
+        ) { file }
+        val prefs = com.example.comarleyaetheraudio.data.repository.SettingsRepository(store)
+        val normal = PortableBackup(context, db, prefs)
+        val bytes = export()
+        val broken = object : android.content.ContextWrapper(context) {
+            override fun getSharedPreferences(name: String, mode: Int): android.content.SharedPreferences {
+                val prefs = super.getSharedPreferences(name, mode)
+                if (name != "audio_profiles") return prefs
+                return object : android.content.SharedPreferences by prefs {
+                    override fun edit() = object : android.content.SharedPreferences.Editor by prefs.edit() {
+                        override fun commit() = false
+                    }
+                }
+            }
+        }
+        val before = prefs.appearanceMap()
+        val copy = PortableBackup(broken, db, prefs)
+        val plan = copy.preview(bytes)
+        val index = plan.matches.entries.single { it.value.id == 12L }.key
+        val enriched = plan.copy(styles = before + ("oled" to "true"),
+            tracks = plan.tracks.mapIndexed { i, t -> if (i == index) t.copy(plays = 12) else t })
+        val prior = prefs.listeningCounts.first()[12L] ?: 0
+        try {
+            val failure = runCatching { copy.restore(enriched, true, true, true) }.exceptionOrNull()
+            assertTrue(failure is PortableBackup.PartialRestore)
+            assertTrue(db.musicDao().isFavorite(12))
+            assertEquals("true", prefs.appearanceMap()["oled"])
+            repeat(2) {
+                val fresh = normal.preview(bytes)
+                normal.restore(enriched.copy(matches = fresh.matches), true, true, true)
+            }
+            val playlist = db.playlistDao().getAllPlaylists().first().single()
+            assertEquals(listOf(12L, 13L), db.playlistDao().getSongIdsForPlaylist(playlist.id))
+            assertEquals(maxOf(12, prior), prefs.listeningCounts.first()[12L])
+            assertEquals(2000L, db.musicDao().getAllSongsSnapshot().single { it.id == 12L }.addedAtMs)
+        } finally {
+            work.cancel()
+            work.join()
+        }
     }
 }
