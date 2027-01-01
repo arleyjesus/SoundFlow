@@ -190,6 +190,18 @@ class AudioPlayerHandler(private val context: Context) {
         maybeResume()
     }
 
+    // A decoder destination can be briefly current while more skip taps are
+    // already queued. Do not publish a transient bitmap, rewrite the timeline
+    // or start an adaptive-colour animation for such a destination.
+    private suspend fun awaitSettledCover() {
+        while (true) {
+            val remaining = com.example.comarleyaetheraudio.domain.playback.coverWaitMs(
+                pendingSkip != null, android.os.SystemClock.uptimeMillis() - lastSkipAt)
+            if (remaining == 0L) return
+            delay(remaining)
+        }
+    }
+
     private fun refreshPlayerState() {
         val p = player ?: return
         val songId = p.currentMediaItem?.mediaId?.toLongOrNull()
@@ -208,13 +220,18 @@ class AudioPlayerHandler(private val context: Context) {
             if (song != null) artworkJob = scope.launch {
                 // No codec work, queue rewrites or full-timeline scans for intermediate skips.
                 delay(220)
+                awaitSettledCover()
                 val bytes = covers.get(song.contentUri) ?: withContext(Dispatchers.IO) {
                     coverReader.withLock { extractArtworkBytes(song.contentUri) }
                 }
+                // Input can resume during the provider read on IO.
+                awaitSettledCover()
                 if (player === p && key == artworkKey && p.currentMediaItem?.mediaId == song.id.toString()) {
                     if (bytes != null) covers.put(song.contentUri, bytes)
                     _playerState.update { it.copy(artworkData = bytes) }
                     val old = publishedCoverIndex
+                    if (old == p.currentMediaItemIndex && bytes != null &&
+                        p.currentMediaItem?.mediaMetadata?.artworkData?.contentEquals(bytes) == true) return@launch
                     if (old in 0 until p.mediaItemCount && old != p.currentMediaItemIndex) {
                         val item = p.getMediaItemAt(old)
                         if (item.mediaMetadata.artworkData != null) {

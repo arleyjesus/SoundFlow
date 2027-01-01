@@ -12,4 +12,12 @@ class SkipTimingTest {
         assertEquals(160L, skipDelayMs(true, 400))
         assertEquals(1L, skipDelayMs(true, 650))
     }
+
+    @Test fun skipBurstDefersArtUntilTheLastDestination() {
+        assertEquals(280L, coverWaitMs(true, 20))
+        assertEquals(80L, coverWaitMs(false, 220))
+        assertEquals(60L, coverWaitMs(true, 450))
+        assertEquals(0L, coverWaitMs(false, 300))
+        assertEquals(0L, coverWaitMs(false, 10000))
+    }
 }
