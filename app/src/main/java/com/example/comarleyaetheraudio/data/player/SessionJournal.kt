@@ -24,7 +24,12 @@ internal class SessionJournal(context: Context, private val player: Player, scop
         val storage = prefs
         val frames = queue
         CoroutineScope(Dispatchers.IO).launch {
-            for (f in frames) {
+            var lastWrite = 0L
+            for (initial in frames) {
+                // Conflate bursts of metadata refreshes and transport events between disk writes.
+                val remaining = 300L - (android.os.SystemClock.elapsedRealtime() - lastWrite)
+                if (remaining > 0) delay(remaining)
+                val f = frames.tryReceive().getOrNull() ?: initial
                 val window = Timeline.Window()
                 val ids = List(f.timeline.windowCount) { i ->
                     f.timeline.getWindow(i, window).mediaItem.mediaId.toLongOrNull()
@@ -33,14 +38,16 @@ internal class SessionJournal(context: Context, private val player: Player, scop
                 val value = try { SavedQueue(ids, f.song, f.ms, f.shuffle, f.repeat).encode() }
                     catch (_: IllegalArgumentException) { continue }
                 synchronized(storage) {
-                    if (storage.getBoolean("auto", false) && storage.getString("checkpoint", null) != value)
+                    if (storage.getBoolean("auto", false) && storage.getString("checkpoint", null) != value) {
                         storage.edit().putString("checkpoint", value).commit()
+                        lastWrite = android.os.SystemClock.elapsedRealtime()
+                    }
                 }
             }
         }
         ticker = scope.launch {
             while (isActive) {
-                delay(15000)
+                delay(if (player.mediaItemCount <= 5000) 5000L else 10000L)
                 if (player.isPlaying) capture()
             }
         }

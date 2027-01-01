@@ -10,6 +10,30 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.*
 class SignalCoreTest {
+    @Test fun measureNativeBatchCost() {
+        assertTrue(SignalCore.available)
+        val frame = ShortArray(2048) { (it * 7).toShort() }
+        val batch = ShortArray(32768) { frame[it % frame.size] }
+        val output = FloatArray(35)
+        val method = SignalCore::class.java.getDeclaredMethod("measure", ShortArray::class.java,
+            Int::class.javaPrimitiveType, FloatArray::class.java).apply { isAccessible = true }
+        val empty = ShortArray(0)
+        fun baseline() = method.invoke(SignalCore, empty, 48000, output)
+        assertEquals(-2, baseline())
+        fun median(block: () -> Unit): Long {
+            repeat(12) { block() }
+            return List(51) {
+                val start = System.nanoTime()
+                block()
+                System.nanoTime() - start
+            }.sorted()[25]
+        }
+        val bound = median { repeat(100) { baseline() } } / 100
+        val separate = median { repeat(16) { checkNotNull(SignalCore.inspect(frame, 48000)) } }
+        val joined = median { checkNotNull(SignalCore.inspect(batch, 48000)) }
+        android.util.Log.i("SFBench", "reflectionJniGuardNs=$bound individualNs=$separate batchNs=$joined")
+        assertTrue(separate > 0 && joined > 0)
+    }
     @Test fun nativeFramesAreCheckedAndSilenceIsFlat(){
         assertTrue(SignalCore.available)
         assertNull(SignalCore.inspect(ShortArray(2000),48000))

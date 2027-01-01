@@ -55,10 +55,10 @@ internal fun Insights(songs: List<Song>, counts: Map<Long, Int>, enabled: Boolea
             SoundFlowPanel {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("${time / 3600} h ${time / 60 % 60} min ${time % 60} s", style = MaterialTheme.typography.headlineMedium)
-                    Text("Racha actual · $streak días")
+                    Text(if (streak == 1) "Racha actual · 1 día" else "Racha actual · $streak días")
                     val totals = listOf(1, 7, 30).map { period -> days.filterKeys { it in today - period + 1..today }.values.sumOf { it.plays } }
                     totals.forEachIndexed { i, n ->
-                        Text("${listOf("Hoy", "7 días", "30 días")[i]} · $n escuchas")
+                        Text("${listOf("Hoy", "7 días", "30 días")[i]} · $n ${if (n == 1) "escucha" else "escuchas"}")
                         LinearProgressIndicator(progress = { n.toFloat() / totals.last().coerceAtLeast(1) },
                             modifier = Modifier.fillMaxWidth())
                     }

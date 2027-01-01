@@ -31,6 +31,18 @@ class PortableTest {
     }
     @After fun close() { source.close(); target.close(); files.forEach { it.delete() } }
 
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 26)
+    @Test fun authenticatedPortableRoundTrip() = runBlocking {
+        val bytes = export()
+        val phrase = java.util.UUID.randomUUID().toString()
+        val sealed = CollectionEnvelope.seal(bytes, phrase)
+        val verified = CollectionEnvelope.open(sealed, phrase)
+        assertArrayEquals(bytes, verified)
+        assertTrue(PortableBackup.isPortable(verified))
+        sealed[sealed.lastIndex] = (sealed.last().toInt() xor 1).toByte()
+        assertTrue(runCatching { CollectionEnvelope.open(sealed, phrase) }.isFailure)
+    }
+
     @Test fun movedAndReordered() = runBlocking {
         val db = target.database
         db.musicDao().insertSongs(listOf(track(11, "b"), track(12, "a")))
