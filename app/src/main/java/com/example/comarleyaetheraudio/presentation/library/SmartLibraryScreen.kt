@@ -38,9 +38,14 @@ fun SmartLibraryScreen(songs: List<Song>, favorites: List<Long>, seedId: Long?,
             Text("Biblioteca inteligente", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(listOf("Sesión", "Explorar", "Archivos", "M3U").size) { i ->
-                FilterChip(page == i, { page = i }, label = { Text(listOf("Sesión", "Explorar", "Archivos", "M3U")[i]) })
+            val pages = listOf("Sesión", "Explorar", "Archivos", "M3U", "Insights")
+            items(pages.size) { i ->
+                FilterChip(page == i, { page = i }, label = { Text(pages[i]) })
             }
+        }
+        if (page == 4) {
+            Insights(songs, listeningCounts, listeningEnabled, onListeningEnabled, onClearHistory)
+            return@Column
         }
         if (page != 0) {
             key(page) { Discover(page, songs, favorites, listeningCounts, onPlayContext) }
@@ -155,7 +160,7 @@ private fun SessionPanel(songs: List<Song>, favorites: List<Long>, seedId: Long?
         }
     }
     if (confirmClear) SoundFlowDialog(onDismissRequest = { confirmClear = false }, title = { Text("Borrar historial") },
-        text = { Text("Se borra el ranking de escuchas de este dispositivo. Tu música, favoritos y playlists se conservan.") },
+        text = { Text("Se borran los rankings, las fechas de escucha y el tiempo acumulado de este dispositivo. Tu música, favoritos y playlists se conservan.") },
         confirmButton = { TextButton(onClick = { onClearHistory(); confirmClear = false }) { Text("Borrar") } },
         dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancelar") } })
 }

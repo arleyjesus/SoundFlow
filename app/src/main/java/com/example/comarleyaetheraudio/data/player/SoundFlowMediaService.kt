@@ -142,10 +142,17 @@ class SoundFlowMediaService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+        val settings = SettingsRepository(applicationContext)
+        var revision = 0L
         journal = SessionJournal(applicationContext, player, historyScope)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                val tail = listeningTracker.takeTime(flush = true)
+                val epoch = revision
                 listeningTracker.reset()
+                if (tail > 0) historyScope.launch(Dispatchers.IO) { try {
+                    settings.recordActivity(null, tail, epoch)
+                } catch (_: java.io.IOException) { android.util.Log.w("SoundFlow", "No se pudo guardar el intervalo") } }
             }
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
                 if (destroyed) return
@@ -159,14 +166,15 @@ class SoundFlowMediaService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, player).setCallback(sessionCallback).build()
         historyScope.launch {
             try {
-                val settings = SettingsRepository(applicationContext)
-                settings.listeningEnabled.collectLatest { enabled ->
+                settings.recording.collectLatest { (enabled, epoch) ->
+                    revision = epoch
                     listeningTracker.reset()
                     if (enabled) while (isActive) {
                         delay(1000)
                         val credited = listeningTracker.sample(player.currentMediaItem?.mediaId?.toLongOrNull(),
                             player.currentPosition, player.duration, player.isPlaying, android.os.SystemClock.elapsedRealtime())
-                        if (credited != null) withContext(Dispatchers.IO) { settings.recordListening(credited) }
+                        val ms = listeningTracker.takeTime(credited != null || !player.isPlaying)
+                        if (ms > 0) withContext(Dispatchers.IO) { settings.recordActivity(credited, ms, epoch) }
                     }
                 }
             } catch (e: CancellationException) { throw e }

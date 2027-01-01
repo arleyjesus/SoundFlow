@@ -15,6 +15,8 @@ import com.example.comarleyaetheraudio.domain.model.NetworkFeature
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
 import com.example.comarleyaetheraudio.domain.library.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -23,7 +25,7 @@ private val Context.listeningStore: DataStore<Preferences> by preferencesDataSto
 
 class SettingsRepository(private val store: DataStore<Preferences>, private val historyStore: DataStore<Preferences> = store) {
     private val activityKey = stringPreferencesKey("activity")
-    internal val activity = historyStore.data.map { decodeActivity(it[activityKey]) }.distinctUntilChanged()
+    internal val activity = historyStore.data.map { decodeActivity(it[activityKey]) }.distinctUntilChanged().flowOn(Dispatchers.Default)
     private val flags get() = listOf(adaptiveKey, oledKey, IS_DARK_MODE_KEY, ANIMATIONS_KEY, TRANSPARENCIES_KEY, FOLLOW_SYSTEM_KEY)
     private val values get() = listOf(styleKey, SELECTED_THEME_KEY, LIBRARY_ORDER_KEY)
     internal suspend fun appearanceMap(): Map<String, String> {
@@ -80,7 +82,7 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     private val LISTENING_ENABLED = booleanPreferencesKey("listening_history_enabled")
     private val LISTENING_COUNTS = stringPreferencesKey("listening_history_counts")
     private val heard = stringPreferencesKey("last_heard")
-    internal val lastHeard = historyStore.data.map { prefs -> decodeHeard(prefs[heard]) }.distinctUntilChanged()
+    internal val lastHeard = historyStore.data.map { prefs -> decodeHeard(prefs[heard]) }.distinctUntilChanged().flowOn(Dispatchers.Default)
     private fun decodeHeard(raw: String?) = raw.orEmpty().split(';').mapNotNull {
         val id = it.substringBefore(':').toLongOrNull()
         val time = it.substringAfter(':').toLongOrNull()
@@ -91,9 +93,23 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
         com.example.comarleyaetheraudio.domain.library.decodeListeningCounts(it[LISTENING_COUNTS])
     }
     suspend fun setListeningEnabled(enabled: Boolean) { historyStore.edit { it[LISTENING_ENABLED] = enabled } }
-    suspend fun clearListeningCounts() { historyStore.edit { it.remove(LISTENING_COUNTS); it.remove(heard); it.remove(activityKey) } }
-    suspend fun recordListening(id: Long) { historyStore.edit {
+    suspend fun clearListeningCounts() { historyStore.edit { it.remove(LISTENING_COUNTS); it.remove(heard); it.remove(activityKey); it[historyRevision] = (it[historyRevision] ?: 0L) + 1 } }
+    private val historyRevision = androidx.datastore.preferences.core.longPreferencesKey("history_revision")
+    internal val recording = historyStore.data.map {
+        (it[LISTENING_ENABLED] ?: false) to (it[historyRevision] ?: 0L)
+    }.distinctUntilChanged()
+
+    suspend fun recordListening(id: Long) = recordActivity(id, 0L, null)
+
+    internal suspend fun recordActivity(id: Long?, ms: Long, revision: Long?) { historyStore.edit {
         if (it[LISTENING_ENABLED] != true) return@edit
+        if (revision != null && (it[historyRevision] ?: 0L) != revision) return@edit
+        val day = dayIndex()
+        val days = decodeActivity(it[activityKey]).toMutableMap()
+        val old = days[day] ?: Day()
+        days[day] = Day(old.plays + if (id == null) 0 else 1, old.ms + ms)
+        it[activityKey] = encodeActivity(days)
+        if (id == null) return@edit
         it[heard] = (decodeHeard(it[heard]) + (id to System.currentTimeMillis())).entries
             .sortedByDescending { entry -> entry.value }.take(50000).joinToString(";") { entry -> "${entry.key}:${entry.value}" }
         val counts = com.example.comarleyaetheraudio.domain.library.decodeListeningCounts(it[LISTENING_COUNTS]).toMutableMap()

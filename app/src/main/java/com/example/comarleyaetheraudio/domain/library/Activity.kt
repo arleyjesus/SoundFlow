@@ -1,8 +1,8 @@
 package com.example.comarleyaetheraudio.domain.library
 
 internal data class Day(val plays: Int = 0, val ms: Long = 0)
-internal fun dayIndex(time: Long = System.currentTimeMillis()) =
-    ((time + java.util.TimeZone.getDefault().getOffset(time)) / 86400000L).toInt()
+internal fun dayIndex(time: Long = System.currentTimeMillis(), zone: java.util.TimeZone = java.util.TimeZone.getDefault()) =
+    ((time + zone.getOffset(time)) / 86400000L).toInt()
 
 internal fun encodeActivity(days: Map<Int, Day>) = days.toSortedMap().entries.toList().takeLast(3650)
     .joinToString(";") { "${it.key}:${it.value.plays}:${it.value.ms}" }
