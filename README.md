@@ -8,6 +8,10 @@
 
 Elige carpetas del teléfono, organiza tus canciones y vuelve al punto donde dejaste de escuchar. SoundFlow reproduce archivos locales en Android 7 o posterior. La biblioteca y el historial opcional se guardan en el dispositivo.
 
+**[Vista previa de 4.2.0](docs/4.2.0/CAMBIOS.md)** · [Recorrido y validación](docs/4.2.0/PRUEBAS.md) · [Arquitectura](docs/4.2.0/ARQUITECTURA.md)
+
+La rama de revisión incorpora listas inteligentes, respaldo portable, vídeo local opcional e Insights. La distribución pública sigue en 4.1.3.
+
 **[Descargar la última versión estable](https://github.com/arleyjesus/SoundFlow/releases/latest)** · [Cambios de 4.1.3](docs/4.1.3/CAMBIOS.md) · [Validación y guía técnica](docs/4.1.3/README.md)
 
 **SoundFlow 4.1.3 · código 48** [APK universal](https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.3/SoundFlow-4.1.3.apk) · [Huellas SHA-256](https://github.com/arleyjesus/SoundFlow/releases/download/v4.1.3/SHA256SUMS.txt)
