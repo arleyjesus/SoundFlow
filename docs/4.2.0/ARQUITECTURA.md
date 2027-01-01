@@ -57,3 +57,38 @@ Las rutas, duración, tamaño, fecha de modificación e ID de Room no identifica
 Antes de confirmar se recalculan las huellas vinculadas y se coteja la instantánea de Room. Una transacción reúne favoritos, alta más antigua, etiquetas opcionales y listas. Los vínculos existentes conservan el orden y los nuevos se agregan en orden de origen. Las listas homónimas se emparejan por aparición. Los datos adicionales se aplican por etapas idempotentes. Un error posterior al commit de Room requiere reabrir la copia y repetir la importación. No existe una transacción global entre Room, DataStore y SharedPreferences. Para evitar duplicar escuchas se conserva el máximo por registro, lo que puede subestimar la actividad de dos teléfonos usados en paralelo. El consentimiento local de historial permanece independiente. Los efectos solo se deben aplicar en hardware compatible.
 
 No se empaqueta música. Una opción futura requeriría consentimiento explícito por carpeta, estimación previa de espacio, transferencia reanudable por bloques, verificación por archivo y comprobación de derechos de copia. Añadir audio a este contenedor pequeño elevaría el consumo y el riesgo de interrupción.
+
+## Revisión de estabilización
+
+### Trabajo por pantalla
+
+- El servicio mantiene la sesión, la posición y la contabilidad de escucha. La navegación solo observa canción y estado de reproducción. El destino cubierto por el reproductor conserva su composición y deja de leer los cambios hasta que se cierra la hoja. La cola y los controles del reproductor siguen leyendo el estado vigente.
+- El toque aislado conserva 150 ms de espera. En una secuencia se esperan hasta 250 ms entre pulsaciones, con un límite de 560 ms por grupo para evitar aplazar el salto indefinidamente. Se calcula cada destino sobre la cola lógica. Mover el progreso cancela un salto pendiente. La portada conserva la espera inicial de 220 ms. Además, se espera a que no haya un salto pendiente y hayan pasado al menos 300 ms desde el último toque. La condición se comprueba antes y después de la lectura en IO. Si el contenido publicado ya coincide no se vuelve a escribir la cola. El tinte Prisma se conserva.
+- La pestaña Explorar espera 140 ms en catálogos de más de 500 canciones antes de evaluar un filtro en segundo plano. Al cambiarlo se invalida inmediatamente la selección anterior, incluida la edición múltiple. Archivos y M3U dejan de suscribirse a las fechas de escucha. Las reglas, el inspector espectral y la comprobación de duplicados se ejecutan bajo demanda.
+- La consulta de canciones de Room no cambia frente a 4.1.3. El guardado de sesión agrupa escrituras, la actividad diaria solo recibe tiempo tras acreditar una escucha y la identidad del catálogo se conserva. No se ha añadido procesamiento JNI por fotograma.
+- Música y vídeo conservan sus reproductores Media3. En el mismo proceso, el último que recibe intención de reproducir pausa al anterior, incluso durante la carga. Ambos se desregistran antes de su liberación. Android sigue administrando el foco frente a otras aplicaciones. El gesto vertical sobre vídeo se distingue del toque y del desplazamiento de la barra de tiempo.
+
+### Restauración y fallos
+
+Se vuelven a leer las huellas antes de la escritura para detectar un documento sobrevenido o un duplicado nuevo. El catálogo completo debe coincidir con la instantánea de esa segunda lectura al entrar en la transacción. El proveedor SAF puede cambiar incluso después de la última lectura. No existe bloqueo distribuido entre proveedor, Room y preferencias. La segunda lectura aumenta el coste de restauración, especialmente en la nube.
+
+Room conserva favoritos y relaciones mediante unión y añade pistas en el orden de origen. Después se combinan los recuentos por máximo y se aplican los ajustes elegidos. Ante un fallo de preferencias se informa de importación parcial. Volver a abrir la misma copia, revisar las coincidencias actualizadas y repetir la selección permite terminarla. El reintento no borra la parte ya confirmada.
+
+### Frontera para Auto y TV
+
+El teléfono aún expone MediaSessionService. El paginado y la resolución de IDs preparados en MediaCatalog requieren conectar las peticiones del cliente con una MediaLibrarySession, incorporar raíz, exploración y búsqueda, restringir controladores y verificarlo en DHU antes de anunciar Android Auto. La vista externa de una pista debe excluir las URI privadas de SAF.
+
+Para Android TV y Google TV, separar los modelos de catálogo, clasificación, orden de cola e historial en una biblioteca Kotlin. El adaptador Android aporta Room, permisos locales, Media3 y un único propietario de reproducción por proceso. El módulo JNI comparte el contrato de Rust y sus cuatro ABI. Una aplicación de televisión puede sustituir la interfaz por navegación de foco y mando, manteniendo los contratos. Compartir código no implica disponer del mismo almacenamiento. Cada instalación debe resolver su propio catálogo y obtener sus propios permisos. La vinculación entre equipos requerirá consentimiento y un protocolo independiente. Ninguna de estas plataformas se activa en 4.2.0.
+
+### Ciclo de vida del vídeo y coste de dibujo
+
+El motor de vídeo conserva la posición al recibir onStop, se pausa y libera recursos de decodificación con stop. Si sigue habiendo un elemento al volver a primer plano, onStart llama a prepare cuando está inactivo y sin error. La intención de reproducción queda en pausa. onDestroy desregistra el reproductor y libera su instancia. PiP visible no pasa por la ruta de parada hasta que deja de estar visible. El catálogo conserva el documento de subtítulos y el avance. Desde fde54d4 las preferencias de pista y velocidad se recuperan por documento.
+
+El reproductor expandido observa la sesión en directo. El estado de la navegación cubierta se congela con la animación de reproducción desactivada. Al cerrar el panel se vuelve a leer el flujo actual. No se cambia el estado que Media3 comunica a Android. La espera de la portada se ejecuta en una tarea cancelable, comprueba el destino antes y después del acceso al proveedor y evita volver a publicar los mismos bytes para el mismo índice. El LRC solo se consulta al abrir las letras.
+
+
+### Preferencias por documento en SoundFlow Video
+
+La URI SAF sigue siendo la identidad del vídeo. La posición conserva la clave anterior. La velocidad pertenece a una lista cerrada y la preferencia de audio describe idioma, etiqueta, función e identificador de formato. Media3 reconstruye los grupos al preparar cada medio. Se retira la selección del vídeo anterior y, una sola vez por apertura, se busca la pista en los formatos compatibles. Se permite un cambio de identificador si existe una única pista con idioma o etiqueta coincidentes. Si hay ambigüedad queda la elección automática de Media3. Eliminar un documento del catálogo limpia su posición y sus preferencias locales.
+
+La asociación del SRT o WebVTT sigue en la ficha de vídeo. Cambiarla actualiza el renderizado sin sustituir el medio. Si falla la lectura se informa y se vuelve a habilitar el texto nativo. El selector de archivos y la vuelta desde segundo plano respetan la pausa. Las preferencias permanecen en el equipo y no amplían la copia musical portable.

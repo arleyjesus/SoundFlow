@@ -10,7 +10,7 @@ Elige carpetas del teléfono, organiza tus canciones y vuelve al punto donde dej
 
 **[Vista previa de 4.2.0](docs/4.2.0/CAMBIOS.md)** · [Recorrido y validación](docs/4.2.0/PRUEBAS.md) · [Arquitectura](docs/4.2.0/ARQUITECTURA.md)
 
-La rama de revisión incorpora listas inteligentes, respaldo portable, vídeo local opcional e Insights. La distribución pública sigue en 4.1.3.
+La rama de revisión incorpora listas inteligentes, respaldo portable, vídeo local opcional e Insights. Cada vídeo recuerda la posición, la velocidad, el audio elegido y el documento de subtítulos. La distribución pública sigue en 4.1.3. Consulta la [comparativa de fluidez y las pruebas de actualización](docs/4.2.0/ESTABILIZACION.md) y la [guía de validación en el POCO X7 Pro](docs/4.2.0/POCO.md).
 
 **[Descargar la última versión estable](https://github.com/arleyjesus/SoundFlow/releases/latest)** · [Cambios de 4.1.3](docs/4.1.3/CAMBIOS.md) · [Validación y guía técnica](docs/4.1.3/README.md)
 

@@ -1,6 +1,8 @@
-# SoundFlow 4.2.0 · Revisión de la candidata
+# SoundFlow 4.2.0 · Histórico de la primera candidata
 
-[Guía de uso](CAMBIOS.md) · [Arquitectura y límites](ARQUITECTURA.md) · [Referencia 4.1.3](../4.1.3/PRUEBAS.md)
+**Consulta el [informe de estabilización vigente](ESTABILIZACION.md)** para el código fde54d4, los instaladores, las huellas definitivas y la comparación con alimentación externa. A continuación se conservan los resultados anteriores de e161051, incluidas las mediciones desfavorables previas a la estabilización. Las huellas de esta sección solo corresponden al primer ensayo.
+
+[Guía de uso](CAMBIOS.md) · [Arquitectura y límites](ARQUITECTURA.md) · [Referencia 4.1.3](https://github.com/arleyjesus/SoundFlow/blob/v4.1.3/docs/4.1.3/PRUEBAS.md)
 
 ## Compilación y distribución
 
@@ -96,6 +98,6 @@ Se añadieron 9.994 filas sintéticas en una transacción limitada al AVD tempor
 
 En esa serie se registraron 62/275 fotogramas tardíos (22,55 %), P95 de 53 ms y 106,0 MiB PSS. La referencia histórica publicada de 4.1.3 era de 4/276, 18 ms y 106,5 MiB. Ambas lecturas usan documentos en caché y seis fuentes subyacentes.
 
-### Estado de la comparación
+### Estado de la comparación en la primera candidata
 
-El segundo arranque para repetir la referencia 4.1.3 se interrumpió por batería baja del anfitrión durante la preparación del AVD. Las series históricas son las publicadas y las nuevas son mediciones independientes. No puede atribuirse el cambio de latencia únicamente al código. Antes de una publicación estable hay que repetir ambas versiones con alimentación externa, carga estable, idéntica configuración de GPU y frecuencia de entrada controlada. Mantener la candidata en revisión.
+El segundo arranque para repetir la referencia 4.1.3 se interrumpió por batería baja del anfitrión durante la preparación del AVD. Las series históricas son las publicadas y las nuevas son mediciones independientes. No puede atribuirse el cambio de latencia únicamente al código. El contraste que quedó pendiente en esta etapa se trasladó al [informe de estabilización](ESTABILIZACION.md).
