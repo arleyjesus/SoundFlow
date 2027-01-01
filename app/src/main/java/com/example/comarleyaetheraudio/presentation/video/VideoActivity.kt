@@ -15,6 +15,9 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.PointerEventPass
 import com.example.comarleyaetheraudio.data.player.PlaybackHandoff
+import com.example.comarleyaetheraudio.domain.playback.VideoAudio
+import com.example.comarleyaetheraudio.domain.playback.restoredAudioIndex
+import com.example.comarleyaetheraudio.domain.playback.videoSpeeds
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.grid.*
@@ -48,6 +51,8 @@ class VideoActivity : ComponentActivity() {
     private var fullscreen by mutableStateOf(false)
     private var pip by mutableStateOf(false)
     private var note by mutableStateOf("")
+    private var speed by mutableFloatStateOf(1f)
+    private var pendingAudio: VideoAudio? = null
     private var tracks by mutableStateOf(Tracks.EMPTY)
     private var audioOnly by mutableStateOf(false)
     private val bars get() = WindowCompat.getInsetsController(window, window.decorView)
@@ -60,7 +65,10 @@ class VideoActivity : ComponentActivity() {
             setAudioAttributes(AudioAttributes.DEFAULT, true)
             setHandleAudioBecomingNoisy(true)
             addListener(object : Player.Listener {
-                override fun onTracksChanged(value: Tracks) { tracks = value }
+                override fun onTracksChanged(value: Tracks) {
+                    tracks = value
+                    restoreAudio(value)
+                }
                 override fun onPlayerError(error: PlaybackException) {
                     note = "No se pudo reproducir. Revisa formato, subtítulos y permisos."
                     expand(false)
@@ -131,13 +139,42 @@ class VideoActivity : ComponentActivity() {
         if (value) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
     }
 
+    private fun Format.identity() = VideoAudio(language.orEmpty(), label.orEmpty(), roleFlags, id.orEmpty())
+
+    private fun restoreAudio(value: Tracks) {
+        val wanted = pendingAudio ?: return
+        if (engine.currentMediaItem?.mediaId != current?.uri?.toString()) return
+        val choices = value.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.flatMap { group ->
+            (0 until group.length).filter { group.isTrackSupported(it) }.map { group to it }
+        }
+        if (choices.isEmpty()) return
+        // Consume before notifying the player to avoid a second override on a reentrant event.
+        pendingAudio = null
+        val index = restoredAudioIndex(wanted, choices.map { (g, i) -> g.getTrackFormat(i).identity() }) ?: return
+        val (group, track) = choices[index]
+        engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, track)).build()
+    }
+
+    private fun changeSubtitle(clip: Clip) {
+        current = clip
+        note = ""
+        engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, clip.subtitle != null).build()
+    }
+
     private fun play(clip: Clip, from: Long = store.position(clip.uri)) {
         note = ""
         current = clip
-        val media = MediaItem.Builder().setUri(clip.uri)
+        pendingAudio = null
+        val media = MediaItem.Builder().setUri(clip.uri).setMediaId(clip.uri.toString())
         engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, clip.subtitle != null).build()
         engine.setMediaItem(media.build(), from)
+        pendingAudio = store.audio(clip.uri)
+        speed = store.speed(clip.uri)
+        engine.setPlaybackSpeed(speed)
         engine.prepare()
         engine.play()
     }
@@ -273,7 +310,7 @@ class VideoActivity : ComponentActivity() {
                     OutlinedTextField(label, { label = it.take(64) }, singleLine = true, label = { Text("Playlist") })
                     TextButton({
                         update(clips - c)
-                        store.remember(c.uri, 0)
+                        store.forget(c.uri)
                         filter = ""
                         editing = null
                     }) { Text("Quitar de la biblioteca") }
@@ -348,7 +385,16 @@ class VideoActivity : ComponentActivity() {
                             parser.parseToLegacySubtitle(bytes, 0, bytes.size).also { require(it.eventTimeCount > 0) }
                         }
                     } catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { note = "No fue posible leer los subtítulos. Prueba otro archivo."; return@LaunchedEffect }
+                    catch (_: Exception) {
+                        if (current?.subtitle == uri) {
+                            engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
+                                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
+                            note = "No fue posible leer los subtítulos. Prueba otro archivo."
+                        }
+                        return@LaunchedEffect
+                    }
+                    engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
                     var previous = Int.MIN_VALUE
                     while (isActive) {
                         val us = engine.currentPosition * 1000
@@ -374,11 +420,10 @@ class VideoActivity : ComponentActivity() {
                 catch (_: Exception) { note = "Elige un SRT o WebVTT de hasta 2 MiB."; return@launch }
                 if (clip == current) {
                     update(clips.map { if (it == clip) changed else it })
-                    play(changed, engine.currentPosition)
+                    changeSubtitle(changed)
                 }
             }
         }
-        var speed by remember { mutableFloatStateOf(engine.playbackParameters.speed) }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${clip.resolution} · ${duration(clip.duration)}", style = MaterialTheme.typography.titleMedium)
@@ -403,13 +448,17 @@ class VideoActivity : ComponentActivity() {
                 if (clip.subtitle != null) AssistChip({
                     val clean = clip.copy(subtitle = null)
                     update(clips.map { if (it == clip) clean else it })
-                    play(clean, engine.currentPosition)
+                    changeSubtitle(clean)
                 }, { Text("Quitar subtítulos") })
             }
             Text("Velocidad", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(.5f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
-                    FilterChip(speed == value, { engine.setPlaybackSpeed(value); speed = value }, { Text("$value×") })
+                videoSpeeds.forEach { value ->
+                    FilterChip(speed == value, {
+                        engine.setPlaybackSpeed(value)
+                        speed = value
+                        store.selectSpeed(clip.uri, value)
+                    }, { Text("$value×") })
                 }
             }
             Text("Audio", style = MaterialTheme.typography.titleSmall)
@@ -418,6 +467,8 @@ class VideoActivity : ComponentActivity() {
                     for (i in 0 until group.length) {
                         val format = group.getTrackFormat(i)
                         FilterChip(group.isTrackSelected(i), {
+                            pendingAudio = null
+                            store.selectAudio(clip.uri, format.identity())
                             engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
                                 .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, i)).build()
                         }, { Text(format.label ?: format.language ?: "Pista ${n + 1}.${i + 1}") },

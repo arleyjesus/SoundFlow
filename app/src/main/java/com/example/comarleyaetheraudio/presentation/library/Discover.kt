@@ -118,7 +118,7 @@ internal fun Discover(page: Int, songs: List<Song>, favorites: List<Long>, count
                     }
                 }
                 item {
-                    Text(if (result.value == null) "Buscando…" else "${matches.size} canciones", style = MaterialTheme.typography.titleMedium)
+                    Text(if (result.value == null) "Buscando…" else if (matches.size == 1) "1 canción" else "${matches.size} canciones", style = MaterialTheme.typography.titleMedium)
                     if (matches.isNotEmpty()) {
                         Button({ play(matches.first(), matches) }, Modifier.fillMaxWidth()) { Text("Reproducir selección") }
                         TextButton({ edit = matches }, enabled = job == null) { Text("Editar datos de la selección") }

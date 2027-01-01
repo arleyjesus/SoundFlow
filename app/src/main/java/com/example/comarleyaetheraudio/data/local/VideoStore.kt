@@ -13,6 +13,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.json.JSONArray
+import com.example.comarleyaetheraudio.domain.playback.VideoAudio
+import com.example.comarleyaetheraudio.domain.playback.restoredSpeed
 
 internal data class Clip(val uri: Uri, val title: String, val duration: Long, val resolution: String,
                          val collection: String = "", val subtitle: Uri? = null, val vtt: Boolean = false)
@@ -42,6 +44,29 @@ internal class VideoStore(private val app: Context) {
     fun position(uri: Uri) = prefs.getLong(uri.toString(), 0)
     fun remember(uri: Uri, position: Long) {
         if (position(uri) != position) prefs.edit().putLong(uri.toString(), position.coerceAtLeast(0)).apply()
+    }
+
+    fun speed(uri: Uri) = restoredSpeed(prefs.getFloat("speed:$uri", 1f))
+
+    fun selectSpeed(uri: Uri, speed: Float) {
+        prefs.edit().putFloat("speed:$uri", restoredSpeed(speed)).apply()
+    }
+
+    fun selectAudio(uri: Uri, track: VideoAudio) {
+        val data = JSONArray(listOf(track.language, track.label, track.role, track.id))
+        prefs.edit().putString("audio:$uri", data.toString()).apply()
+    }
+
+    fun audio(uri: Uri): VideoAudio? {
+        val data = prefs.getString("audio:$uri", null) ?: return null
+        return try {
+            val row = JSONArray(data)
+            VideoAudio(row.getString(0), row.getString(1), row.getInt(2), row.getString(3))
+        } catch (_: org.json.JSONException) { null }
+    }
+
+    fun forget(uri: Uri) {
+        prefs.edit().remove(uri.toString()).remove("speed:$uri").remove("audio:$uri").apply()
     }
 
     private fun name(uri: Uri): String {

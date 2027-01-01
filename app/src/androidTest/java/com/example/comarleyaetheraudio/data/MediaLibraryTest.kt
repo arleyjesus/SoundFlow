@@ -41,6 +41,29 @@ class MediaLibraryTest {
         assertTrue(runCatching { store.add(Uri.parse("https://example.invalid/video.mp4")) }.isFailure)
         assertTrue(runCatching { store.add(Uri.parse("file:///not-authorized.mp4")) }.isFailure)
     }
+    @Test fun videoSelectionsSurviveReopeningAndStayLocalToTheDocument() {
+        val first = Uri.parse("content://soundflow.test/first")
+        val other = Uri.parse("content://soundflow.test/other")
+        val store = VideoStore(context)
+        val track = com.example.comarleyaetheraudio.domain.playback.VideoAudio("es", "Pista 2", 1, "7")
+        try {
+            store.remember(first, 19482)
+            store.selectSpeed(first, 1.25f)
+            store.selectAudio(first, track)
+            val reopened = VideoStore(context)
+            assertEquals(track, reopened.audio(first))
+            assertEquals(1.25f, reopened.speed(first), 0f)
+            assertEquals(19482L, reopened.position(first))
+            assertNull(reopened.audio(other))
+            assertEquals(1f, reopened.speed(other), 0f)
+        } finally {
+            store.forget(first)
+        }
+        assertNull(store.audio(first))
+        assertEquals(1f, store.speed(first), 0f)
+        assertEquals(0L, store.position(first))
+    }
+
     @Test fun resumeIsPerVideo() {
         val store = VideoStore(context)
         val a = Uri.parse("content://soundflow.test/test-a")
