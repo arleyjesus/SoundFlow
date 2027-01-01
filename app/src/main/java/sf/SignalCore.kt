@@ -1,9 +1,23 @@
 package sf
 
-/** Stable ABI for the one-shot file inspector. The player never depends on native loading. */
+/** Stable ABI for the one-shot file inspector. The music processor also uses this library when explicitly enabled. */
 object SignalCore {
     val available by lazy { try { System.loadLibrary("soundflow_core"); true }
         catch (_: LinkageError) { false } catch (_: SecurityException) { false } }
+    // Both buffers are live only during this call. Only the processor owns output.
+    private external fun pcm(source: java.nio.ByteBuffer, offset: Int, output: java.nio.ByteBuffer,
+        bytes: Int, channels: Int, width: Int, from: Float, to: Float, rampFrames: Int): Int
+
+    fun render(source: java.nio.ByteBuffer, output: java.nio.ByteBuffer, bytes: Int, channels: Int,
+        width: Int, from: Float, to: Float, rampFrames: Int): Int {
+        if (!source.isDirect || !output.isDirect || output.isReadOnly || output.position() != 0 ||
+            source === output || bytes !in 1..65536 || bytes > source.remaining() || bytes > output.remaining() ||
+            source.order() != java.nio.ByteOrder.LITTLE_ENDIAN || output.order() != java.nio.ByteOrder.LITTLE_ENDIAN ||
+            !available) return -1
+        return try { pcm(source, source.position(), output, bytes, channels, width, from, to, rampFrames) }
+        catch (_: LinkageError) { -1 }
+    }
+
     private external fun measure(samples: ShortArray, rate: Int, values: FloatArray): Int
     fun inspect(samples: ShortArray, rate: Int): FloatArray? {
         if (!available || rate !in 8000..384000 || samples.size !in 2048..32768 || samples.size % 2048 != 0) return null
