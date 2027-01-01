@@ -96,9 +96,21 @@ class VideoActivity : ComponentActivity() {
         pip = isInPictureInPictureMode
     }
 
+    override fun onStart() {
+        super.onStart()
+        // A stopped activity can return from Recents or a document picker.
+        // Prepare at the retained position, leaving playback paused.
+        if (current != null && engine.playbackState == Player.STATE_IDLE && engine.playerError == null) {
+            engine.prepare()
+        }
+    }
+
     override fun onStop() {
         engine.pause()
         checkpoint()
+        // Dismissing PiP can leave the task STOPPED indefinitely. Free both
+        // decoders here. A visible PiP only pauses the activity and keeps playing.
+        engine.stop()
         super.onStop()
     }
 

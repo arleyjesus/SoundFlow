@@ -126,8 +126,11 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
     // Keep the covered destination mounted without invalidating its rows on each skip.
     // The collector stays hot, so dismissal immediately reads the latest track.
-    val playerState = if (showFullPlayer) remember { viewModel.navigationPlayerState.value }
-        else navigationState.value
+    // Freeze the equalizer as well. A snapshot with isPlaying=true keeps
+    // invalidating the window behind the opaque player on every vsync.
+    val playerState = if (showFullPlayer) remember {
+        viewModel.navigationPlayerState.value.copy(isPlaying = false)
+    } else navigationState.value
     val navContainerColor = if (LocalAppearance.current.glass)
         MaterialTheme.colorScheme.surface.copy(alpha = .90f) else MaterialTheme.colorScheme.background
 
