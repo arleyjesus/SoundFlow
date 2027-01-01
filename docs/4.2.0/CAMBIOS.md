@@ -1,6 +1,6 @@
 # SoundFlow 4.2.0 · Biblioteca inteligente, vídeo e Insights
 
-Candidata de revisión · código 49 · Android 7 o posterior
+Versión estable · código 49 · Android 7 o posterior
 
 * En **Inicio → Smart DJ y biblioteca inteligente** puedes explorar las incorporaciones, elegir reglas por género, año, artista, favoritas y frecuencia, y guardar listas que se actualizan solas.
 * **Archivos** comprueba duplicados exactos, accesos perdidos y carátulas incrustadas. **M3U** permite intercambiar listas locales en UTF-8. Los cambios de artista o álbum por lote se guardan en tu catálogo.
@@ -14,4 +14,6 @@ Candidata de revisión · código 49 · Android 7 o posterior
 * Al cerrar la ventana flotante, el reproductor guarda la posición y libera los decodificadores. Si vuelves a la actividad, puedes continuar desde la pausa.
 * La recuperación de cola registra la posición con mayor frecuencia y vuelve en pausa cuando está activada.
 
-Para actualizar una instalación oficial, instala el APK universal sobre la versión anterior sin desinstalar ni borrar datos. Conserva un respaldo antes de probar la candidata. La versión Debug comparte identificador y debe usarse en un dispositivo de pruebas separado.
+Para actualizar una instalación oficial, instala el APK universal sobre la versión anterior sin desinstalar ni borrar datos. Puedes buscarla desde **Perfil → Ajustes → Buscar actualización ahora**. Si tienes instalada la candidata aprobada con código 49, ya dispones de esta versión.
+
+[APK universal](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/SoundFlow-4.2.0.apk) · [Huellas SHA-256](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/SHA256SUMS.txt) · [Avisos de terceros](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/AVISOS-4.2.0.txt)

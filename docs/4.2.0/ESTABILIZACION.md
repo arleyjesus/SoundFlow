@@ -2,9 +2,9 @@
 
 Código Android 49 · [cambios de aplicación](https://github.com/arleyjesus/SoundFlow/commit/fde54d4bee6733c2961670c500db8d6b52f63bdb) · [informe anterior](PRUEBAS.md) · [pruebas en el POCO](POCO.md)
 
-La versión pública permanece en [4.1.3](https://github.com/arleyjesus/SoundFlow/releases/tag/v4.1.3). El PR y el Release de 4.2.0 son borradores. No hay actualización pública desde Ajustes hacia una versión en borrador.
+El propietario comunicó una evaluación satisfactoria de uso en su POCO X7 Pro y autorizó publicar [4.2.0](https://github.com/arleyjesus/SoundFlow/releases/tag/v4.2.0). No facilitó resultados por escenario. Se conserva el APK aprobado, código 49, sin recompilar.
 
-**Dictamen de cierre** · Candidata firmada para evaluación en el POCO X7 Pro. No se reprodujo un fallo crítico de la aplicación que exija recompilar. La estabilidad gráfica en hardware real y la autorización de publicación permanecen abiertas.
+**Alcance del informe** · Las mediciones siguientes son de laboratorio y se conservan tal como quedaron al cerrar la candidata. Las referencias al borrador, las comprobaciones pendientes y la distribución de 4.1.3 describen ese corte previo a la publicación.
 
 - [Comparación final de saltos y navegación](#cambios-de-canción-y-navegación-con-el-apk-definitivo)
 - [Rotaciones y limitaciones](#rotación-controlada) · [Registro de giros](GIROS.json) · [Biblioteca](#biblioteca-de-10000-registros)

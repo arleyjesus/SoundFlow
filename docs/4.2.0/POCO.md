@@ -1,5 +1,7 @@
 # Revisión en el POCO X7 Pro
 
+El propietario informó que 4.2.0 funcionó correctamente en su POCO X7 Pro y autorizó el lanzamiento. La guía siguiente se conserva para reproducir las pruebas. No se han asignado resultados individuales a partir de esa valoración general.
+
 Usa un teléfono de ensayo cuando sea posible. Guarda una copia y mantén disponibles los archivos originales. La versión 4.2.0 tiene código 49. Android puede impedir volver al código 48 sin eliminar datos. No desinstales para regresar a 4.1.3. El APK Debug no sirve para esta actualización.
 
 ## Aceptación breve

@@ -11,7 +11,7 @@ Base verificada en main y v4.1.3, 8caca06. Código 49 disponible al iniciar. Sin
 5. Asociar estadísticas al consentimiento de historial existente. No atribuir fechas ni tiempo a las escuchas anteriores. Probar saltos y borrado.
 6. Separar catálogo y reproducción de la interfaz del teléfono. No ampliar la superficie del servicio hasta validar clientes externos.
 7. Medir sesión y estrés con respecto a 4.1.3, probar actualización sobre una instalación aislada y revisar Lint, JVM e instrumentación.
-8. Verificar artefactos de Android Studio y preparar exclusivamente borradores. La decisión de publicación queda en manos del propietario.
+8. Verificar los artefactos de Android Studio y preparar el borrador. Publicar únicamente con autorización expresa del propietario y conservar el APK validado.
 
 ## Catálogo y dispositivos
 
