@@ -1,6 +1,7 @@
 package com.example.comarleyaetheraudio.data
 
 import android.net.Uri
+import com.example.comarleyaetheraudio.data.player.MediaCatalog
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.comarleyaetheraudio.data.local.*
 import com.example.comarleyaetheraudio.domain.library.*
@@ -22,6 +23,18 @@ class MediaLibraryTest {
         assertTrue(choice.select(tracks, emptySet(), plays, times, 31 * 86400000L).isEmpty())
         assertEquals(3L, Rule(Shelf.NONE).select(tracks, emptySet(), plays, times).single().id)
         assertEquals(1L, Rule(Shelf.RECENT).select(tracks, emptySet(), plays, times).single().id)
+    }
+    @Test fun pagedCatalogDoesNotForwardUris() {
+        val source = song.copy(contentUri = Uri.parse("content://soundflow.test/folder/file"))
+        val items = List(103) { source.copy(id = it + 1L) }
+        val page = MediaCatalog.page(items, 1, 100)
+        assertEquals(listOf("101", "102", "103"), page.map { it.mediaId })
+        assertNull(page.first().localConfiguration)
+        assertTrue(MediaCatalog.page(items, Int.MAX_VALUE, 100).isEmpty())
+        val index = items.associateBy { it.id }
+        assertEquals(source.contentUri, MediaCatalog.resolve("101", index)?.localConfiguration?.uri)
+        assertNull(MediaCatalog.resolve("104", index))
+        assertNull(MediaCatalog.resolve(source.contentUri.toString(), index))
     }
     @Test fun videosRejectNonDocuments() {
         val store = VideoStore(context)

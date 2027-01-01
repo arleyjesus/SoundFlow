@@ -319,7 +319,7 @@ class AudioPlayerHandler(private val context: Context) {
             return
         }
 
-        val mediaItems = currentPlaylist.map(::mediaItem)
+        val mediaItems = currentPlaylist.map(MediaCatalog::playable)
 
         val startIndex = request.startIndex
 
@@ -339,19 +339,6 @@ class AudioPlayerHandler(private val context: Context) {
         }
     }
 
-    private fun mediaItem(s: Song) = MediaItem.Builder()
-                .setMediaId(s.id.toString())
-                .setUri(s.contentUri)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle(s.title)
-                        .setArtist(s.artist)
-                        .setAlbumTitle(s.album)
-                        .setArtworkUri(s.albumArtUri?.takeUnless { it == s.contentUri })
-                        .build()
-                )
-                .build()
-
     /** Single-item edits keep the current Media3 item, position and play intent. */
     fun editQueue(before: List<Song>, after: List<Song>): Boolean {
         val p = player ?: return false
@@ -365,7 +352,7 @@ class AudioPlayerHandler(private val context: Context) {
             before.size == after.size + 1 && before.toMutableList().apply { removeAt(i) } == after ->
                 { { p.removeMediaItem(i) } }
             after.size == before.size + 1 && after.toMutableList().apply { removeAt(i) } == before ->
-                { { p.addMediaItem(i, mediaItem(after[i])) } }
+                { { p.addMediaItem(i, MediaCatalog.playable(after[i])) } }
             before.size == after.size && i < before.size -> {
                 val j = before.indexOfFirst { it.id == after[i].id }
                 val k = after.indexOfFirst { it.id == before[i].id }
@@ -432,7 +419,7 @@ class AudioPlayerHandler(private val context: Context) {
         queueState.value = tracks
         artworkKey = null
         publishedCoverIndex = -1
-        p.setMediaItems(tracks.map(::mediaItem), index,
+        p.setMediaItems(tracks.map(MediaCatalog::playable), index,
             if (duration > 0) snapshot.position.coerceAtMost(duration - 1) else snapshot.position)
         p.shuffleModeEnabled = snapshot.shuffle
         p.repeatMode = snapshot.repeat.toExoRepeatMode()
