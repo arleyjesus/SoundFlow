@@ -61,6 +61,12 @@ fun SettingsScreen(
             }
         }
         LauncherIconPreference()
+        val videos = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("videos", 0)
+        var show by remember { mutableStateOf(videos.getBoolean("show", false)) }
+        NetworkToggle("SoundFlow Video", "Mostrar la biblioteca de vídeos locales en Perfil.", show) {
+            show = it
+            videos.edit().putBoolean("show", it).apply()
+        }
     }, second = {
         Text("Privacidad y servicios en línea", style = MaterialTheme.typography.titleMedium)
         Text("La música se reproduce localmente. Estas consultas opcionales envían el nombre del artista, el título o datos normales de conexión al proveedor indicado. No suben tus archivos de audio.",
