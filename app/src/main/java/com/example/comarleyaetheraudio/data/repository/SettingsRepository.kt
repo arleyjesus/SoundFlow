@@ -38,14 +38,23 @@ class SettingsRepository(private val store: DataStore<Preferences>, private val 
     private val BACKGROUND_KEY = stringPreferencesKey("appearance_background_uri")
     private val LISTENING_ENABLED = booleanPreferencesKey("listening_history_enabled")
     private val LISTENING_COUNTS = stringPreferencesKey("listening_history_counts")
+    private val heard = stringPreferencesKey("last_heard")
+    internal val lastHeard = historyStore.data.map { prefs -> decodeHeard(prefs[heard]) }.distinctUntilChanged()
+    private fun decodeHeard(raw: String?) = raw.orEmpty().split(';').mapNotNull {
+        val id = it.substringBefore(':').toLongOrNull()
+        val time = it.substringAfter(':').toLongOrNull()
+        if (id == null || time == null) null else id to time
+    }.toMap()
     val listeningEnabled: Flow<Boolean> = historyStore.data.map { it[LISTENING_ENABLED] ?: false }.distinctUntilChanged()
     val listeningCounts: Flow<Map<Long, Int>> = historyStore.data.map {
         com.example.comarleyaetheraudio.domain.library.decodeListeningCounts(it[LISTENING_COUNTS])
     }
     suspend fun setListeningEnabled(enabled: Boolean) { historyStore.edit { it[LISTENING_ENABLED] = enabled } }
-    suspend fun clearListeningCounts() { historyStore.edit { it.remove(LISTENING_COUNTS) } }
+    suspend fun clearListeningCounts() { historyStore.edit { it.remove(LISTENING_COUNTS); it.remove(heard) } }
     suspend fun recordListening(id: Long) { historyStore.edit {
         if (it[LISTENING_ENABLED] != true) return@edit
+        it[heard] = (decodeHeard(it[heard]) + (id to System.currentTimeMillis())).entries
+            .sortedByDescending { entry -> entry.value }.take(50000).joinToString(";") { entry -> "${entry.key}:${entry.value}" }
         val counts = com.example.comarleyaetheraudio.domain.library.decodeListeningCounts(it[LISTENING_COUNTS]).toMutableMap()
         counts[id] = ((counts[id] ?: 0) + 1).coerceAtMost(1_000_000)
         it[LISTENING_COUNTS] = com.example.comarleyaetheraudio.domain.library.encodeListeningCounts(counts)
