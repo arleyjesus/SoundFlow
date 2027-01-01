@@ -144,6 +144,7 @@ class SoundFlowMediaService : MediaSessionService() {
             .build()
         val settings = SettingsRepository(applicationContext)
         var revision = 0L
+        PlaybackHandoff.attach(player)
         journal = SessionJournal(applicationContext, player, historyScope)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
@@ -199,6 +200,7 @@ class SoundFlowMediaService : MediaSessionService() {
         effectsWorker.execute { effects.release() }
         effectsWorker.shutdown()
         mediaSession?.run {
+            PlaybackHandoff.detach(player)
             player.release()
             release()
             mediaSession = null

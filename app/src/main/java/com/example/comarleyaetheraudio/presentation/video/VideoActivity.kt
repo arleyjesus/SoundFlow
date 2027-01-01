@@ -11,7 +11,10 @@ import androidx.activity.compose.*
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import com.example.comarleyaetheraudio.data.player.PlaybackHandoff
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.grid.*
@@ -71,6 +74,7 @@ class VideoActivity : ComponentActivity() {
                 }
             })
         }
+        PlaybackHandoff.attach(engine)
         val appearance = SettingsRepository(this).appearance
         setContent {
             val prefs by appearance.collectAsState(AppearanceSettings())
@@ -99,6 +103,7 @@ class VideoActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        PlaybackHandoff.detach(engine)
         engine.release()
         super.onDestroy()
     }
@@ -278,10 +283,27 @@ class VideoActivity : ComponentActivity() {
         var tip by remember { mutableStateOf("") }
         LaunchedEffect(tip) { if (tip.isNotBlank()) { delay(1200); tip = "" } }
         Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(engine, pip) {
-            if (!pip) detectVerticalDragGestures { change, drag ->
-                    if (change.position.y > size.height * .79f) return@detectVerticalDragGestures
-                    val delta = drag / size.height.coerceAtLeast(1)
-                    if (change.position.x < size.width / 2) {
+            // PlayerView consumes moves in the main pass. Claim only a vertical
+            // drag above the seek bar, leaving taps and horizontal scrubbing native.
+            if (!pip) awaitEachGesture {
+                val down = awaitFirstDown(false, PointerEventPass.Initial)
+                if (down.position.y > size.height * .79f) return@awaitEachGesture
+                val left = down.position.x < size.width / 2
+                var claimed = false
+                var lastY = down.position.y
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull() ?: break
+                    if (!change.pressed || change.id != down.id) break
+                    if (!claimed) {
+                        val offset = change.position - down.position
+                        if (kotlin.math.abs(offset.x) > viewConfiguration.touchSlop) break
+                        if (kotlin.math.abs(offset.y) < viewConfiguration.touchSlop) continue
+                        claimed = true
+                    }
+                    change.consume()
+                    val delta = (change.position.y - lastY) / size.height.coerceAtLeast(1)
+                    lastY = change.position.y
+                    if (left) {
                         val params = window.attributes
                         val before = params.screenBrightness.takeIf { it >= 0 } ?: .5f
                         params.screenBrightness = (before - delta).coerceIn(.05f, 1f)
@@ -292,16 +314,17 @@ class VideoActivity : ComponentActivity() {
                         tip = "Volumen ${(engine.volume * 100).toInt()} %"
                     }
                 }
-            }) {
+            }
+        }) {
             AndroidView(factory = { PlayerView(it).apply {
                 player = engine
                 setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                useController = !pip
-            } }, modifier = Modifier.fillMaxSize(), onRelease = { it.player = null })
+            } }, modifier = Modifier.fillMaxSize(), onRelease = { it.player = null },
+                update = { it.useController = !pip })
             current?.subtitle?.let { uri ->
                 val view = remember { androidx.media3.ui.SubtitleView(this@VideoActivity) }
                 AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
-                LaunchedEffect(uri) {
+                LaunchedEffect(uri, current?.uri) {
                     view.setCues(emptyList())
                     val webVtt = current?.vtt == true
                     val timeline = try {
