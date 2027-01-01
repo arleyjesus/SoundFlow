@@ -33,6 +33,7 @@ import com.example.comarleyaetheraudio.data.repository.SettingsRepository
 class SoundFlowMediaService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private val dsp by lazy { MusicDsp(sf.SignalCore.available) }
     private val effects = AudioEffectsEngine(AndroidAudioEffectsFactory(::refreshEffectsFromDevice))
     private val effectsWorker = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -46,7 +47,9 @@ class SoundFlowMediaService : MediaSessionService() {
     private fun attachAudio(id: Int, force: Boolean = false) {
         if (!force && effects.state.sessionId == id) return
         effects.attach(id, force)
-        AudioProfile.parse(audioPrefs.getString("active", null))?.let(effects::restore)
+        val profile = AudioProfile.parse(audioPrefs.getString("active", null))
+        if (profile != null && (!profile.enabled || dsp.reserveAndroid())) effects.restore(profile)
+        dsp.confirmAndroid(effects.state.enabled)
     }
 
     private fun refreshEffectsFromDevice() {
@@ -54,6 +57,7 @@ class SoundFlowMediaService : MediaSessionService() {
         runCatching {
             effectsWorker.execute {
                 effects.reconcile()
+                dsp.confirmAndroid(effects.state.enabled)
                 val state = effects.state
                 mainHandler.post { if (!destroyed) publishEffects(state) }
             }
@@ -92,7 +96,9 @@ class SoundFlowMediaService : MediaSessionService() {
                         AudioEffectsProtocol.GET -> Unit
                         AudioEffectsProtocol.ENABLE -> {
                             require(args.containsKey(AudioEffectsProtocol.VALUE))
-                            effects.setEnabled(args.getBoolean(AudioEffectsProtocol.VALUE))
+                            val enable = args.getBoolean(AudioEffectsProtocol.VALUE)
+                            require(!enable || dsp.reserveAndroid())
+                            effects.setEnabled(enable)
                         }
                         AudioEffectsProtocol.BAND -> {
                             require(args.containsKey(AudioEffectsProtocol.INDEX) && args.containsKey(AudioEffectsProtocol.VALUE))
@@ -111,6 +117,7 @@ class SoundFlowMediaService : MediaSessionService() {
                         AudioEffectsProtocol.RETRY -> attachAudio(sessionId, force = true)
                         AudioEffectsProtocol.LOAD -> {
                             val profile = requireNotNull(AudioProfile.parse(args.getString("profile")))
+                            require(!profile.enabled || dsp.reserveAndroid())
                             require(effects.restore(profile))
                         }
                         else -> throw IllegalArgumentException("Unknown audio effect operation")
@@ -122,6 +129,7 @@ class SoundFlowMediaService : MediaSessionService() {
                     }
                     SessionResult.RESULT_SUCCESS
                 } catch (_: Exception) { SessionError.ERROR_BAD_VALUE }
+                finally { dsp.confirmAndroid(effects.state.enabled) }
                 val state = effects.state
                 mainHandler.post {
                     if (destroyed) future.set(SessionResult(SessionError.ERROR_SESSION_DISCONNECTED))
@@ -134,7 +142,8 @@ class SoundFlowMediaService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
-        val player = ExoPlayer.Builder(this)
+        MusicDsp.current = dsp
+        val player = ExoPlayer.Builder(this, MusicRenderers(this, dsp))
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
@@ -145,8 +154,13 @@ class SoundFlowMediaService : MediaSessionService() {
         val settings = SettingsRepository(applicationContext)
         var revision = 0L
         PlaybackHandoff.attach(player)
+        player.addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+            override fun onAudioUnderrun(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime,
+                bufferSize: Int, bufferSizeMs: Long, elapsedSinceLastFeedMs: Long) { dsp.underruns++ }
+        })
         journal = SessionJournal(applicationContext, player, historyScope)
         player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) { dsp.playing = isPlaying }
             override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
                 val tail = listeningTracker.takeTime(flush = true)
                 val epoch = revision
@@ -195,6 +209,7 @@ class SoundFlowMediaService : MediaSessionService() {
 
     override fun onDestroy() {
         destroyed = true
+        if (MusicDsp.current === dsp) MusicDsp.current = null
         journal?.close()
         historyScope.cancel()
         effectsWorker.execute { effects.release() }

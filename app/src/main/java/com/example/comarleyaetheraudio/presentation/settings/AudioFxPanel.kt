@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.example.comarleyaetheraudio.domain.model.AudioEffectsState
 import com.example.comarleyaetheraudio.presentation.components.SoundFlowPanel
 import kotlin.math.roundToInt
+import com.example.comarleyaetheraudio.data.player.MusicDsp
 import com.example.comarleyaetheraudio.data.player.AudioProfile
 import androidx.compose.ui.platform.LocalContext
 
@@ -37,6 +38,32 @@ internal fun AudioFxPanel(
     onLoadProfile: ((String) -> Unit)? = null
 ) {
     val busy = state.isConnecting || state.isUpdating
+    var engine by remember { mutableStateOf(MusicDsp.current) }
+    var request by remember { mutableStateOf(engine?.request ?: MusicDsp.Request()) }
+    var status by remember { mutableStateOf("") }
+    var reserved by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val live = MusicDsp.current
+            engine = live
+            if (live != null) {
+                request = live.request
+                reserved = request.enabled || live.returning
+                status = describeDsp(live, System.nanoTime())
+            } else {
+                reserved = false
+                status = "Esperando al reproductor"
+            }
+            kotlinx.coroutines.delay(350)
+        }
+    }
+    fun commit(next: MusicDsp.Request) {
+        if (engine?.update(next) == true) {
+            request = next
+            reserved = next.enabled || engine?.returning == true
+            status = engine?.let { describeDsp(it, System.nanoTime()) }.orEmpty()
+        }
+    }
     Scaffold(topBar = {
         TopAppBar(title = { Text("Audio Lab") }, navigationIcon = {
             IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
@@ -49,13 +76,13 @@ internal fun AudioFxPanel(
             SoundFlowPanel {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row(Modifier.fillMaxWidth().toggleable(value = state.enabled,
-                        enabled = !busy && state.hasEffects && state.errorMessage == null,
+                        enabled = !busy && !reserved && state.hasEffects && state.errorMessage == null,
                         role = Role.Switch, onValueChange = onEnabled)
                         .heightIn(min = 56.dp).semantics { contentDescription = "Activar efectos" },
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(if (state.enabled) "Efectos activados" else "Efectos desactivados", Modifier.weight(1f))
                         Switch(checked = state.enabled, onCheckedChange = null,
-                            enabled = !busy && state.hasEffects && state.errorMessage == null)
+                            enabled = !busy && !reserved && state.hasEffects && state.errorMessage == null)
                     }
                 }
             }
@@ -65,6 +92,7 @@ internal fun AudioFxPanel(
                 state.isUpdating -> "Aplicando ajuste…"
                 state.sessionId <= 0 -> "Reproduce una canción para comprobar los efectos disponibles."
                 !state.hasEffects -> "No hay efectos disponibles para la reproducción actual."
+                reserved -> "Los efectos de Android están en pausa mientras usas SoundFlow DSP."
                 !state.enabled -> "Activa los efectos para ajustar el sonido."
                 else -> "Ajustes confirmados por el motor de audio."
             }
@@ -79,6 +107,24 @@ internal fun AudioFxPanel(
                 }
             }
 
+            EffectSection("SoundFlow DSP", "Preamplificador digital · Rust") {
+                val allowed = !state.enabled && !busy && engine?.available == true && engine?.failed != true
+                DspToggle("Procesar música", request.enabled, allowed || request.enabled) {
+                    commit(request.copy(enabled = it))
+                }
+                Text(if (state.enabled) "Desactiva los efectos de Android para usar DSP." else status,
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                if (request.enabled) {
+                    DspToggle("Bypass", request.bypass, allowed) { commit(request.copy(bypass = it)) }
+                    EffectSlider("Preamplificación", request.db, -18, 6, allowed && !request.bypass,
+                        format = { (if (it > 0) "+" else "") + "$it dB" }) { commit(request.copy(db = it)) }
+                    TextButton({ commit(request.copy(db = 0)) }, enabled = request.db != 0 && allowed) {
+                        Text("Volver a 0 dB")
+                    }
+                    Text("Solo para esta sesión. Ajusta el volumen con cuidado. El PCM describe la señal interna.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }, second = {
             EffectSection("Ecualizador", "Balance por frecuencias") {
                 if (state.bands.isEmpty()) Text("Ecualizador no disponible para esta reproducción.")
@@ -122,7 +168,7 @@ internal fun AudioFxPanel(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Restablecer y desactivar") }
             Text("Los ajustes se recuperan con bandas y efectos compatibles. Restablecer devuelve el sonido a 0 dB y desactiva los efectos.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (onLoadProfile != null) ProfileSlots(state, onLoadProfile)
+            if (onLoadProfile != null) ProfileSlots(state, onLoadProfile, reserved)
         })
     }
 }
@@ -156,7 +202,7 @@ private fun EffectSlider(label: String, value: Int, min: Int, max: Int, enabled:
 }
 
 @Composable
-private fun ProfileSlots(state: AudioEffectsState, load: (String) -> Unit) {
+private fun ProfileSlots(state: AudioEffectsState, load: (String) -> Unit, reserved: Boolean) {
     val prefs = LocalContext.current.getSharedPreferences("audio_profiles", 0)
     Text("Mis perfiles", style = MaterialTheme.typography.titleMedium)
     listOf("A", "B").forEach { slot ->
@@ -170,7 +216,7 @@ private fun ProfileSlots(state: AudioEffectsState, load: (String) -> Unit) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Perfil $slot", Modifier.weight(1f))
             TextButton({ if (raw == null) save() else confirm = true }, enabled = state.canEdit) { Text("Guardar") }
-            TextButton({ raw?.let(load) }, enabled = profile?.compatible(state) == true &&
+            TextButton({ raw?.let(load) }, enabled = !reserved && profile?.compatible(state) == true &&
                 !state.isUpdating && !state.isConnecting) { Text("Aplicar") }
         }
         if (profile != null && state.hasEffects && !profile.compatible(state))
@@ -180,4 +226,34 @@ private fun ProfileSlots(state: AudioEffectsState, load: (String) -> Unit) {
             confirmButton = { TextButton({ save(); confirm = false }, enabled = state.canEdit) { Text("Reemplazar") } },
             dismissButton = { TextButton({ confirm = false }) { Text("Cancelar") } })
     }
+}
+
+@Composable
+private fun DspToggle(title: String, checked: Boolean, enabled: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = change)
+        .heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f))
+        Switch(checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+internal fun describeDsp(dsp: MusicDsp, now: Long): String {
+    val request = dsp.request
+    if (!dsp.available || dsp.failed) return "DSP no disponible · Reproducción convencional"
+    if (dsp.unsupported) return "Formato incompatible · Reproducción convencional"
+    val pcm = if (dsp.rate == 0) "" else {
+        val bits = if (dsp.width == 4) "32 flotante" else "16"
+        val channels = if (dsp.channels == 2) "estéreo" else "mono"
+        "\nPCM $bits · ${dsp.rate} Hz · $channels"
+    }
+    val text = when {
+        !request.active && dsp.returning -> "Volviendo a 0 dB al reproducir"
+        !request.enabled -> "Desactivado"
+        request.bypass -> "Bypass · Sin ganancia"
+        !dsp.playing -> "En espera de reproducción"
+        dsp.lastNative == 0L || now - dsp.lastNative > 800_000_000L -> "Sin bloques PCM recientes"
+        dsp.clippedAt != 0L && now - dsp.clippedAt < 2_000_000_000L -> "Saturación · Reduce la ganancia"
+        else -> "Procesando en Rust"
+    }
+    return text + pcm
 }
