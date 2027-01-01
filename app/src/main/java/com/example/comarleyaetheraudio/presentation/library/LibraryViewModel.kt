@@ -75,7 +75,10 @@ class LibraryViewModel(
 
     val playerState = playerHandler.playerState
     // Navigation needs identity/status, not the half-second progress or embedded image bytes.
-    val navigationPlayerState = playerState.map { it.copy(currentPosition = 0, artworkData = null) }
+    val navigationPlayerState = playerState.map {
+        com.example.comarleyaetheraudio.domain.model.AudioPlayerState(
+            currentSong = it.currentSong, isPlaying = it.isPlaying, isConnecting = false)
+    }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000),
             com.example.comarleyaetheraudio.domain.model.AudioPlayerState())

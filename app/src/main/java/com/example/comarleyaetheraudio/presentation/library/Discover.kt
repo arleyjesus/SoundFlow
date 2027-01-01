@@ -41,18 +41,23 @@ internal fun Discover(page: Int, songs: List<Song>, favorites: List<Long>, count
             finally { job = null }
         }
     }
-    val last by remember { SettingsRepository(context).lastHeard }.collectAsState(emptyMap())
+    val last = if (page == 1) remember { SettingsRepository(context).lastHeard }
+        .collectAsState(emptyMap()).value else emptyMap()
     var rule by remember { mutableStateOf(Rule()) }
     var advanced by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf(tools.rules.all.keys.sorted()) }
     var edit by remember { mutableStateOf<List<Song>?>(null) }
-    val matches by produceState<List<Song>>(emptyList(), songs, rule, favorites, counts, last) {
+    // A superseded filter must never leave an actionable stale bulk selection.
+    val result = remember(songs, rule, favorites, counts, last) { mutableStateOf<List<Song>?>(null) }
+    LaunchedEffect(result) {
+        val filter = rule
         if (page == 1) {
-            value = emptyList()
-            value = withContext(Dispatchers.Default) { rule.select(songs, favorites.toSet(), counts, last) }
+            if (songs.size > 500) delay(140)
+            result.value = withContext(Dispatchers.Default) { filter.select(songs, favorites.toSet(), counts, last) }
         }
     }
+    val matches = result.value.orEmpty()
     var report by remember(songs) { mutableStateOf<FileReport?>(null) }
     var progress by remember { mutableIntStateOf(0) }
     val state = rememberLazyListState()
@@ -113,7 +118,7 @@ internal fun Discover(page: Int, songs: List<Song>, favorites: List<Long>, count
                     }
                 }
                 item {
-                    Text("${matches.size} canciones", style = MaterialTheme.typography.titleMedium)
+                    Text(if (result.value == null) "Buscando…" else "${matches.size} canciones", style = MaterialTheme.typography.titleMedium)
                     if (matches.isNotEmpty()) {
                         Button({ play(matches.first(), matches) }, Modifier.fillMaxWidth()) { Text("Reproducir selección") }
                         TextButton({ edit = matches }, enabled = job == null) { Text("Editar datos de la selección") }

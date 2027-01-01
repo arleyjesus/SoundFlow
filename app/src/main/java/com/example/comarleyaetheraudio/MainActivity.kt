@@ -120,10 +120,14 @@ fun MainAppStructure(viewModel: LibraryViewModel, isDarkMode: Boolean) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     val favoriteIds by viewModel.favoriteIds.collectAsStateWithLifecycle()
-    val playerState by viewModel.navigationPlayerState.collectAsStateWithLifecycle()
+    val navigationState = viewModel.navigationPlayerState.collectAsStateWithLifecycle()
     val currentTheme = LocalAppearance.current.theme
 
     var showFullPlayer by rememberSaveable { mutableStateOf(false) }
+    // Keep the covered destination mounted without invalidating its rows on each skip.
+    // The collector stays hot, so dismissal immediately reads the latest track.
+    val playerState = if (showFullPlayer) remember { viewModel.navigationPlayerState.value }
+        else navigationState.value
     val navContainerColor = if (LocalAppearance.current.glass)
         MaterialTheme.colorScheme.surface.copy(alpha = .90f) else MaterialTheme.colorScheme.background
 

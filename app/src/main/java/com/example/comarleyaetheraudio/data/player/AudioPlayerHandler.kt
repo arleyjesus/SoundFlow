@@ -438,6 +438,7 @@ class AudioPlayerHandler(private val context: Context) {
     }
 
     fun seekTo(positionMs: Long) {
+        if (pendingSkip != null) cancelTransition()
         val target = boundedPlaybackPosition(positionMs, _playerState.value.duration)
         player?.seekTo(target)
         _playerState.update { it.copy(currentPosition = target) }
@@ -510,7 +511,7 @@ class AudioPlayerHandler(private val context: Context) {
         targetIndex = index
         val expected = p.getMediaItemAt(index).mediaId
         pendingSkip = scope.launch {
-            delay(minOf(150L, (360L - (now - burstStarted)).coerceAtLeast(1)))
+            delay(com.example.comarleyaetheraudio.domain.playback.skipDelayMs(chaining, now - burstStarted))
             pendingSkip = null
             if (player !== p || index >= p.mediaItemCount || p.getMediaItemAt(index).mediaId != expected) {
                 targetIndex = -1
