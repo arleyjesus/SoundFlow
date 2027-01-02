@@ -210,6 +210,7 @@ class SoundFlowMediaService : MediaSessionService() {
     override fun onDestroy() {
         destroyed = true
         if (MusicDsp.current === dsp) MusicDsp.current = null
+        dsp.close()
         journal?.close()
         historyScope.cancel()
         effectsWorker.execute { effects.release() }

@@ -12,6 +12,10 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import java.nio.ByteBuffer
 import kotlin.math.pow
 import sf.SignalCore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 
 /** Local to the music service. No pointers, Activity, player or buffers are retained by the UI. */
 internal class MusicDsp(val available: Boolean) {
@@ -19,10 +23,59 @@ internal class MusicDsp(val available: Boolean) {
         @Volatile var current: MusicDsp? = null
     }
 
-    data class Request(val enabled: Boolean = false, val bypass: Boolean = false, val db: Int = 0) {
-        init { require(db in -18..6) }
+    data class Request(val enabled: Boolean = false, val bypass: Boolean = false, val db: Int = 0,
+        val bands: List<EqBand> = emptyList(), val auto: Boolean = false, val advanced: Boolean = false) {
+        init { require(db in -18..6 && bands.size <= 8) }
         val active = enabled && !bypass
-        val gain = if (active) 10.0.pow(db / 20.0).toFloat() else 1f
+        val gain = if (active) 10.0.pow((if (auto) minOf(0, db) else db) / 20.0).toFloat() else 1f
+        val plain = if (!active || bands.none { it.active }) EqDesign.plain(this) else null
+        val profile get() = EqProfile(bands.ifEmpty { EqProfile.flat.bands }, db, auto)
+    }
+
+    // The producer never waits for filter design. Keep the previous bank at the same
+    // rate while dragging. Publish only complete designs, never partial coefficients.
+    private val dry = Request().plain!!
+    private val changes = Channel<Unit>(Channel.CONFLATED)
+    @Volatile private var prepared: EqDesign? = null
+    private val worker by lazy {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (signal in changes) {
+                val next = request
+                val hz = rate.takeIf { it > 0 } ?: 48000
+                if (next.plain != null) continue
+                val plan = EqDesign.prepare(next, hz)
+                if (request === next && hz == (rate.takeIf { it > 0 } ?: 48000)) {
+                    if (plan == null) failed = true else prepared = plan
+                }
+            }
+        }
+    }
+    fun close() { changes.close() }
+
+    fun formatChanged(hz: Int) {
+        if (rate == hz) return
+        rate = hz
+        if (hz > 0 && request.plain == null) changes.trySend(Unit)
+    }
+
+    fun plan(req: Request, hz: Int): EqDesign =
+        req.plain ?: prepared?.takeIf { it.rate == hz } ?: dry
+
+    fun plot(req: Request): EqDesign? = plan(req, rate.takeIf { it > 0 } ?: 48000)
+        .takeIf { it.request == req }
+
+    var compareB = false
+    var other = EqProfile.flat
+    @Volatile var peak = 0f
+    @Volatile var clipped = 0L
+    @Volatile var transition = false
+    @Volatile var applied: EqDesign? = null
+
+    private fun schedule(next: Request) {
+        if (next.plain == null) {
+            worker.start()
+            changes.trySend(Unit)
+        } else prepared = null
     }
 
     @Volatile var request = Request()
@@ -62,7 +115,9 @@ internal class MusicDsp(val available: Boolean) {
     // Serialized only between the app's UI and the Android effects worker, never in queueInput.
     @Synchronized fun update(next: Request): Boolean {
         if (next.enabled && (!available || android || failed)) return false
+        if (next == request) return true
         request = next
+        schedule(next)
         return true
     }
 
@@ -89,9 +144,15 @@ internal class MusicRenderers(context: Context, private val dsp: MusicDsp) : Def
 /** The renderer owns this instance. Only flush commits the pending format. */
 @OptIn(UnstableApi::class)
 internal class MusicProcessor(private val dsp: MusicDsp) : BaseAudioProcessor() {
-    private var gain = 1f
-    private var target = 1f
-    private var remaining = 0
+    private val history = directLe(1280)
+    private fun clearHistory() {
+        for (i in 0 until history.capacity() step 8) history.putLong(i, 0L)
+        dsp.returning = false
+        dsp.transition = false
+        dsp.applied = null
+        dsp.clipped = 0
+        dsp.peak = 0f
+    }
 
     override fun onConfigure(input: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         val supported = input.channelCount in 1..2 && input.sampleRate in 8000..384000 &&
@@ -105,18 +166,13 @@ internal class MusicProcessor(private val dsp: MusicDsp) : BaseAudioProcessor() 
         dsp.lastNative = 0
         dsp.lastPcm = 0
         dsp.clippedAt = 0
-        // No delayed samples. A seek/format discontinuity ends the previous ramp.
-        remaining = 0
-        gain = if (dsp.returning && !dsp.failed) dsp.request.gain else 1f
-        target = gain
-        dsp.returning = gain != 1f
+        clearHistory()
+        dsp.formatChanged(inputAudioFormat.sampleRate.coerceAtLeast(0))
     }
 
     override fun onReset() {
-        gain = 1f
-        target = 1f
-        dsp.returning = false
-        dsp.rate = 0
+        clearHistory()
+        dsp.formatChanged(0)
         dsp.channels = 0
         dsp.width = 0
     }
@@ -136,29 +192,27 @@ internal class MusicProcessor(private val dsp: MusicDsp) : BaseAudioProcessor() 
         try {
             val request = dsp.request
             val now = System.nanoTime()
-            dsp.rate = format.sampleRate
+            if (dsp.rate != format.sampleRate) dsp.formatChanged(format.sampleRate)
             dsp.width = width
             dsp.channels = channels
             dsp.lastPcm = now
-            if (target != request.gain) {
-                target = request.gain
-                remaining = format.sampleRate / 50
-            }
-            val run = dsp.available && !dsp.failed && !dsp.android && (request.active || gain != 1f)
+            val plan = dsp.plan(request, format.sampleRate)
+            val run = dsp.available && !dsp.failed && !dsp.android && (plan.request.active || dsp.returning)
             if (run && frames > 0 && bytes % stride == 0) {
-                val result = SignalCore.render(inputBuffer, out, bytes, channels, width, gain, target, remaining)
+                val result = SignalCore.process(inputBuffer, out, bytes, channels, width,
+                    format.sampleRate, plan.buffer, history)
                 if (result >= 0) {
-                    if (frames >= remaining) {
-                        gain = target
-                        remaining = 0
-                    } else {
-                        gain += (target - gain) * frames / remaining
-                        remaining -= frames
-                    }
-                    dsp.returning = gain != 1f
+                    dsp.returning = (result and (1L shl 56)) != 0L
+                    dsp.transition = (result and (1L shl 57)) != 0L
+                    dsp.applied = plan
+                    dsp.peak = Float.fromBits(result.toInt())
+                    val count = (result ushr 32) and 0xffffffL
                     dsp.lastNative = now
                     dsp.blocks++
-                    if (result > 0) dsp.clippedAt = now
+                    if (count > 0) {
+                        dsp.clippedAt = now
+                        dsp.clipped += count
+                    }
                     inputBuffer.position(inputBuffer.position() + bytes)
                     out.limit(bytes)
                     return
@@ -167,7 +221,7 @@ internal class MusicProcessor(private val dsp: MusicDsp) : BaseAudioProcessor() 
             if (run) {
                 // Do not keep retrying an invalid native call on every block.
                 dsp.failed = true
-                gain = 1f
+                clearHistory()
                 dsp.returning = false
             }
             dsp.lastNative = 0L

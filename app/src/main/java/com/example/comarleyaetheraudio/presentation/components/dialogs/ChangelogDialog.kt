@@ -30,9 +30,9 @@ fun ChangelogDialog(onDismiss: () -> Unit) {
         },
         text = {
             Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChangelogItem("1", "Crea listas con reglas, revisa duplicados e importa M3U desde Biblioteca inteligente.")
-                ChangelogItem("2", "Consulta tus escuchas en Insights y lleva tu biblioteca a otro dispositivo con una copia cifrada.")
-                ChangelogItem("3", "Activa SoundFlow Video en Ajustes para reproducir vídeos locales con subtítulos.")
+                ChangelogItem("1", "Audio Lab incorpora ecualización gráfica y paramétrica para música. Empieza sin efectos.")
+                ChangelogItem("2", "Compara dos ajustes y guarda tus perfiles. Puedes volver al original con Bypass.")
+                ChangelogItem("3", "Consulta la respuesta combinada y los picos de señal. La compensación de ganancia es opcional.")
             }
         },
         confirmButton = {

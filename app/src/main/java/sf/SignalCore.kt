@@ -1,5 +1,8 @@
 package sf
 
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
 /** Stable ABI for the one-shot file inspector. The music processor also uses this library when explicitly enabled. */
 object SignalCore {
     val available by lazy { try { System.loadLibrary("soundflow_core"); true }
@@ -15,6 +18,26 @@ object SignalCore {
             source.order() != java.nio.ByteOrder.LITTLE_ENDIAN || output.order() != java.nio.ByteOrder.LITTLE_ENDIAN ||
             !available) return -1
         return try { pcm(source, source.position(), output, bytes, channels, width, from, to, rampFrames) }
+        catch (_: LinkageError) { -1 }
+    }
+
+    private external fun design(buffer: ByteBuffer, rate: Int): Int
+    private external fun cascade(source: ByteBuffer, offset: Int, output: ByteBuffer, bytes: Int,
+        channels: Int, width: Int, rate: Int, config: ByteBuffer, history: ByteBuffer): Long
+
+    private fun ByteBuffer.valid() = isDirect && order() == ByteOrder.LITTLE_ENDIAN
+    fun prepare(buffer: ByteBuffer, rate: Int): Boolean {
+        if (!buffer.valid() || buffer.isReadOnly || buffer.limit() < 301 * 8 || !available) return false
+        return try { design(buffer, rate) == 0 } catch (_: LinkageError) { false }
+    }
+
+    fun process(source: ByteBuffer, output: ByteBuffer, bytes: Int, channels: Int, width: Int,
+        rate: Int, config: ByteBuffer, history: ByteBuffer): Long {
+        if (!source.valid() || !output.valid() || !config.valid() || !history.valid() ||
+            output.isReadOnly || history.isReadOnly || output.position() != 0 ||
+            bytes !in 1..65536 || bytes > source.remaining() || bytes > output.remaining() ||
+            config.limit() < 42 * 8 || history.limit() < 1280 || !available) return -1
+        return try { cascade(source, source.position(), output, bytes, channels, width, rate, config, history) }
         catch (_: LinkageError) { -1 }
     }
 
