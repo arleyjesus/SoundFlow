@@ -1,0 +1,5 @@
+i=0 mode=off ms=60013 cpuMs=8567 pssKiB=201578 transitions=7 native=0 blocks=600 late=0 underruns=0 p50=62000 p95=294600 p99=1178200 max=4699500
+i=1 mode=active ms=60002 cpuMs=7470 pssKiB=201989 transitions=8 native=600 blocks=600 late=0 underruns=0 p50=251500 p95=862600 p99=2713100 max=6259200
+i=2 mode=bypass ms=60000 cpuMs=5929 pssKiB=203552 transitions=7 native=1 blocks=600 late=0 underruns=0 p50=48500 p95=166300 p99=599100 max=782400
+i=3 mode=active ms=60001 cpuMs=5561 pssKiB=201962 transitions=8 native=600 blocks=600 late=0 underruns=0 p50=231800 p95=746700 p99=3719700 max=15410700
+i=4 mode=off ms=60002 cpuMs=4633 pssKiB=203532 transitions=7 native=1 blocks=600 late=0 underruns=0 p50=43900 p95=126900 p99=446000 max=1791400

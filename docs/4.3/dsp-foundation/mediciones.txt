@@ -1,0 +1,27 @@
+dsp1
+renderer n=30 late=0 p50=273900 p95=525100 p99=764300 max=764300
+JNI frames=1 ns=21400,65900,293000,1101200 processAlloc=0
+Kotlin frames=1 ns=18800,42400,223200,1110500 processAlloc=0
+JNI frames=240 ns=28100,68100,301200,4337900 processAlloc=0
+Kotlin frames=240 ns=74900,172700,503300,1005600 processAlloc=0
+JNI frames=1024 ns=54100,117700,390400,864900 processAlloc=0
+Kotlin frames=1024 ns=277000,646600,968000,4041800 processAlloc=32864
+all1
+Coil sources=DISK,MEMORY_CACHE lastModifiedStable=true
+renderer n=30 late=0 p50=289900 p95=440800 p99=444600 max=444600
+JNI frames=1 ns=33800,58000,144600,820000 processAlloc=0
+Kotlin frames=1 ns=25100,45800,133300,1087900 processAlloc=0
+JNI frames=240 ns=35100,66400,123900,903400 processAlloc=0
+Kotlin frames=240 ns=120100,164800,332100,1223700 processAlloc=0
+JNI frames=1024 ns=70300,104800,183700,2286200 processAlloc=0
+Kotlin frames=1024 ns=467800,616200,1074100,6431300 processAlloc=0
+
+API37 16KiB
+renderer n=30 late=0 p50=328900 p95=2200100 p99=4735100 max=4735100
+JNI frames=1 ns=25700,206400,783600,4933100 processAlloc=0
+Kotlin frames=1 ns=25800,175600,748900,4424600 processAlloc=0
+JNI frames=240 ns=34400,229700,1187100,17689400 processAlloc=0
+Kotlin frames=240 ns=108500,677300,2938900,45624700 processAlloc=0
+JNI frames=1024 ns=61500,308600,866800,5921800 processAlloc=0
+Kotlin frames=1024 ns=411100,1050000,1845900,6537800 processAlloc=0
+Coil sources=DISK,MEMORY_CACHE lastModifiedStable=true
