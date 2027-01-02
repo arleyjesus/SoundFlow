@@ -1,5 +1,7 @@
 //! Bounded PCM analysis. No filesystem, player handles or persistent JNI references.
 pub mod dsp;
+mod eq_jni;
+pub mod equalizer;
 mod pcm_jni;
 use jni_sys::{jclass, jfloatArray, jint, jshortArray, JNIEnv};
 use rustfft::{num_complex::Complex32, Fft, FftPlanner};

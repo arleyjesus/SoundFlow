@@ -64,6 +64,9 @@ pub enum Shape {
     HighPass,
     LowPass,
     Peak(f64),
+    Notch,
+    LowShelf(f64),
+    HighShelf(f64),
 }
 
 /// One state per channel. Coefficients are computed outside the sample loop.
@@ -85,6 +88,28 @@ impl Biquad {
         let (s, c) = (std::f64::consts::TAU * freq / rate as f64).sin_cos();
         let alpha = s / (2.0 * q);
         let (b, den) = match shape {
+            Shape::Notch => ([1., -2. * c, 1.], alpha),
+            Shape::LowShelf(db) | Shape::HighShelf(db) => {
+                if !(-24.0..=24.0).contains(&db) {
+                    return None;
+                }
+                // RBJ shelf, Q definition of alpha (not the slope parameter S).
+                let a = 10f64.powf(db / 40.);
+                let k = 2. * a.sqrt() * alpha;
+                let sign = if matches!(shape, Shape::LowShelf(_)) {
+                    1.
+                } else {
+                    -1.
+                };
+                let u = a + 1.;
+                let v = a - 1.;
+                let num = u - sign * v * c;
+                let den = u + sign * v * c;
+                return Self::normalized(
+                    [a * (num + k), 2. * a * (sign * v - u * c), a * (num - k)],
+                    [den + k, -2. * (sign * v + u * c), den - k],
+                );
+            }
             Shape::LowPass => ([(1. - c) / 2., 1. - c, (1. - c) / 2.], alpha),
             Shape::HighPass => ([(1. + c) / 2., -1. - c, (1. + c) / 2.], alpha),
             Shape::Peak(db) => {
@@ -95,8 +120,14 @@ impl Biquad {
                 ([1. + alpha * a, -2. * c, 1. - alpha * a], alpha / a)
             }
         };
-        let a0 = 1. + den;
-        let a = [-2. * c / a0, (1. - den) / a0];
+        Self::normalized(b, [1. + den, -2. * c, 1. - den])
+    }
+    pub fn coefficients(&self) -> [f64; 5] {
+        [self.b[0], self.b[1], self.b[2], self.a[0], self.a[1]]
+    }
+    fn normalized(b: [f64; 3], d: [f64; 3]) -> Option<Self> {
+        let a0 = d[0];
+        let a = [d[1] / a0, d[2] / a0];
         if a[1].abs() >= 1. || 1. + a[1] <= a[0].abs() {
             return None;
         }
