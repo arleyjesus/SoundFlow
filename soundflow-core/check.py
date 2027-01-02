@@ -14,7 +14,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         lib = z.read(entry)
         if name == "libsoundflow_core.so":
             expected.remove(abi)
-            if b"Java_sf_SignalCore_measure" not in lib:
+            if any(s not in lib for s in (b"Java_sf_SignalCore_measure", b"Java_sf_SignalCore_pcm", b"Java_sf_SignalCore_cascade", b"Java_sf_SignalCore_design")):
                 raise SystemExit("Missing JNI entry")
         wide = lib[4] == 2
         off = struct.unpack_from("<Q" if wide else "<I", lib, 32 if wide else 28)[0]

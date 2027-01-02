@@ -27,12 +27,7 @@ import com.example.comarleyaetheraudio.data.local.util.CoverCacheManager
 import com.example.comarleyaetheraudio.domain.model.Song
 import java.io.File
 
-/**
- * Carátula de una pista: shimmer mientras se resuelve la caché → imagen con crossfade → placeholder tonal.
- * Reemplaza las 3 copias de la lógica CoverCacheManager+AsyncImage (lista, mini player, etc.).
- *
- * @param contentDescription `null` si la carátula es decorativa (el título ya está en el texto adyacente).
- */
+/** The same Coil key survives row removal, re-entry and scroll direction changes. */
 @Composable
 fun CoverImage(
     song: Song,
@@ -42,13 +37,17 @@ fun CoverImage(
     crossfade: Boolean = true
 ) {
     val context = LocalContext.current
-    var resolved by remember(song.id, song.albumArtUri, song.path) { mutableStateOf(false) }
-    var cachedFile by remember(song.id, song.albumArtUri, song.path) { mutableStateOf<File?>(null) }
+    val key = CoverCacheManager.key(song)
+    var cachedFile by remember(key) { mutableStateOf(CoverCacheManager.known(key)) }
+    var resolved by remember(key) { mutableStateOf(cachedFile != null) }
+    var retry by remember(key) { mutableStateOf<File?>(null) }
 
-    LaunchedEffect(song.id, song.albumArtUri, song.path) {
-        // Rows crossed during a fling should not open the audio file or decode a thumbnail.
-        if (!crossfade) kotlinx.coroutines.delay(105)
-        cachedFile = CoverCacheManager.getOrFetchCover(context, song.id, song.albumArtUri, song.path)
+    LaunchedEffect(key, retry) {
+        if (retry != null) {
+            CoverCacheManager.failed(key, requireNotNull(retry))
+            cachedFile = null
+        } else if (cachedFile != null) return@LaunchedEffect
+        cachedFile = CoverCacheManager.cover(context, song)
         resolved = true
     }
 
@@ -64,10 +63,15 @@ fun CoverImage(
         when {
             model != null -> AsyncImage(
                 model = remember(model, animate, context) {
-                    ImageRequest.Builder(context).data(model).crossfade(animate).build()
+                    ImageRequest.Builder(context).data(model).apply {
+                        if (model is File) memoryCacheKey("thumb:${model.name}")
+                    }.size(256).crossfade(animate).build()
                 },
                 contentDescription = contentDescription,
                 modifier = Modifier.fillMaxSize(),
+                onError = {
+                    if (model is File && retry == null) retry = model
+                },
                 contentScale = ContentScale.Crop
             )
             !resolved && crossfade -> Box(Modifier.fillMaxSize().shimmer())

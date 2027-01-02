@@ -120,4 +120,10 @@ Kotlin y Jetpack Compose controlan la interfaz. Media3 mantiene la reproducción
 
 [Compilar y firmar](docs/4.1.2/README.md#compilación-y-distribución) · [Prisma y Cadencia](docs/brand/README.md) · [Actualizaciones](docs/4.1.1/DISTRIBUCION.md) · [Pruebas y rendimiento](docs/4.2.0/ESTABILIZACION.md) · [Arquitectura](docs/4.2.0/ARQUITECTURA.md) · [Cambios de 4.2.0](docs/4.2.0/CAMBIOS.md) · [Versión anterior](docs/4.1.3/CAMBIOS.md)
 
+**Audio Lab en desarrollo privado · 4.3.0 (50)**
+
+[SF-43-B, ecualización gráfica y paramétrica](docs/4.3/advanced-equalization/README.md) permite editar una misma cadena Rust de hasta ocho bandas, comparar A/B y estimar el margen de señal. Empieza con el DSP propio apagado. La compensación de ganancia es opcional. La descarga pública sigue en 4.2.0.
+
+[Medición digital](docs/4.3/advanced-equalization/calidad.md) · [Rendimiento](docs/4.3/advanced-equalization/rendimiento.md) · [SF-43-A](docs/4.3/dsp-foundation/README.md) · [Caché](docs/4.3/cache-performance/resultados.md)
+
 Código bajo [licencia MIT](LICENSE). Consulta los [avisos de terceros](https://github.com/arleyjesus/SoundFlow/releases/download/v4.2.0/AVISOS-4.2.0.txt) y las [licencias de las bibliotecas Rust](docs/evolution-03/avisos).

@@ -2,8 +2,8 @@ name: SoundFlow Foundation
 on:
   workflow_dispatch:
   push:
-    branches: ['evolution/**', 'release/**', 'main']
-    paths: ['app/**', 'soundflow-core/**', 'gradle.properties', 'gradle/**', '*.gradle.kts', 'experiments/**', '.github/workflows/evolution.yml']
+    branches: ['evolution/**', 'release/**', 'feature/4.3-audio-lab', 'main']
+    paths: ['docs/4.3/dsp-foundation/response.py', 'app/**', 'soundflow-core/**', 'gradle.properties', 'gradle/**', '*.gradle.kts', 'experiments/**', '.github/workflows/evolution.yml']
   pull_request:
     branches: ['main', 'evolution/sf02-foundation', 'evolution/soundflow-next', 'refactor/soundflow-4']
 permissions:
@@ -32,6 +32,7 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
+          python3 ../docs/4.3/dsp-foundation/response.py
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -150,7 +151,7 @@ jobs:
           adb -e shell am instrument -w com.example.comarleyaetheraudio.test/androidx.test.runner.AndroidJUnitRunner | tee result.log
           count=$(sed -nE 's/^OK \(([0-9]+) tests?\).*/\1/p' result.log)
           [[ "$count" =~ ^[1-9][0-9]*$ ]]
-          test "$count" -ge 113
+          test "$count" -ge 118
           # A watchdog event can outlive a passing assertion. Inspect only the
           # disposable emulator's event buffer and log counts, never a dump.
           adb -e logcat -b events -d -v brief -s am_anr:I am_crash:I > "$RUNNER_TEMP/watchdog.log"

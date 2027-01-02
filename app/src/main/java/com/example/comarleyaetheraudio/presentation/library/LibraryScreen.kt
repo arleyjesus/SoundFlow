@@ -252,7 +252,7 @@ fun LibraryScreen(
                     3 -> {
                         LibraryGrid(Modifier.fillMaxSize()) {
                             if (albums.isEmpty()) section { Text("Aún no hay álbumes", Modifier.padding(20.dp)) }
-                            items(albums.keys.toList()) { key ->
+                            items(albums.keys.toList(), key = { "${it.first.length}:${it.first}${it.second}" }, contentType = { "album" }) { key ->
                                 ListItem(modifier = Modifier.clickable { activeAlbum = key },
                                     leadingContent = {
                                         com.example.comarleyaetheraudio.presentation.components.common.CoverImage(

@@ -1,0 +1,16 @@
+# Aceptación física · POCO X7 Pro
+
+Esta es una prueba privada del bloque A. Reservar volumen bajo, un lugar tranquilo y pistas propias. No usar tonos a plena escala para escucha. Anotar versión de HyperOS y Android, salida, códec Bluetooth si se conoce, batería inicial y final y si está conectado a corriente.
+
+**Antes de instalar.** La versión 50 está firmada como la pública 49 y usa la misma aplicación. Una instalación sobre la 49 la actualiza. Android normalmente bloquea el regreso directo a un código inferior. Preferir un equipo de prueba y guardar una copia de colecciones verificada antes de actualizar. No desinstalar para volver atrás. No usar el APK Debug sobre la instalación oficial.
+
+1. Verificar el SHA-256 del APK Release en el manifiesto local. Abrir y comprobar favoritos, listas, carpetas, permisos y última sesión. No habilitar nuevas descargas de metadatos para esta prueba.
+2. Usar primero el altavoz. Reproducir MP3, AAC, WAV y FLAC, con mono, estéreo, 44,1 y 48 kHz. Ir a Perfil → Ecualizador & DSP. Desactivar efectos Android, habilitar Procesar música y observar el indicador. Anotar el PCM mostrado, que puede diferir del archivo. Si no hay bloques recientes, anotar formato y ruta.
+3. A volumen bajo comparar 0 dB y bypass sobre el mismo fragmento, sin cambiar el volumen del sistema. Alternar diez veces. Buscar clics, saltos, ruido, pérdida de un canal y pausas. Probar −6 y −12 dB para comprobar atenuación. **Volver antes a 0 dB** para comparar al mismo nivel. No compensar una atenuación subiendo mucho el volumen.
+4. Cambiar rápidamente entre anterior y siguiente durante 30 s, pausar y reanudar diez veces, adelantar, girar y entrar y salir del reproductor. Verificar título, portada, progreso y letras locales cuando existan. Probar los cuatro estilos y recorrer biblioteca, búsqueda, listas y álbumes de ida y vuelta.
+5. Conectar auriculares Bluetooth con el volumen reducido, repetir el A/B, usar sus controles y desconectar en pausa y durante reproducción. Verificar foco, sesión, ruta correcta e inexistencia de dos audios. Probar altavoz otra vez. La presencia de DSP interno no acredita cómo se codifica el enlace.
+6. Reproducir un vídeo local, entrar y salir de PiP y regresar a música. Confirmar que no hay mezcla involuntaria. Probar texto al 200 %, TalkBack y recorrido de los interruptores y del deslizador tanto en vertical como en horizontal.
+7. Para batería hacer dos sesiones de 30–60 minutos con la misma secuencia local, volumen, salida, conectividad, temperatura inicial similar y pantalla apagada. DSP apagado en una y a 0 dB en otra. Alternar el orden otro día. Registrar saltos, calentamiento y batería por hora. Evitar inferir diferencias a partir de un único punto porcentual.
+8. Cerrar el reproductor, dejar que termine el servicio y volver a abrir. Revisar la sesión y comprobar que no se recupere una ganancia positiva automáticamente. En Ajustes, limpiar miniaturas y comprobar que se regeneran sin perder favoritos, archivos o listas.
+
+**Registrar cada incidencia** con hora, pista de prueba, salida, versión, estado DSP, ganancia, pasos y frecuencia de repetición. Detener ante un salto de volumen o bloqueo. No compartir música privada ni capturas con datos personales. Las pruebas de campo, Bluetooth, calidad percibida y consumo quedan pendientes de este ensayo.

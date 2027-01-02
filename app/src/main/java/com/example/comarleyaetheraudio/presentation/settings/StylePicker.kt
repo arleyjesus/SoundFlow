@@ -34,8 +34,8 @@ import com.example.comarleyaetheraudio.ui.theme.*
 @Composable
 internal fun StylePicker(song: Song?, selected: PrismaStyle, choose: (PrismaStyle) -> Unit) {
     val context = LocalContext.current
-    val art by produceState<Any?>(null, song?.id, song?.path, song?.albumArtUri) {
-        value = song?.let { CoverCacheManager.getOrFetchCover(context, it.id, it.albumArtUri, it.path) ?: it.albumArtUri }
+    val art by produceState<Any?>(null, song?.id, song?.modifiedAtMs, song?.size, song?.path, song?.albumArtUri) {
+        value = song?.let { CoverCacheManager.cover(context, it) ?: it.albumArtUri }
     }
     val image = rememberAsyncImagePainter(remember(art, context) {
         ImageRequest.Builder(context).data(art).size(400).build()

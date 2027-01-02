@@ -21,11 +21,11 @@ import java.io.File
 fun ArtistPortrait(name: String, sample: Song?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val online = LocalNetworkSettings.current.artistImages
-    var image by remember(name, sample?.id, online) { mutableStateOf<File?>(null) }
-    LaunchedEffect(name, sample?.id, sample?.albumArtUri, sample?.path, online) {
+    var image by remember(name, sample?.id, sample?.albumArtUri, sample?.size, sample?.modifiedAtMs, online) { mutableStateOf<File?>(null) }
+    LaunchedEffect(name, sample?.id, sample?.albumArtUri, sample?.size, sample?.modifiedAtMs, sample?.path, online) {
         val remote = ArtistImageFetcher.getOrFetchArtistPicture(context, name, online)
         image = remote?.let(::File) ?: sample?.let {
-            CoverCacheManager.getOrFetchCover(context, it.id, it.albumArtUri, it.path)
+            CoverCacheManager.cover(context, it)
         }
     }
     Box(modifier, contentAlignment = Alignment.Center) {

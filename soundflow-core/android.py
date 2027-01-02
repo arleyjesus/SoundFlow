@@ -21,7 +21,8 @@ for abi,t in targets.items():
         return sp.check_output([str(exe),*params,str(lib)],text=True)
     loads=[x.split()[-1] for x in run("llvm-readelf","-lW").splitlines() if x.strip().startswith("LOAD")]
     if not loads or any(int(x,16)<16384 for x in loads):raise SystemExit("ELF alignment "+abi)
-    if " T Java_sf_SignalCore_measure" not in run("llvm-nm","-D"):raise SystemExit("JNI symbol "+abi)
+    symbols=run("llvm-nm","-D")
+    if any(" T Java_sf_SignalCore_"+s not in symbols for s in ("measure","pcm","design","cascade")):raise SystemExit("JNI symbol "+abi)
     (dest/abi).mkdir(parents=True,exist_ok=True)
     shutil.copyfile(lib,dest/abi/lib.name)
     print(abi,lib.stat().st_size,"bytes",loads,flush=True)
